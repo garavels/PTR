@@ -43,12 +43,8 @@ def get_imagenet_loaders(cfg: Config) -> tuple[DataLoader, DataLoader]:
         transforms.Normalize(mean=IMAGENET_MEAN, std=IMAGENET_STD),
     ])
 
-    raw_train = load_dataset(
-        HF_IMAGENET_REPO, split="train", trust_remote_code=True,
-    )
-    raw_val = load_dataset(
-        HF_IMAGENET_REPO, split="validation", trust_remote_code=True,
-    )
+    raw_train = load_dataset(HF_IMAGENET_REPO, split="train")
+    raw_val = load_dataset(HF_IMAGENET_REPO, split="validation")
 
     train_dataset = HFImageDataset(raw_train, train_transform)
     val_dataset = HFImageDataset(raw_val, val_transform)

@@ -49,11 +49,7 @@ def get_ood_loader(dataset_name: str, cfg: Config) -> DataLoader:
         )
 
     info = HF_DATASETS[dataset_name]
-    hf_dataset = load_dataset(
-        info["repo"],
-        split=info["split"],
-        trust_remote_code=True,
-    )
+    hf_dataset = load_dataset(info["repo"], split=info["split"])
 
     dataset = HFImageDataset(hf_dataset, _val_transform(cfg.data.image_size))
 
