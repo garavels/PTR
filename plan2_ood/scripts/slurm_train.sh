@@ -16,7 +16,7 @@
 
 # ── Adjust these paths ──
 WORK_DIR="$(dirname "$(dirname "$(realpath "$0")")")"
-CONDA_ENV="${CONDA_ENV:-evt}"
+CONDA_ENV="${CONDA_ENV:-tesi}"
 
 # ── HuggingFace cache (datasets download here on first run) ──
 export HF_HOME="${HF_HOME:-$WORK_DIR/.hf_cache}"
