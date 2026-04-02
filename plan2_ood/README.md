@@ -12,7 +12,7 @@
 4. [Setup](#setup)
 5. [Pipeline Walkthrough](#pipeline-walkthrough)
    - [Stage 1: Synthetic Validation](#stage-1-synthetic-validation)
-   - [Stage 2: Training on ImageNet-1K](#stage-2-training-on-imagenet-1k)
+   - [Stage 2: Training on ImageNet-100](#stage-2-training-on-imagenet-100)
    - [Stage 3: OOD Evaluation](#stage-3-ood-evaluation)
    - [Stage 4: Diagnostics & Analysis](#stage-4-diagnostics--analysis)
 6. [Configuration Reference](#configuration-reference)
@@ -25,12 +25,14 @@
 
 ## Overview
 
-This module implements a full OOD detection pipeline based on **Extreme Value Theory (EVT)**. The key idea is to add an auxiliary loss during ViT fine-tuning on ImageNet-1K that:
+This module implements a full OOD detection pipeline based on **Extreme Value Theory (EVT)**. The key idea is to add an auxiliary loss during ViT fine-tuning on ImageNet-100 that:
 
 1. **Shapes the radial tail** of per-class embedding distributions to follow a Generalized Pareto Distribution (GPD) with a controlled shape parameter ξ → light tails.
 2. **Decorrelates tail dimensions** to enforce asymptotic independence — preventing the embedding tail from "leaking" into regions where OOD samples live.
 
 At inference time, the shaped embeddings are scored using the standard **Energy + ReAct** pipeline, yielding significantly lower FPR95 without any OOD exposure during training.
+
+**All datasets are loaded directly from HuggingFace Hub** — no local dataset downloads or path configuration required.
 
 ---
 
@@ -53,8 +55,8 @@ plan2_ood/
 │   └── evt_loss.py                    # EVT tail shaping loss (GPD + χ penalties)
 │
 ├── data/
-│   ├── imagenet.py                    # ImageNet-1K train/val loaders + Mixup
-│   └── ood_datasets.py               # OOD dataset loader factory
+│   ├── imagenet.py                    # ImageNet-100 train/val loaders (HuggingFace)
+│   └── ood_datasets.py               # OOD dataset loader factory (HuggingFace)
 │
 ├── inference/
 │   ├── energy.py                      # Energy-based OOD scorer
@@ -118,25 +120,7 @@ At inference time, no EVT loss is involved. Instead:
 
 - Python ≥ 3.10
 - CUDA-capable GPU (training) or CPU/MPS (evaluation)
-- ImageNet-1K dataset (ILSVRC2012) in ImageFolder format:
-  ```
-  /data/imagenet/
-  ├── train/
-  │   ├── n01440764/
-  │   └── ...
-  └── val/
-      ├── n01440764/
-      └── ...
-  ```
-- OOD datasets under `/data/ood_datasets/`:
-  ```
-  /data/ood_datasets/
-  ├── imagenet_o/
-  ├── openimage_o/
-  ├── inaturalist/
-  ├── dtd/images/
-  └── ssb_hard/
-  ```
+- Internet connection (datasets are streamed from HuggingFace Hub on first run and cached locally)
 
 ### Install Dependencies
 
@@ -145,7 +129,39 @@ cd plan2_ood
 pip install -r requirements.txt
 ```
 
-This installs: `torch`, `torchvision`, `timm`, `numpy`, `scipy`, `matplotlib`, `scikit-learn`, `pandas`, `umap-learn`, `shapely`, `tqdm`, and `wandb`.
+This installs: `torch`, `torchvision`, `timm`, `datasets` (HuggingFace), `numpy`, `scipy`, `matplotlib`, `scikit-learn`, `pandas`, `umap-learn`, `shapely`, `tqdm`, and `wandb`.
+
+### Datasets
+
+All datasets are downloaded automatically from HuggingFace Hub on first use and cached in `~/.cache/huggingface/datasets` (or wherever `HF_HOME` points).
+
+**In-distribution (training):**
+
+| Dataset | HuggingFace Repo | Size | Classes |
+|---|---|---|---|
+| ImageNet-100 | [`clane9/imagenet-100`](https://huggingface.co/datasets/clane9/imagenet-100) | ~8.4 GB | 100 |
+
+**Out-of-distribution (evaluation only):**
+
+| Dataset | HuggingFace Repo | Split |
+|---|---|---|
+| ImageNet-O | [`cais/imagenet-o`](https://huggingface.co/datasets/cais/imagenet-o) | `test` |
+| OpenImage-O | [`torch-uncertainty/Openimage-O`](https://huggingface.co/datasets/torch-uncertainty/Openimage-O) | `test` |
+| iNaturalist | [`torch-uncertainty/inaturalist`](https://huggingface.co/datasets/torch-uncertainty/inaturalist) | `train` |
+| Textures (DTD) | [`torch-uncertainty/Texture`](https://huggingface.co/datasets/torch-uncertainty/Texture) | `train` |
+| SSB Hard | [`detectors/ssb_hard-ood`](https://huggingface.co/datasets/detectors/ssb_hard-ood) | `train` |
+
+No manual downloads, no local paths to configure.
+
+#### Redirecting the HuggingFace Cache
+
+If your home directory has limited space (e.g., on a cluster), redirect the cache:
+
+```bash
+export HF_HOME=/path/to/scratch/huggingface
+```
+
+Set this before running any script. The SLURM launcher (`scripts/slurm_train.sh`) defaults to `HF_HOME=$WORK_DIR/.hf_cache` if not set.
 
 ---
 
@@ -156,7 +172,7 @@ The pipeline has four stages, each can be run independently:
 ```
 ┌─────────────────────┐     ┌──────────────────────┐     ┌──────────────────┐     ┌──────────────────────┐
 │  Stage 1            │     │  Stage 2             │     │  Stage 3         │     │  Stage 4             │
-│  Synthetic          │ ──▶ │  ImageNet-1K         │ ──▶ │  OOD             │ ──▶ │  Diagnostics &       │
+│  Synthetic          │ ──▶ │  ImageNet-100        │ ──▶ │  OOD             │ ──▶ │  Diagnostics &       │
 │  Validation         │     │  Training            │     │  Evaluation      │     │  Analysis            │
 │  (proof of concept) │     │  (baseline vs EVT)   │     │  (FPR95, AUROC)  │     │  (UMAP, tails, etc.) │
 └─────────────────────┘     └──────────────────────┘     └──────────────────┘     └──────────────────────┘
@@ -168,7 +184,7 @@ The pipeline has four stages, each can be run independently:
 
 **File**: `evt_regularized_tail_shaping.py`
 
-This standalone script validates the core EVT hypothesis on simple 2D synthetic data before committing to a full ImageNet run.
+This standalone script validates the core EVT hypothesis on simple 2D synthetic data before committing to a full training run.
 
 ```bash
 python evt_regularized_tail_shaping.py
@@ -188,9 +204,11 @@ python evt_regularized_tail_shaping.py
 
 ---
 
-### Stage 2: Training on ImageNet-1K
+### Stage 2: Training on ImageNet-100
 
 **File**: `train.py`
+
+The training dataset (ImageNet-100, 100 classes, ~130K images) is automatically downloaded from HuggingFace on first run. This is sufficient for fine-tuning a pretrained ViT with the EVT loss — no need for the full ImageNet-1K.
 
 #### Baseline Training (no EVT loss)
 
@@ -250,6 +268,8 @@ Epoch (warmup_epochs + ramp_epochs)–end:
 python evaluate.py --checkpoint outputs/evt_tail_shaping_evt/best.pt
 ```
 
+OOD datasets are downloaded from HuggingFace automatically on first evaluation run.
+
 **Options:**
 
 | Flag | Default | Description |
@@ -264,8 +284,8 @@ python evaluate.py --checkpoint outputs/evt_tail_shaping_evt/best.pt
 
 ```
 1. Load model from checkpoint
-2. Load ID validation set (ImageNet-1K val split)
-3. Load all OOD datasets (imagenet_o, openimage_o, inaturalist, textures, ssb_hard)
+2. Load ID validation set (ImageNet-100 val split from HuggingFace)
+3. Load all OOD datasets from HuggingFace (imagenet_o, openimage_o, inaturalist, textures, ssb_hard)
 4. Calibrate ReAct threshold on ID val set (99th percentile of activations)
 5. For each OOD dataset:
    a. Score with Energy only (no ReAct)
@@ -278,9 +298,9 @@ python evaluate.py --checkpoint outputs/evt_tail_shaping_evt/best.pt
 
 | Metric | Convention | Ideal |
 |---|---|---|
-| **FPR95** | FPR when TPR = 95% | Lower is better (↓) |
-| **AUROC** | Area under ROC curve (ID = positive) | Higher is better (↑) |
-| **AUPR** | Area under precision-recall curve | Higher is better (↑) |
+| **FPR95** | FPR when TPR = 95% | Lower is better |
+| **AUROC** | Area under ROC curve (ID = positive) | Higher is better |
+| **AUPR** | Area under precision-recall curve | Higher is better |
 
 ---
 
@@ -296,12 +316,12 @@ Compares 6 method combinations across all OOD datasets:
 
 | # | Method | EVT Model | ReAct | Scoring |
 |---|---|---|---|---|
-| 1 | Baseline (MSP) | ✗ | ✗ | MSP |
-| 2 | Baseline + Energy | ✗ | ✗ | Energy |
-| 3 | Baseline + ReAct + Energy | ✗ | ✓ | Energy |
-| 4 | EVT + Energy | ✓ | ✗ | Energy |
-| 5 | EVT + ReAct + Energy (Full) | ✓ | ✓ | Energy |
-| 6 | EVT + MSP | ✓ | ✗ | MSP |
+| 1 | Baseline (MSP) | no | no | MSP |
+| 2 | Baseline + Energy | no | no | Energy |
+| 3 | Baseline + ReAct + Energy | no | yes | Energy |
+| 4 | EVT + Energy | yes | no | Energy |
+| 5 | EVT + ReAct + Energy (Full) | yes | yes | Energy |
+| 6 | EVT + MSP | yes | no | MSP |
 
 ```python
 from diagnostics.ablation import AblationRunner, plot_ablation_results
@@ -340,8 +360,8 @@ plot_boundary_sharpness(
 
 Per-class statistical comparison:
 
-- **ξ (shape parameter)**: GPD tail index. Lower = lighter tail. EVT should reduce ξ.
-- **η (tail dependence)**: bivariate tail dependence across random dimension pairs. η = 0.5 = independence. EVT should push η → 0.5.
+- **xi (shape parameter)**: GPD tail index. Lower = lighter tail. EVT should reduce xi.
+- **eta (tail dependence)**: bivariate tail dependence across random dimension pairs. eta = 0.5 = independence. EVT should push eta towards 0.5.
 
 ```python
 from diagnostics.tail_analysis import compare_tail_statistics
@@ -381,9 +401,9 @@ cfg = Config.load(Path("my_config.json"))
 |---|---|---|
 | `tail_fraction` | `0.05` | Fraction of most distant samples per class to treat as tail |
 | `evt_weight` | `10.0` | Weight multiplier for L_EVT |
-| `chi_weight` | `1.0` | Weight for the χ (independence) penalty within L_EVT |
+| `chi_weight` | `1.0` | Weight for the chi (independence) penalty within L_EVT |
 | `warmup_epochs` | `5` | Epochs of pure CE before activating EVT loss |
-| `ramp_epochs` | `20` | Epochs to linearly ramp EVT weight from 0 → evt_weight |
+| `ramp_epochs` | `20` | Epochs to linearly ramp EVT weight from 0 to evt_weight |
 | `score_type` | `hyvarinen` | GPD penalty type |
 
 ### TrainConfig
@@ -421,6 +441,13 @@ cfg = Config.load(Path("my_config.json"))
 |---|---|---|
 | `temperature` | `1.0` | Energy score temperature T |
 
+### DataConfig
+
+| Parameter | Default | Description |
+|---|---|---|
+| `image_size` | `224` | Input image resolution |
+| `num_classes` | `100` | Number of ID classes (matches ImageNet-100) |
+
 ### EvalConfig
 
 | Parameter | Default | Description |
@@ -455,7 +482,7 @@ wandb is integrated end-to-end across the entire pipeline:
 | **Evaluation** | per-dataset FPR95/AUROC/AUPR, mean/method/* aggregates | `eval/results_table` | — | `results.csv` |
 | **Ablation** | per-method `mean_fpr95` | `ablation/fpr95_table` | `ablation/fpr95_chart` | — |
 | **Manifold Viz** | — | — | `diagnostics/umap_comparison`, `diagnostics/boundary_sharpness` | — |
-| **Tail Analysis** | baseline/evt ξ and η means | `diagnostics/tail_statistics` | — | — |
+| **Tail Analysis** | baseline/evt xi and eta means | `diagnostics/tail_statistics` | — | — |
 | **Synthetic** | per-epoch baseline/evt losses, overlap metrics, validation/passed | — | `figures/evt_tail_shaping` | — |
 
 ### Disabling wandb
@@ -504,11 +531,21 @@ sbatch --export=MODE=evt,CONFIG=my_config.json scripts/slurm_train.sh
 sbatch --export=MODE=evt,RESUME=outputs/evt_tail_shaping_evt/last.pt scripts/slurm_train.sh
 ```
 
+### Redirecting the HuggingFace Cache on the Cluster
+
+By default, the SLURM script sets `HF_HOME` to `.hf_cache/` inside the working directory. To use a shared scratch location instead:
+
+```bash
+sbatch --export=HF_HOME=/scratch/$USER/huggingface scripts/slurm_train.sh
+```
+
+The first run downloads ~8.4 GB (ImageNet-100) + a few GB (OOD datasets). Subsequent runs use the cache.
+
 ### SLURM Resource Defaults
 
 | Resource | Value |
 |---|---|
-| GPUs | 4 × (per node) |
+| GPUs | 4 per node |
 | CPUs per task | 8 |
 | Memory | 128 GB |
 | Wall time | 24 hours |
@@ -521,7 +558,7 @@ sbatch --export=MODE=evt,RESUME=outputs/evt_tail_shaping_evt/last.pt scripts/slu
 | `MODE` | `evt` | Training mode (`baseline` or `evt`) |
 | `CONFIG` | — | Optional config JSON path |
 | `RESUME` | — | Optional checkpoint to resume from |
-| `IMAGENET_ROOT` | `/data/imagenet` | ImageNet dataset root |
+| `HF_HOME` | `$WORK_DIR/.hf_cache` | HuggingFace cache directory |
 | `CONDA_ENV` | `evt` | Conda environment name |
 | `WANDB_MODE` | `online` | `online`, `offline`, or `disabled` |
 | `WANDB_PROJECT` | `evt-tail-shaping` | W&B project |
@@ -582,7 +619,7 @@ outputs/evt_tail_shaping_evt/
 ### Evaluation Outputs
 
 ```
-results.csv           # FPR95 / AUROC / AUPR per dataset × method
+results.csv           # FPR95 / AUROC / AUPR per dataset x method
 ```
 
 ### Synthetic Validation Outputs
@@ -602,21 +639,24 @@ cd plan2_ood
 pip install -r requirements.txt
 wandb login
 
-# 2. Validate hypothesis on synthetic data
+# 2. (Optional) Redirect HuggingFace cache if home dir has limited space
+export HF_HOME=/path/to/scratch/huggingface
+
+# 3. Validate hypothesis on synthetic data
 python evt_regularized_tail_shaping.py
 
-# 3. Train baseline
+# 4. Train baseline (ImageNet-100 downloads automatically on first run)
 python train.py --mode baseline
 
-# 4. Train EVT-regularized
+# 5. Train EVT-regularized
 python train.py --mode evt
 
-# 5. Evaluate both
+# 6. Evaluate both (OOD datasets download automatically on first run)
 python evaluate.py --checkpoint outputs/evt_tail_shaping_baseline/best.pt \
     --output results_baseline.csv
 python evaluate.py --checkpoint outputs/evt_tail_shaping_evt/best.pt \
     --output results_evt.csv
 
-# 6. Compare results
+# 7. Compare results
 paste results_baseline.csv results_evt.csv
 ```

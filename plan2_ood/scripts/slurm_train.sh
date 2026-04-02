@@ -1,19 +1,25 @@
 #!/bin/bash
 #SBATCH --job-name=evt-tail-shaping
+#SBATCH --account=3227763
 #SBATCH --partition=gpu
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=4
-#SBATCH --gpus-per-node=4
+#SBATCH --gpus=1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=128G
-#SBATCH --time=24:00:00
+#SBATCH --time=1-00:00:00
 #SBATCH --output=logs/%j_%x.out
 #SBATCH --error=logs/%j_%x.err
+#SBATCH --mail-type=END,FAIL
+#SBATCH --mail-user=vittorio.garavelli@studbocconi.it
+
 
 # ── Adjust these paths ──
-IMAGENET_ROOT="${IMAGENET_ROOT:-/data/imagenet}"
 WORK_DIR="$(dirname "$(dirname "$(realpath "$0")")")"
 CONDA_ENV="${CONDA_ENV:-evt}"
+
+# ── HuggingFace cache (datasets download here on first run) ──
+export HF_HOME="${HF_HOME:-$WORK_DIR/.hf_cache}"
 
 # ── Setup ──
 cd "$WORK_DIR" || exit 1
@@ -39,7 +45,7 @@ echo "Job:       $SLURM_JOB_ID"
 echo "Node:      $(hostname)"
 echo "GPUs:      $SLURM_GPUS_PER_NODE"
 echo "Mode:      $MODE"
-echo "ImageNet:  $IMAGENET_ROOT"
+echo "HF cache:  $HF_HOME"
 echo "Work dir:  $WORK_DIR"
 echo "wandb:     $WANDB_MODE (project=$WANDB_PROJECT)"
 echo "========================================"

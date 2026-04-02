@@ -247,6 +247,7 @@ def main():
     parser.add_argument("--mode", choices=["baseline", "evt"], default="evt")
     parser.add_argument("--config", type=str, default=None)
     parser.add_argument("--resume", type=str, default=None)
+    parser.add_argument("--seed", type=int, default=None)
     args = parser.parse_args()
 
     local_rank, rank, world_size = setup_distributed()
@@ -257,7 +258,13 @@ def main():
         cfg = Config.load(Path(args.config))
     else:
         cfg = Config()
+
+    if args.seed is not None:
+        cfg.train.seed = args.seed
+
     cfg.experiment_name = f"evt_tail_shaping_{args.mode}"
+    if args.seed is not None:
+        cfg.experiment_name += f"_seed{args.seed}"
 
     if is_main:
         cfg.run_dir.mkdir(parents=True, exist_ok=True)

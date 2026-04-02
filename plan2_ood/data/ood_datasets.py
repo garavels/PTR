@@ -1,22 +1,35 @@
-from pathlib import Path
-
-from torch.utils.data import DataLoader
-from torchvision import datasets, transforms
+from datasets import load_dataset
+from torch.utils.data import DataLoader, Dataset
+from torchvision import transforms
 
 from config import Config
 
 IMAGENET_MEAN = (0.485, 0.456, 0.406)
 IMAGENET_STD = (0.229, 0.224, 0.225)
 
-OOD_DATASET_PATHS: dict[str, str] = {
-    "imagenet_o": "imagenet_o",
-    "openimage_o": "openimage_o",
-    "inaturalist": "inaturalist",
-    "textures": "dtd/images",
-    "ssb_hard": "ssb_hard",
+HF_DATASETS: dict[str, dict] = {
+    "imagenet_o": {"repo": "cais/imagenet-o", "split": "test"},
+    "openimage_o": {"repo": "torch-uncertainty/Openimage-O", "split": "test"},
+    "inaturalist": {"repo": "torch-uncertainty/inaturalist", "split": "train"},
+    "textures": {"repo": "torch-uncertainty/Texture", "split": "train"},
+    "ssb_hard": {"repo": "detectors/ssb_hard-ood", "split": "train"},
 }
 
-DEFAULT_OOD_ROOT = "/data/ood_datasets"
+
+class HFImageDataset(Dataset):
+    """Wraps a HuggingFace image dataset to apply torchvision transforms."""
+
+    def __init__(self, hf_dataset, transform):
+        self.hf_dataset = hf_dataset
+        self.transform = transform
+
+    def __len__(self):
+        return len(self.hf_dataset)
+
+    def __getitem__(self, idx):
+        item = self.hf_dataset[idx]
+        image = item["image"].convert("RGB")
+        return self.transform(image), 0  # label=0 placeholder for OOD
 
 
 def _val_transform(image_size: int) -> transforms.Compose:
@@ -28,18 +41,21 @@ def _val_transform(image_size: int) -> transforms.Compose:
     ])
 
 
-def get_ood_loader(dataset_name: str, cfg: Config, ood_root: str = DEFAULT_OOD_ROOT) -> DataLoader:
-    if dataset_name not in OOD_DATASET_PATHS:
+def get_ood_loader(dataset_name: str, cfg: Config) -> DataLoader:
+    if dataset_name not in HF_DATASETS:
         raise ValueError(
             f"Unknown OOD dataset: {dataset_name}. "
-            f"Available: {list(OOD_DATASET_PATHS.keys())}"
+            f"Available: {list(HF_DATASETS.keys())}"
         )
 
-    data_path = Path(ood_root) / OOD_DATASET_PATHS[dataset_name]
-    dataset = datasets.ImageFolder(
-        root=str(data_path),
-        transform=_val_transform(cfg.data.image_size),
+    info = HF_DATASETS[dataset_name]
+    hf_dataset = load_dataset(
+        info["repo"],
+        split=info["split"],
+        trust_remote_code=True,
     )
+
+    dataset = HFImageDataset(hf_dataset, _val_transform(cfg.data.image_size))
 
     return DataLoader(
         dataset,
@@ -50,8 +66,8 @@ def get_ood_loader(dataset_name: str, cfg: Config, ood_root: str = DEFAULT_OOD_R
     )
 
 
-def get_all_ood_loaders(cfg: Config, ood_root: str = DEFAULT_OOD_ROOT) -> dict[str, DataLoader]:
+def get_all_ood_loaders(cfg: Config) -> dict[str, DataLoader]:
     return {
-        name: get_ood_loader(name, cfg, ood_root=ood_root)
+        name: get_ood_loader(name, cfg)
         for name in cfg.eval.ood_datasets
     }

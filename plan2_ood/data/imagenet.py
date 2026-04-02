@@ -1,11 +1,31 @@
-from torch.utils.data import DataLoader
-from torchvision import datasets, transforms
+from datasets import load_dataset
+from torch.utils.data import DataLoader, Dataset
+from torchvision import transforms
 from timm.data.mixup import Mixup
 
 from config import Config
 
 IMAGENET_MEAN = (0.485, 0.456, 0.406)
 IMAGENET_STD = (0.229, 0.224, 0.225)
+
+HF_IMAGENET_REPO = "clane9/imagenet-100"
+
+
+class HFImageDataset(Dataset):
+    """Wraps a HuggingFace image dataset to apply torchvision transforms."""
+
+    def __init__(self, hf_dataset, transform):
+        self.hf_dataset = hf_dataset
+        self.transform = transform
+
+    def __len__(self):
+        return len(self.hf_dataset)
+
+    def __getitem__(self, idx):
+        item = self.hf_dataset[idx]
+        image = item["image"].convert("RGB")
+        label = item["label"]
+        return self.transform(image), label
 
 
 def get_imagenet_loaders(cfg: Config) -> tuple[DataLoader, DataLoader]:
@@ -23,14 +43,15 @@ def get_imagenet_loaders(cfg: Config) -> tuple[DataLoader, DataLoader]:
         transforms.Normalize(mean=IMAGENET_MEAN, std=IMAGENET_STD),
     ])
 
-    train_dataset = datasets.ImageFolder(
-        root=f"{cfg.data.imagenet_root}/train",
-        transform=train_transform,
+    raw_train = load_dataset(
+        HF_IMAGENET_REPO, split="train", trust_remote_code=True,
     )
-    val_dataset = datasets.ImageFolder(
-        root=f"{cfg.data.imagenet_root}/val",
-        transform=val_transform,
+    raw_val = load_dataset(
+        HF_IMAGENET_REPO, split="validation", trust_remote_code=True,
     )
+
+    train_dataset = HFImageDataset(raw_train, train_transform)
+    val_dataset = HFImageDataset(raw_val, val_transform)
 
     train_loader = DataLoader(
         train_dataset,

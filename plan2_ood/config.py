@@ -62,9 +62,8 @@ class EnergyConfig:
 
 @dataclass
 class DataConfig:
-    imagenet_root: str = "/data/imagenet"
     image_size: int = 224
-    num_classes: int = 1000
+    num_classes: int = 100
 
 
 @dataclass
