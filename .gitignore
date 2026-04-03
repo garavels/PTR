@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Training outputs
+outputs/
+*.pt
+*.ckpt
+
+# Generated figures
+*.png
+*.pdf
+
+# Environment
+.env
+.venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# HuggingFace / datasets
+.hf_cache/
+.cache/
+datasets/
+*.arrow
+*.parquet
+huggingface/
+
+# Weights & Biases
+wandb/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Claude Code
+.claude/

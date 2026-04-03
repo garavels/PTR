@@ -4,6 +4,11 @@ EVT-regularized tail shaping loss.
 Penalizes the embedding distribution's tail so that per-class radial
 distances follow a Generalized Pareto Distribution (GPD) with a controlled
 shape parameter xi, and tail dimensions remain independent (low chi).
+
+Supports three modes via EVTConfig.mode:
+  - "full":     GPD penalty + chi (independence) penalty
+  - "chi_only": only the independence penalty (no GPD shape constraint)
+  - "gpd_only": only the GPD penalty (no independence constraint)
 """
 
 from __future__ import annotations
@@ -68,12 +73,8 @@ class EVTTailLoss(nn.Module):
     def _hyvarinen_score_penalty(
         self, exceedances: torch.Tensor, radii: torch.Tensor,
     ) -> torch.Tensor:
-        """Soft GPD constraint on the radial exceedances.
-
-        Penalizes the gap between empirical sorted exceedances and
-        GPD-expected quantiles for a target shape xi.
-        """
-        xi = 0.1  # target shape: light tail, finite variance
+        """Soft GPD constraint on the radial exceedances."""
+        xi = 0.1
         eps = 1e-6
 
         u = radii + eps
@@ -111,8 +112,18 @@ class EVTTailLoss(nn.Module):
     ) -> dict[str, torch.Tensor]:
         exceedances, radii, _ = self._select_exceedances(embeddings, labels, centroids)
 
-        gpd_penalty = self._hyvarinen_score_penalty(exceedances, radii)
-        chi_penalty = self._tail_dependence_penalty(exceedances)
+        mode = self.cfg.mode
+        zero = torch.tensor(0.0, device=embeddings.device)
+
+        if mode == "chi_only":
+            gpd_penalty = zero
+            chi_penalty = self._tail_dependence_penalty(exceedances)
+        elif mode == "gpd_only":
+            gpd_penalty = self._hyvarinen_score_penalty(exceedances, radii)
+            chi_penalty = zero
+        else:  # "full"
+            gpd_penalty = self._hyvarinen_score_penalty(exceedances, radii)
+            chi_penalty = self._tail_dependence_penalty(exceedances)
 
         total = gpd_penalty + self.cfg.chi_weight * chi_penalty
 

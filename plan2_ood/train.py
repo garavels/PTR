@@ -78,7 +78,7 @@ def _finish_wandb(cfg: Config):
 
 
 def setup_distributed():
-    if "RANK" in os.environ:
+    if "RANK" in os.environ and torch.cuda.is_available():
         rank = int(os.environ["RANK"])
         world_size = int(os.environ["WORLD_SIZE"])
         local_rank = int(os.environ["LOCAL_RANK"])
@@ -186,7 +186,7 @@ def train_one_epoch(
         if mixup_fn is not None:
             images, targets = mixup_fn(images, targets)
 
-        with torch.amp.autocast("cuda", enabled=cfg.train.amp):
+        with torch.amp.autocast(device.type, enabled=cfg.train.amp):
             out = model(images)
             ce_loss = criterion(out["logits"], targets)
 
@@ -245,13 +245,28 @@ def train_one_epoch(
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--mode", choices=["baseline", "evt"], default="evt")
+    parser.add_argument("--evt-mode", choices=["full", "chi_only", "gpd_only"],
+                        default=None, help="Override EVT loss mode")
     parser.add_argument("--config", type=str, default=None)
     parser.add_argument("--resume", type=str, default=None)
     parser.add_argument("--seed", type=int, default=None)
+    parser.add_argument("--device", type=str, default=None,
+                        help="Force device (cuda, mps, cpu). Auto-detected if omitted.")
+    parser.add_argument("--epochs", type=int, default=None)
+    parser.add_argument("--batch-size", type=int, default=None)
+    parser.add_argument("--num-workers", type=int, default=None)
     args = parser.parse_args()
 
     local_rank, rank, world_size = setup_distributed()
-    device = torch.device(f"cuda:{local_rank}")
+
+    if args.device:
+        device = torch.device(args.device)
+    elif torch.cuda.is_available():
+        device = torch.device(f"cuda:{local_rank}")
+    elif torch.backends.mps.is_available():
+        device = torch.device("mps")
+    else:
+        device = torch.device("cpu")
     is_main = is_main_process(rank)
 
     if args.config:
@@ -261,8 +276,22 @@ def main():
 
     if args.seed is not None:
         cfg.train.seed = args.seed
+    if args.evt_mode:
+        cfg.evt.mode = args.evt_mode
+    if args.epochs is not None:
+        cfg.train.epochs = args.epochs
+    if args.batch_size is not None:
+        cfg.train.batch_size = args.batch_size
+    if args.num_workers is not None:
+        cfg.train.num_workers = args.num_workers
+
+    # Disable AMP on non-CUDA devices (MPS/CPU don't support cuda AMP)
+    if device.type != "cuda":
+        cfg.train.amp = False
 
     cfg.experiment_name = f"evt_tail_shaping_{args.mode}"
+    if args.evt_mode:
+        cfg.experiment_name += f"_{args.evt_mode}"
     if args.seed is not None:
         cfg.experiment_name += f"_seed{args.seed}"
 
@@ -305,7 +334,7 @@ def main():
     raw_model = model.module if isinstance(model, DDP) else model
     optimizer = build_optimizer(raw_model, cfg)
     scheduler = build_scheduler(optimizer, cfg, len(train_loader))
-    scaler = torch.amp.GradScaler("cuda", enabled=cfg.train.amp)
+    scaler = torch.amp.GradScaler(device.type, enabled=cfg.train.amp)
 
     criterion = ClassificationLoss(
         num_classes=cfg.data.num_classes,

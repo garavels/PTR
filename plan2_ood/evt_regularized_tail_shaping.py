@@ -130,14 +130,68 @@ def triplet_loss(anchor, positive, negative, margin=1.0):
 
 def evt_tail_penalty(embeddings, labels, tail_fraction=0.05):
     """
-    EVT penalty: force asymptotic independence in the tails.
+    Full EVT penalty: GPD quantile matching + asymptotic independence.
 
-    As specified in the plan: penalize the model if the x and y coordinates
-    of the top 5% most distant ID samples exhibit high correlation.
+    Penalizes both the tail shape (GPD) and the tail correlation.
+    """
+    penalties = []
+    for label in torch.unique(labels):
+        mask = labels == label
+        cluster = embeddings[mask]
+        centroid = cluster.mean(dim=0, keepdim=True)
+        displacements = cluster - centroid
+        distances = displacements.pow(2).sum(dim=1).sqrt()
 
-    Additionally penalize the angular non-uniformity of tail points.
-    If tail points cluster in one angular direction (toward OOD), that's
-    a correlated tail. Uniform angular spread = asymptotic independence.
+        k = max(int(len(distances) * tail_fraction), 10)
+        topk_vals, top_idx = torch.topk(distances, k)
+        tail_displacements = displacements[top_idx]
+
+        if tail_displacements.shape[0] > 2:
+            # --- Chi penalty: tail independence (correlation → 0) ---
+            x = tail_displacements[:, 0]
+            y = tail_displacements[:, 1]
+            x_c = x - x.mean()
+            y_c = y - y.mean()
+            cov_xy = (x_c * y_c).mean()
+            std_x = x_c.pow(2).mean().sqrt() + 1e-8
+            std_y = y_c.pow(2).mean().sqrt() + 1e-8
+            corr = cov_xy / (std_x * std_y)
+            penalties.append(corr.pow(2))
+
+            # --- Angular uniformity penalty ---
+            angles = torch.atan2(y, x)
+            quadrant_counts = []
+            for q_start in [-np.pi, -np.pi/2, 0, np.pi/2]:
+                q_end = q_start + np.pi/2
+                count = ((angles >= q_start) & (angles < q_end)).float().sum()
+                quadrant_counts.append(count)
+            quadrant_counts = torch.stack(quadrant_counts)
+            expected = k / 4.0
+            non_uniformity = ((quadrant_counts - expected).pow(2) / expected).sum()
+            penalties.append(0.02 * non_uniformity)
+
+            # --- GPD penalty: push radial exceedances toward light-tailed GPD ---
+            threshold = topk_vals[-1]
+            exceedances = topk_vals - threshold + 1e-6
+            xi_target = 0.1
+            sigma_hat = exceedances.mean() + 1e-6
+            n = len(exceedances)
+            sorted_u, _ = torch.sort(exceedances)
+            probs = torch.arange(1, n + 1, device=sorted_u.device, dtype=sorted_u.dtype) / (n + 1)
+            target_q = (sigma_hat / xi_target) * ((1 - probs).pow(-xi_target) - 1)
+            gpd_penalty = torch.mean((sorted_u - target_q) ** 2)
+            penalties.append(0.1 * gpd_penalty)
+
+    return sum(penalties) / max(len(penalties), 1)
+
+
+def chi_only_tail_penalty(embeddings, labels, tail_fraction=0.05):
+    """
+    Chi-only penalty: force asymptotic independence in the tails.
+
+    Only penalizes tail correlation and angular non-uniformity.
+    No GPD shape constraint — lets the tail shape be whatever the
+    classifier needs, while breaking dimension dependence.
     """
     penalties = []
     for label in torch.unique(labels):
@@ -149,14 +203,13 @@ def evt_tail_penalty(embeddings, labels, tail_fraction=0.05):
 
         k = max(int(len(distances) * tail_fraction), 10)
         _, top_idx = torch.topk(distances, k)
-        tail_points = cluster[top_idx]
         tail_displacements = displacements[top_idx]
 
-        if tail_points.shape[0] > 2:
+        if tail_displacements.shape[0] > 2:
             x = tail_displacements[:, 0]
             y = tail_displacements[:, 1]
 
-            # Primary: penalize |correlation| between x and y in the tail
+            # Penalize |correlation| between x and y in the tail
             x_c = x - x.mean()
             y_c = y - y.mean()
             cov_xy = (x_c * y_c).mean()
@@ -165,8 +218,7 @@ def evt_tail_penalty(embeddings, labels, tail_fraction=0.05):
             corr = cov_xy / (std_x * std_y)
             penalties.append(corr.pow(2))
 
-            # Secondary: penalize angular concentration
-            # Divide into 4 quadrants, penalize if distribution is uneven
+            # Penalize angular concentration (chi-squared-like)
             angles = torch.atan2(y, x)
             quadrant_counts = []
             for q_start in [-np.pi, -np.pi/2, 0, np.pi/2]:
@@ -175,7 +227,6 @@ def evt_tail_penalty(embeddings, labels, tail_fraction=0.05):
                 quadrant_counts.append(count)
             quadrant_counts = torch.stack(quadrant_counts)
             expected = k / 4.0
-            # Chi-squared-like penalty for non-uniformity
             non_uniformity = ((quadrant_counts - expected).pow(2) / expected).sum()
             penalties.append(0.02 * non_uniformity)
 
@@ -203,14 +254,12 @@ def create_triplets(data, labels, n_triplets=5000):
 
 
 def train_model(model, data_tensor, labels_tensor, triplets, n_epochs=200,
-                lr=0.003, use_evt_penalty=False, evt_weight=10.0,
-                warmup_epochs=0):
-    """Train an embedding MLP with triplet loss (+/- EVT penalty)."""
+                lr=0.003, penalty_fn=None, penalty_weight=10.0,
+                warmup_epochs=0, tag="baseline"):
+    """Train an embedding MLP with triplet loss (+/- a tail penalty)."""
     optimizer = optim.Adam(model.parameters(), lr=lr)
     triplet_indices = torch.tensor(triplets, dtype=torch.long)
     history = {"total_loss": [], "triplet_loss": [], "evt_penalty": []}
-
-    tag = "evt" if use_evt_penalty else "baseline"
 
     for epoch in range(n_epochs):
         model.train()
@@ -222,10 +271,10 @@ def train_model(model, data_tensor, labels_tensor, triplets, n_epochs=200,
         negatives = embeddings[triplet_indices[:, 2]]
         t_loss = triplet_loss(anchors, positives, negatives)
 
-        if use_evt_penalty and epoch >= warmup_epochs:
+        if penalty_fn is not None and epoch >= warmup_epochs:
             ramp = min(1.0, (epoch - warmup_epochs) / 100.0)
-            e_penalty = evt_tail_penalty(embeddings, labels_tensor)
-            total_loss = t_loss + evt_weight * ramp * e_penalty
+            e_penalty = penalty_fn(embeddings, labels_tensor)
+            total_loss = t_loss + penalty_weight * ramp * e_penalty
         else:
             e_penalty = torch.tensor(0.0)
             total_loss = t_loss
@@ -245,9 +294,8 @@ def train_model(model, data_tensor, labels_tensor, triplets, n_epochs=200,
         }, step=epoch)
 
         if (epoch + 1) % 100 == 0:
-            label = "EVT" if use_evt_penalty else "Baseline"
-            print(f"  [{label}] Epoch {epoch+1:3d}: total={total_loss.item():.4f}, "
-                  f"triplet={t_loss.item():.4f}, evt_pen={e_penalty.item():.4f}")
+            print(f"  [{tag}] Epoch {epoch+1:3d}: total={total_loss.item():.4f}, "
+                  f"triplet={t_loss.item():.4f}, penalty={e_penalty.item():.4f}")
 
     return history
 
@@ -265,16 +313,25 @@ print("TRAINING MODEL A (Baseline: Triplet Loss Only)")
 print("=" * 65)
 model_a = EmbeddingMLP(hidden_dim=128, scale=5.0)
 history_a = train_model(model_a, data_tensor, labels_tensor, triplets,
-                        n_epochs=800, lr=0.003, use_evt_penalty=False)
+                        n_epochs=800, lr=0.003, tag="baseline")
 
-# Train Model B: triplet loss + EVT penalty
+# Train Model B: triplet loss + full EVT penalty (GPD + chi)
 print("\n" + "=" * 65)
-print("TRAINING MODEL B (EVT-Regularized: Triplet + Tail Penalty)")
+print("TRAINING MODEL B (Full EVT: Triplet + GPD + Chi Penalty)")
 print("=" * 65)
 model_b = EmbeddingMLP(hidden_dim=128, scale=5.0)
 history_b = train_model(model_b, data_tensor, labels_tensor, triplets,
-                        n_epochs=800, lr=0.003, use_evt_penalty=True,
-                        evt_weight=20.0, warmup_epochs=200)
+                        n_epochs=800, lr=0.003, penalty_fn=evt_tail_penalty,
+                        penalty_weight=20.0, warmup_epochs=200, tag="evt")
+
+# Train Model C: triplet loss + chi-only penalty (no GPD)
+print("\n" + "=" * 65)
+print("TRAINING MODEL C (Chi-Only: Triplet + Independence Penalty)")
+print("=" * 65)
+model_c = EmbeddingMLP(hidden_dim=128, scale=5.0)
+history_c = train_model(model_c, data_tensor, labels_tensor, triplets,
+                        n_epochs=800, lr=0.003, penalty_fn=chi_only_tail_penalty,
+                        penalty_weight=20.0, warmup_epochs=200, tag="chi-only")
 
 # ---------------------------------------------------------------------------
 # 5. Embedding & Overlap Measurement
@@ -282,12 +339,15 @@ history_b = train_model(model_b, data_tensor, labels_tensor, triplets,
 
 model_a.eval()
 model_b.eval()
+model_c.eval()
 
 with torch.no_grad():
     embed_id_a = model_a(data_tensor).numpy()
     embed_ood_a = model_a(ood_tensor).numpy()
     embed_id_b = model_b(data_tensor).numpy()
     embed_ood_b = model_b(ood_tensor).numpy()
+    embed_id_c = model_c(data_tensor).numpy()
+    embed_ood_c = model_c(ood_tensor).numpy()
 
 
 def compute_overlap_area(id_embeddings, id_labels, ood_embeddings, n_grid=200):
@@ -346,38 +406,47 @@ print("=" * 65)
 
 overlap_a, xx_a, yy_a, densities_a = compute_overlap_area(embed_id_a, id_labels, embed_ood_a)
 overlap_b, xx_b, yy_b, densities_b = compute_overlap_area(embed_id_b, id_labels, embed_ood_b)
+overlap_c, xx_c, yy_c, densities_c = compute_overlap_area(embed_id_c, id_labels, embed_ood_c)
 
 print(f"  KDE overlap:")
 print(f"    Model A (Baseline):        {overlap_a:.6f}")
-print(f"    Model B (EVT-Regularized): {overlap_b:.6f}")
-if overlap_a > 0:
-    kde_reduction = (1 - overlap_b / overlap_a) * 100
-else:
-    kde_reduction = 0.0
-print(f"    Reduction: {kde_reduction:.1f}%")
+print(f"    Model B (Full EVT):        {overlap_b:.6f}")
+print(f"    Model C (Chi-Only):        {overlap_c:.6f}")
+
+def _reduction(baseline, model):
+    return (1 - model / baseline) * 100 if baseline > 0 else 0.0
+
+kde_red_b = _reduction(overlap_a, overlap_b)
+kde_red_c = _reduction(overlap_a, overlap_c)
+print(f"    B vs A reduction: {kde_red_b:.1f}%")
+print(f"    C vs A reduction: {kde_red_c:.1f}%")
 
 # Convex hull overlap
 hull_a = compute_hull_overlap(embed_id_a, id_labels, embed_ood_a)
 hull_b = compute_hull_overlap(embed_id_b, id_labels, embed_ood_b)
+hull_c = compute_hull_overlap(embed_id_c, id_labels, embed_ood_c)
 print(f"\n  Convex hull overlap (frac OOD inside ID hull):")
 print(f"    Model A: {hull_a:.4f}")
 print(f"    Model B: {hull_b:.4f}")
-if hull_a > 0:
-    hull_reduction = (1 - hull_b / hull_a) * 100
-else:
-    hull_reduction = 0.0
-print(f"    Reduction: {hull_reduction:.1f}%")
+print(f"    Model C: {hull_c:.4f}")
 
-best_reduction = max(kde_reduction, hull_reduction)
+hull_red_b = _reduction(hull_a, hull_b)
+hull_red_c = _reduction(hull_a, hull_c)
+print(f"    B vs A reduction: {hull_red_b:.1f}%")
+print(f"    C vs A reduction: {hull_red_c:.1f}%")
+
+best_reduction_b = max(kde_red_b, hull_red_b)
+best_reduction_c = max(kde_red_c, hull_red_c)
 
 _log_wandb({
     "overlap/kde_baseline": overlap_a,
     "overlap/kde_evt": overlap_b,
-    "overlap/kde_reduction_pct": kde_reduction,
+    "overlap/kde_chi_only": overlap_c,
+    "overlap/kde_reduction_evt_pct": kde_red_b,
+    "overlap/kde_reduction_chi_pct": kde_red_c,
     "overlap/hull_baseline": hull_a,
     "overlap/hull_evt": hull_b,
-    "overlap/hull_reduction_pct": hull_reduction,
-    "overlap/best_reduction_pct": best_reduction,
+    "overlap/hull_chi_only": hull_c,
 })
 
 # ---------------------------------------------------------------------------
@@ -415,8 +484,9 @@ def analyze_tail_shape(embeddings, labels, model_name):
         print(f"    Tail points:      {len(tail_points)}")
 
 
-analyze_tail_shape(embed_id_a, id_labels, "Model A")
-analyze_tail_shape(embed_id_b, id_labels, "Model B")
+analyze_tail_shape(embed_id_a, id_labels, "Model A (Baseline)")
+analyze_tail_shape(embed_id_b, id_labels, "Model B (Full EVT)")
+analyze_tail_shape(embed_id_c, id_labels, "Model C (Chi-Only)")
 
 # ---------------------------------------------------------------------------
 # 7. Validation
@@ -426,22 +496,31 @@ print("\n" + "=" * 65)
 print("VALIDATION")
 print("=" * 65)
 
-validation_passed = best_reduction > 50.0
-print(f"  Condition: Overlap reduction > 50% (best of KDE / hull metrics)")
-print(f"  KDE overlap reduction:  {kde_reduction:.1f}%")
-print(f"  Hull overlap reduction: {hull_reduction:.1f}%")
-print(f"  Best:                   {best_reduction:.1f}%")
-print(f"  Verdict:   {'PASS' if validation_passed else 'FAIL'}")
-print()
-if validation_passed:
-    print("  >>> VALIDATION PASSED: EVT regularization shapes tails to prevent OOD overlap <<<")
-else:
-    if best_reduction > 0:
-        print(f"  >>> PARTIAL: EVT reduces overlap by {best_reduction:.1f}%, below 50% threshold <<<")
-    else:
-        print("  >>> VALIDATION FAILED: EVT regularization did not reduce overlap <<<")
+print(f"  Condition: Overlap reduction > 50% (best of KDE / hull metrics)\n")
 
-_log_wandb({"validation/passed": int(validation_passed)})
+for name, best_red in [("Model B (Full EVT)", best_reduction_b),
+                        ("Model C (Chi-Only)", best_reduction_c)]:
+    passed = best_red > 50.0
+    print(f"  {name}:")
+    print(f"    Best reduction: {best_red:.1f}%")
+    print(f"    Verdict: {'PASS' if passed else 'FAIL'}")
+    print()
+
+print("  --- Head-to-head ---")
+if abs(best_reduction_b - best_reduction_c) < 5:
+    print(f"  B ({best_reduction_b:.1f}%) ≈ C ({best_reduction_c:.1f}%) — GPD penalty adds no value")
+    print("  >>> Chi-only is sufficient. Drop the GPD penalty. <<<")
+elif best_reduction_c > best_reduction_b:
+    print(f"  C ({best_reduction_c:.1f}%) > B ({best_reduction_b:.1f}%) — GPD penalty HURTS")
+    print("  >>> Chi-only is better. GPD fights the optimizer. <<<")
+else:
+    print(f"  B ({best_reduction_b:.1f}%) > C ({best_reduction_c:.1f}%) — GPD penalty helps")
+    print("  >>> Full EVT is justified. Keep both penalties. <<<")
+
+_log_wandb({
+    "validation/evt_passed": int(best_reduction_b > 50),
+    "validation/chi_passed": int(best_reduction_c > 50),
+})
 
 # ---------------------------------------------------------------------------
 # 8. Visualization
@@ -449,11 +528,13 @@ _log_wandb({"validation/passed": int(validation_passed)})
 
 
 def plot_results():
-    fig, axes = plt.subplots(2, 3, figsize=(20, 13))
+    fig, axes = plt.subplots(3, 3, figsize=(20, 19))
 
-    for col, (embed_id, embed_ood, history, title) in enumerate([
-        (embed_id_a, embed_ood_a, history_a, "Model A: Triplet Loss Only"),
-        (embed_id_b, embed_ood_b, history_b, "Model B: Triplet + EVT Penalty"),
+    # Row 0: embedding scatter plots for all 3 models
+    for col, (embed_id, embed_ood, title) in enumerate([
+        (embed_id_a, embed_ood_a, "Model A: Baseline"),
+        (embed_id_b, embed_ood_b, "Model B: Full EVT (GPD + Chi)"),
+        (embed_id_c, embed_ood_c, "Model C: Chi-Only"),
     ]):
         ax = axes[0, col]
         mask0, mask1 = id_labels == 0, id_labels == 1
@@ -468,36 +549,50 @@ def plot_results():
         ax.set_xlabel("Embedding dim 1")
         ax.set_ylabel("Embedding dim 2")
 
-    # Overlap comparison
-    ax = axes[0, 2]
-    labels_bar = ["Model A\n(Baseline)", "Model B\n(EVT-Reg)"]
-    overlaps = [overlap_a, overlap_b]
-    colors = ["coral", "seagreen"]
+    # Row 1, col 0: overlap comparison bar chart
+    ax = axes[1, 0]
+    labels_bar = ["A\nBaseline", "B\nFull EVT", "C\nChi-Only"]
+    overlaps = [overlap_a, overlap_b, overlap_c]
+    colors = ["coral", "mediumpurple", "seagreen"]
     bars = ax.bar(labels_bar, overlaps, color=colors, edgecolor="black", linewidth=1.5, width=0.5)
-    ax.set_ylabel("Overlap Area (ID tail ∩ OOD)")
-    ax.set_title(f"KDE Overlap Reduction: {kde_reduction:.1f}%", fontsize=12, fontweight="bold")
+    ax.set_ylabel("KDE Overlap Area (ID tail vs OOD)")
+    ax.set_title("Overlap Comparison", fontsize=12, fontweight="bold")
     for bar, ov in zip(bars, overlaps):
         ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.001,
                 f"{ov:.4f}", ha="center", fontsize=10, fontweight="bold")
 
-    # Training curves
-    ax = axes[1, 0]
-    ax.plot(history_a["triplet_loss"], label="Model A triplet", color="coral", alpha=0.7)
-    ax.plot(history_b["triplet_loss"], label="Model B triplet", color="seagreen", alpha=0.7)
-    ax.plot(history_b["evt_penalty"], label="Model B EVT penalty", color="purple",
-            alpha=0.7, linestyle="--")
+    # Row 1, col 1: hull overlap comparison
+    ax = axes[1, 1]
+    hull_vals = [hull_a, hull_b, hull_c]
+    bars = ax.bar(labels_bar, hull_vals, color=colors, edgecolor="black", linewidth=1.5, width=0.5)
+    ax.set_ylabel("Fraction OOD inside ID Hull")
+    ax.set_title("Convex Hull Overlap", fontsize=12, fontweight="bold")
+    for bar, hv in zip(bars, hull_vals):
+        ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.001,
+                f"{hv:.4f}", ha="center", fontsize=10, fontweight="bold")
+
+    # Row 1, col 2: training curves
+    ax = axes[1, 2]
+    ax.plot(history_a["triplet_loss"], label="A: triplet", color="coral", alpha=0.7)
+    ax.plot(history_b["triplet_loss"], label="B: triplet", color="mediumpurple", alpha=0.7)
+    ax.plot(history_c["triplet_loss"], label="C: triplet", color="seagreen", alpha=0.7)
+    ax.plot(history_b["evt_penalty"], label="B: EVT penalty", color="mediumpurple",
+            alpha=0.5, linestyle="--")
+    ax.plot(history_c["evt_penalty"], label="C: Chi penalty", color="seagreen",
+            alpha=0.5, linestyle="--")
     ax.set_xlabel("Epoch")
     ax.set_ylabel("Loss")
     ax.set_title("Training Curves", fontsize=12, fontweight="bold")
-    ax.legend(fontsize=8)
+    ax.legend(fontsize=7)
 
-    # Density overlap plots
-    for col_off, (xx, yy, densities, title) in enumerate([
-        (xx_a, yy_a, densities_a, "Model A: Density Overlap"),
-        (xx_b, yy_b, densities_b, "Model B: Density Overlap"),
+    # Row 2: density overlap plots for all 3 models
+    for col, (xx, yy, densities, title) in enumerate([
+        (xx_a, yy_a, densities_a, "A: Density Overlap"),
+        (xx_b, yy_b, densities_b, "B: Density Overlap"),
+        (xx_c, yy_c, densities_c, "C: Density Overlap"),
     ]):
         if densities is not None:
-            ax = axes[1, 1 + col_off]
+            ax = axes[2, col]
             p_id, p_ood = densities
             overlap_region = np.minimum(p_id, p_ood)
             ax.contour(xx, yy, p_id, levels=5, colors="darkorange", alpha=0.6)
@@ -508,9 +603,9 @@ def plot_results():
             ax.set_ylabel("Embedding dim 2")
 
     plt.tight_layout()
-    plt.savefig("plan2_ood/evt_regularized_tail_shaping.png", dpi=150, bbox_inches="tight")
-    plt.savefig("plan2_ood/evt_regularized_tail_shaping.pdf", bbox_inches="tight")
-    print("\n  Figures saved to plan2_ood/evt_regularized_tail_shaping.{png,pdf}")
+    plt.savefig("evt_regularized_tail_shaping.png", dpi=150, bbox_inches="tight")
+    plt.savefig("evt_regularized_tail_shaping.pdf", bbox_inches="tight")
+    print("\n  Figures saved to evt_regularized_tail_shaping.{png,pdf}")
 
     if _wandb_run is not None:
         import wandb

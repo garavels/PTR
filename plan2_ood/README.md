@@ -11,13 +11,17 @@
 3. [Theory & Method](#theory--method)
 4. [Setup](#setup)
 5. [Pipeline Walkthrough](#pipeline-walkthrough)
+   - [Stage 0: Static Pretrained Analysis](#stage-0-static-pretrained-analysis)
    - [Stage 1: Synthetic Validation](#stage-1-synthetic-validation)
    - [Stage 2: Training on ImageNet-100](#stage-2-training-on-imagenet-100)
    - [Stage 3: OOD Evaluation](#stage-3-ood-evaluation)
    - [Stage 4: Diagnostics & Analysis](#stage-4-diagnostics--analysis)
 6. [Configuration Reference](#configuration-reference)
 7. [Experiment Tracking (W&B)](#experiment-tracking-wb)
-8. [SLURM Cluster Deployment](#slurm-cluster-deployment)
+8. [Deployment](#deployment)
+   - [Vast.ai (Recommended)](#vastai-recommended)
+   - [SLURM Cluster](#slurm-cluster)
+   - [Local (MPS / CPU)](#local-mps--cpu)
 9. [Resuming Training](#resuming-training)
 10. [Outputs & Artifacts](#outputs--artifacts)
 
@@ -25,14 +29,27 @@
 
 ## Overview
 
-This module implements a full OOD detection pipeline based on **Extreme Value Theory (EVT)**. The key idea is to add an auxiliary loss during ViT fine-tuning on ImageNet-100 that:
+This module implements a full OOD detection pipeline based on **Extreme Value Theory (EVT)**. The key idea is to add an auxiliary loss during ViT fine-tuning on ImageNet-100 that **decorrelates tail dimensions** to enforce asymptotic independence — preventing the embedding tail from "leaking" into regions where OOD samples live.
 
-1. **Shapes the radial tail** of per-class embedding distributions to follow a Generalized Pareto Distribution (GPD) with a controlled shape parameter ξ → light tails.
-2. **Decorrelates tail dimensions** to enforce asymptotic independence — preventing the embedding tail from "leaking" into regions where OOD samples live.
+The EVT loss supports three modes:
+
+| Mode | Penalties | When to use |
+|---|---|---|
+| **`chi_only`** | Tail independence only | Recommended — pretrained ViT features already have light tails (ξ < 0), so only the independence penalty is needed |
+| **`full`** | GPD shape + tail independence | When tails are empirically heavy (ξ > 0.1) |
+| **`gpd_only`** | GPD shape only | Ablation baseline |
 
 At inference time, the shaped embeddings are scored using the standard **Energy + ReAct** pipeline, yielding significantly lower FPR95 without any OOD exposure during training.
 
 **All datasets are loaded directly from HuggingFace Hub** — no local dataset downloads or path configuration required.
+
+### Key Finding: Pretrained Tails Are Already Light
+
+Static analysis of pretrained ViT-Base features on ImageNet-100 shows:
+- **ξ ≈ -0.35** (bounded/light tails) — the GPD penalty targeting ξ = 0.1 would push tails *heavier*, not lighter
+- **η ≈ 1.2** (strong tail dependence) — the chi penalty has significant room to decorrelate tail dimensions
+
+This motivates the **`chi_only` mode** as the primary training configuration.
 
 ---
 
@@ -43,7 +60,7 @@ plan2_ood/
 ├── config.py                          # Centralized dataclass configuration
 ├── train.py                           # Training script (baseline or EVT mode)
 ├── evaluate.py                        # Full OOD evaluation (Energy, ReAct, metrics)
-├── evt_regularized_tail_shaping.py    # Standalone synthetic 2D validation script
+├── evt_regularized_tail_shaping.py    # Standalone synthetic 2D validation (3-way A/B/C)
 ├── requirements.txt                   # Python dependencies
 ├── README.md                          # ← You are here
 │
@@ -52,7 +69,7 @@ plan2_ood/
 │
 ├── losses/
 │   ├── contrastive.py                 # Cross-entropy with label smoothing
-│   └── evt_loss.py                    # EVT tail shaping loss (GPD + χ penalties)
+│   └── evt_loss.py                    # EVT tail shaping loss (full / chi_only / gpd_only)
 │
 ├── data/
 │   ├── imagenet.py                    # ImageNet-100 train/val loaders (HuggingFace)
@@ -68,10 +85,12 @@ plan2_ood/
 ├── diagnostics/
 │   ├── ablation.py                    # Ablation study runner (6 method combos)
 │   ├── manifold_viz.py                # UMAP + boundary sharpness visualization
+│   ├── pretrained_tail_check.py       # Static tail analysis on pretrained features
 │   └── tail_analysis.py              # GPD fit & tail dependence η analysis
 │
 └── scripts/
-    └── slurm_train.sh                 # Multi-GPU SLURM launcher
+    ├── slurm_train.sh                 # Multi-GPU SLURM launcher
+    └── vast_run.sh                    # One-shot Vast.ai training + eval script
 ```
 
 ---
@@ -94,6 +113,11 @@ where `λ(t)` ramps linearly from 0 to `evt_weight` across `ramp_epochs` (after 
 |---|---|---|
 | **GPD penalty** (`_hyvarinen_score_penalty`) | Forces the sorted radial exceedances above the per-class tail threshold to match the quantile function of a GPD with ξ = 0.1 | Light tails with finite variance |
 | **χ penalty** (`_tail_dependence_penalty`) | Penalizes ‖Corr(tail) − I‖²_F on the tail-sample embedding dimensions | Asymptotic independence (no correlated leakage) |
+
+The `EVTConfig.mode` field controls which penalties are active:
+- `"full"` — both GPD + χ (default)
+- `"chi_only"` — only χ penalty (recommended, see [Key Finding](#key-finding-pretrained-tails-are-already-light))
+- `"gpd_only"` — only GPD penalty (ablation)
 
 ### Exceedance Selection
 
@@ -180,26 +204,56 @@ The pipeline has four stages, each can be run independently:
 
 ---
 
+### Stage 0: Static Pretrained Analysis
+
+**File**: `diagnostics/pretrained_tail_check.py`
+
+Before any training, analyze the tail statistics of pretrained ViT-Base features to determine whether EVT regularization is warranted and which penalties to use.
+
+```bash
+python -m diagnostics.pretrained_tail_check --device mps   # Mac
+python -m diagnostics.pretrained_tail_check --device cuda   # GPU
+python -m diagnostics.pretrained_tail_check --device cpu --max-samples 2000  # Quick CPU run
+```
+
+**What it checks:**
+- **ξ (GPD shape)**: are the tails heavy (ξ > 0) or already light (ξ < 0)?
+- **η (tail dependence)**: are embedding dimensions correlated in the tail (η > 0.5)?
+
+**Decision table:**
+
+| ξ | η | Action |
+|---|---|---|
+| ξ >> 0.1, η >> 0.5 | | Use `full` mode (both penalties needed) |
+| ξ < 0.1, η >> 0.5 | | Use `chi_only` mode (tails already light, only decorrelate) |
+| ξ < 0.1, η ≈ 0.5 | | EVT regularization may be unnecessary |
+
+---
+
 ### Stage 1: Synthetic Validation
 
 **File**: `evt_regularized_tail_shaping.py`
 
-This standalone script validates the core EVT hypothesis on simple 2D synthetic data before committing to a full training run.
+This standalone script validates the core EVT hypothesis on simple 2D synthetic data with a 3-way comparison before committing to a full training run.
 
 ```bash
-python evt_regularized_tail_shaping.py
+WANDB_DISABLED=1 python evt_regularized_tail_shaping.py
 ```
 
 **What it does:**
 1. Generates 2D synthetic data: two ID Gaussian blobs + one OOD blob overlapping the right cluster's tail
-2. Trains **Model A** (triplet loss only) and **Model B** (triplet + EVT penalty)
+2. Trains three models:
+   - **Model A** — baseline (triplet loss only)
+   - **Model B** — full EVT (triplet + GPD + chi penalty)
+   - **Model C** — chi-only (triplet + independence penalty, no GPD)
 3. Measures overlap reduction via KDE density and convex hull overlap
 4. Analyzes tail shape (correlation, elongation)
-5. Validates: **PASS** if overlap reduction > 50%
+5. Head-to-head comparison: determines if GPD penalty adds value over chi-only
+6. Validates: **PASS** if overlap reduction > 50%
 
 **Outputs:**
-- `evt_regularized_tail_shaping.png` / `.pdf` — 6-panel visualization
-- Console printout with all metrics
+- `evt_regularized_tail_shaping.png` / `.pdf` — 9-panel visualization (3 models x 3 rows)
+- Console printout with all metrics and head-to-head verdict
 - wandb run (set `WANDB_DISABLED=1` to skip)
 
 ---
@@ -219,20 +273,46 @@ python train.py --mode baseline
 #### EVT-Regularized Training
 
 ```bash
-python train.py --mode evt
+# Chi-only (recommended — see Key Finding above)
+python train.py --mode evt --evt-mode chi_only
+
+# Full EVT (GPD + chi)
+python train.py --mode evt --evt-mode full
+
+# GPD only (ablation)
+python train.py --mode evt --evt-mode gpd_only
 ```
 
-#### With Custom Config
+#### CLI Overrides
 
 ```bash
+# Override epochs, batch size, workers, device
+python train.py --mode evt --evt-mode chi_only \
+    --epochs 5 --batch-size 64 --num-workers 4 --device mps
+
+# With custom config file
 python train.py --mode evt --config path/to/config.json
 ```
 
 #### Multi-GPU (torchrun)
 
 ```bash
-torchrun --nproc_per_node=4 train.py --mode evt
+torchrun --nproc_per_node=4 train.py --mode evt --evt-mode chi_only
 ```
+
+**CLI flags:**
+
+| Flag | Default | Description |
+|---|---|---|
+| `--mode` | `evt` | `baseline` or `evt` |
+| `--evt-mode` | `full` | `full`, `chi_only`, or `gpd_only` |
+| `--epochs` | config (30) | Override total epochs |
+| `--batch-size` | config (128) | Override batch size |
+| `--num-workers` | config (8) | Override dataloader workers |
+| `--device` | auto-detect | `cuda`, `mps`, or `cpu` |
+| `--seed` | config (42) | Random seed |
+| `--config` | — | Path to config JSON |
+| `--resume` | — | Path to checkpoint to resume from |
 
 **Training flow:**
 
@@ -243,14 +323,15 @@ Epoch 1–warmup_epochs (default 5):
 
 Epoch warmup_epochs–(warmup_epochs + ramp_epochs):
   └── CE + λ(t) · L_EVT, where λ ramps from 0 → evt_weight
-  └── EVT loss selects top 5% tails, penalizes GPD + χ
+  └── EVT loss selects top 5% tails, penalizes active penalties
 
 Epoch (warmup_epochs + ramp_epochs)–end:
   └── CE + evt_weight · L_EVT (full weight)
 ```
 
 **Training features:**
-- **Mixed precision** (AMP) by default
+- **Multi-device**: CUDA, MPS (Apple Silicon), and CPU support with auto-detection
+- **Mixed precision** (AMP) on CUDA (auto-disabled on MPS/CPU)
 - **Gradient accumulation** (configurable `accumulation_steps`)
 - **Mixup + CutMix** data augmentation
 - **EMA model** (saved separately as `ema.pt`)
@@ -405,6 +486,7 @@ cfg = Config.load(Path("my_config.json"))
 | `warmup_epochs` | `5` | Epochs of pure CE before activating EVT loss |
 | `ramp_epochs` | `20` | Epochs to linearly ramp EVT weight from 0 to evt_weight |
 | `score_type` | `hyvarinen` | GPD penalty type |
+| `mode` | `full` | Loss mode: `full` (GPD + chi), `chi_only`, or `gpd_only` |
 
 ### TrainConfig
 
@@ -511,11 +593,45 @@ export WANDB_API_KEY=your_key_here
 
 ---
 
-## SLURM Cluster Deployment
+## Deployment
+
+### Vast.ai (Recommended)
+
+**File**: `scripts/vast_run.sh`
+
+One-shot script that trains all 3 configurations (baseline, chi-only, full EVT) and evaluates each on 5 OOD datasets.
+
+**Setup:**
+1. Rent a GPU instance on [Vast.ai](https://vast.ai) (RTX 3090/4090 recommended, >=24GB VRAM, >=32GB RAM, >=8 CPUs)
+2. SSH into the instance
+3. Run:
+
+```bash
+# With wandb logging
+bash vast_run.sh YOUR_WANDB_API_KEY
+
+# Without wandb
+bash vast_run.sh
+```
+
+**What it does:**
+1. Clones the repo, installs dependencies
+2. Downloads ImageNet-100 + all 5 OOD datasets (cached once)
+3. Trains 3 models sequentially (30 epochs each): baseline, chi-only, full EVT
+4. Evaluates all 3 on 5 OOD datasets (FPR95, AUROC, AUPR)
+5. Prints a comparison table
+
+**Estimated time and cost:**
+
+| GPU | Total time (3 runs + eval) | Cost |
+|---|---|---|
+| 1x RTX 3090 | ~18-24h | ~$6-12 |
+| 1x RTX 4090 | ~12-16h | ~$8-15 |
+| 1x A100 | ~10-14h | ~$12-20 |
+
+### SLURM Cluster
 
 **File**: `scripts/slurm_train.sh`
-
-### Basic Submission
 
 ```bash
 # EVT training (default)
@@ -524,46 +640,28 @@ sbatch scripts/slurm_train.sh
 # Baseline training
 sbatch --export=MODE=baseline scripts/slurm_train.sh
 
-# With custom config
-sbatch --export=MODE=evt,CONFIG=my_config.json scripts/slurm_train.sh
-
 # Resume from checkpoint
 sbatch --export=MODE=evt,RESUME=outputs/evt_tail_shaping_evt/last.pt scripts/slurm_train.sh
 ```
 
-### Redirecting the HuggingFace Cache on the Cluster
+SLURM defaults: 4 GPUs, 8 CPUs/task, 128 GB RAM, 24h wall time.
 
-By default, the SLURM script sets `HF_HOME` to `.hf_cache/` inside the working directory. To use a shared scratch location instead:
+**Environment variables**: `MODE`, `CONFIG`, `RESUME`, `HF_HOME`, `CONDA_ENV`, `WANDB_MODE`, `WANDB_API_KEY`, `MASTER_PORT`.
+
+### Local (MPS / CPU)
+
+Training works on Apple Silicon (MPS) and CPU but is ~10x slower than CUDA. Useful for smoke tests:
 
 ```bash
-sbatch --export=HF_HOME=/scratch/$USER/huggingface scripts/slurm_train.sh
+# Quick 5-epoch smoke test on Mac
+python train.py --mode evt --evt-mode chi_only \
+    --device mps --epochs 5 --batch-size 64 --num-workers 4
+
+# CPU (very slow, use --max-samples for diagnostics only)
+python -m diagnostics.pretrained_tail_check --device cpu --max-samples 2000
 ```
 
-The first run downloads ~8.4 GB (ImageNet-100) + a few GB (OOD datasets). Subsequent runs use the cache.
-
-### SLURM Resource Defaults
-
-| Resource | Value |
-|---|---|
-| GPUs | 4 per node |
-| CPUs per task | 8 |
-| Memory | 128 GB |
-| Wall time | 24 hours |
-| Partition | `gpu` |
-
-### Environment Variables
-
-| Variable | Default | Description |
-|---|---|---|
-| `MODE` | `evt` | Training mode (`baseline` or `evt`) |
-| `CONFIG` | — | Optional config JSON path |
-| `RESUME` | — | Optional checkpoint to resume from |
-| `HF_HOME` | `$WORK_DIR/.hf_cache` | HuggingFace cache directory |
-| `CONDA_ENV` | `evt` | Conda environment name |
-| `WANDB_MODE` | `online` | `online`, `offline`, or `disabled` |
-| `WANDB_PROJECT` | `evt-tail-shaping` | W&B project |
-| `WANDB_API_KEY` | — | Set in your env or `~/.netrc` |
-| `MASTER_PORT` | `29500` | DDP rendezvous port |
+AMP is automatically disabled on non-CUDA devices.
 
 ---
 
@@ -642,21 +740,25 @@ wandb login
 # 2. (Optional) Redirect HuggingFace cache if home dir has limited space
 export HF_HOME=/path/to/scratch/huggingface
 
-# 3. Validate hypothesis on synthetic data
-python evt_regularized_tail_shaping.py
+# 3. Check pretrained tail statistics (no training needed, ~10 min)
+python -m diagnostics.pretrained_tail_check --device cuda
 
-# 4. Train baseline (ImageNet-100 downloads automatically on first run)
+# 4. Validate hypothesis on synthetic data (3-way comparison)
+WANDB_DISABLED=1 python evt_regularized_tail_shaping.py
+
+# 5. Train all 3 configurations on Vast.ai (one command)
+bash scripts/vast_run.sh YOUR_WANDB_API_KEY
+
+# Or train individually:
 python train.py --mode baseline
+python train.py --mode evt --evt-mode chi_only
+python train.py --mode evt --evt-mode full
 
-# 5. Train EVT-regularized
-python train.py --mode evt
-
-# 6. Evaluate both (OOD datasets download automatically on first run)
+# 6. Evaluate (OOD datasets download automatically on first run)
 python evaluate.py --checkpoint outputs/evt_tail_shaping_baseline/best.pt \
     --output results_baseline.csv
-python evaluate.py --checkpoint outputs/evt_tail_shaping_evt/best.pt \
-    --output results_evt.csv
-
-# 7. Compare results
-paste results_baseline.csv results_evt.csv
+python evaluate.py --checkpoint outputs/evt_tail_shaping_evt_chi_only/best.pt \
+    --output results_chi_only.csv
+python evaluate.py --checkpoint outputs/evt_tail_shaping_evt_full/best.pt \
+    --output results_full_evt.csv
 ```

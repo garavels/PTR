@@ -25,6 +25,7 @@ class EVTConfig:
     warmup_epochs: int = 5
     ramp_epochs: int = 20
     score_type: str = "hyvarinen"
+    mode: str = "full"  # "full" (GPD + chi), "chi_only", or "gpd_only"
 
 
 @dataclass
