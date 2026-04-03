@@ -3,9 +3,9 @@
 #SBATCH --account=3227763
 #SBATCH --partition=gpu
 #SBATCH --nodes=1
-#SBATCH --ntasks-per-node=4
-#SBATCH --gpus=1
-#SBATCH --cpus-per-task=8
+#SBATCH --ntasks-per-node=1
+#SBATCH --gpus-per-node=1
+#SBATCH --cpus-per-task=32
 #SBATCH --mem=128G
 #SBATCH --time=1-00:00:00
 #SBATCH --output=logs/%j_%x.out
