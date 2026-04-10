@@ -73,7 +73,6 @@ class EvalConfig:
         "imagenet_o",
         "openimage_o",
         "inaturalist",
-        "textures",
         "ssb_hard",
     ])
     batch_size: int = 256

@@ -11,7 +11,7 @@ HF_DATASETS: dict[str, dict] = {
     "imagenet_o": {"repo": "cais/imagenet-o", "split": "test"},
     "openimage_o": {"repo": "torch-uncertainty/Openimage-O", "split": "train"},
     "inaturalist": {"repo": "torch-uncertainty/inaturalist", "split": "train"},
-    "textures": {"repo": "torch-uncertainty/Texture", "split": "train"},
+    # "textures" excluded: torch-uncertainty/Texture has broken label encoding upstream
     "ssb_hard": {"repo": "detectors/ssb_hard-ood", "split": "train"},
 }
 
