@@ -72,6 +72,9 @@ echo ""
 
 COMMON_ARGS="--device cuda --epochs $EPOCHS --batch-size $BATCH_SIZE --num-workers $NUM_WORKERS --seed $SEED"
 
+# Pre-create output directories so tee doesn't fail
+mkdir -p outputs/evt_tail_shaping_baseline outputs/evt_tail_shaping_evt_chi_only outputs/evt_tail_shaping_evt_full
+
 # --- Run 1: Baseline (no EVT) ---
 echo "=========================================="
 echo "  RUN 1/3: Baseline (CE only)"
