@@ -308,6 +308,9 @@ def main() -> None:
     if args.no_wandb:
         cfg.wandb.enabled = False
 
+    from data.ood_datasets import HF_DATASETS
+    cfg.eval.ood_datasets = [d for d in cfg.eval.ood_datasets if d in HF_DATASETS]
+
     # wandb ------------------------------------------------------------------
     _init_wandb_eval(cfg, args.checkpoint)
 
