@@ -9,7 +9,7 @@ IMAGENET_STD = (0.229, 0.224, 0.225)
 
 HF_DATASETS: dict[str, dict] = {
     "imagenet_o": {"repo": "cais/imagenet-o", "split": "test"},
-    "openimage_o": {"repo": "torch-uncertainty/Openimage-O", "split": "test"},
+    "openimage_o": {"repo": "torch-uncertainty/Openimage-O", "split": "train"},
     "inaturalist": {"repo": "torch-uncertainty/inaturalist", "split": "train"},
     "textures": {"repo": "torch-uncertainty/Texture", "split": "train"},
     "ssb_hard": {"repo": "detectors/ssb_hard-ood", "split": "train"},
