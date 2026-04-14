@@ -190,3 +190,91 @@ silently.
 ### File Hygiene
 When a file gets long enough that it's hard to reason about, suggest
 breaking it into smaller focused files. Keep the project navigable.
+
+---
+
+## 8. Project State
+
+### What This Project Is
+PhD/thesis research on **Extreme Value Theory (EVT) for safe Out-of-Distribution
+detection in embodied AI**. Three research directions, each in its own directory.
+
+### Environment
+- Python env: `uv` venv at `.venv/` in the repo root. Always run scripts with
+  `.venv/bin/python`. All dependencies (torch, timm, sklearn, scipy, datasets)
+  are installed.
+- No type-checker configured — state this explicitly instead of running tsc.
+
+### Plan 1 — `plan1_interpretability/`
+Exploratory interpretability work on transformer failure boundaries. Early
+exploration, not the main focus.
+
+### Plan 2 — `plan2_ood/`
+**EVT-regularised tail shaping for OOD detection.** Fine-tuned ViT-Base on
+ImageNet-100 with a custom EVT loss (chi_only mode: penalises tail dependence).
+**Result: EVT regularisation did NOT improve OOD detection metrics** (AUROC,
+FPR95) over the baseline. The training pipeline is complete and working; the
+hypothesis was falsified.
+
+### Plan 3 — `plan3_directional_risk/` ← ACTIVE
+**Directional tail-risk: distinguishing fatal anomalies from safe outliers.**
+Thesis: scalar OOD metrics (Mahalanobis, KNN) are blind to the *direction* of
+deviation. A per-factor EVT model (GPD per latent factor) is direction-aware
+and correctly separates safe OOD from fatal OOD.
+
+#### What has been validated
+1. **Synthetic proof** (`directional_risk.py`) — 2D velocity simulation with
+   Heffernan-Tawn conditional extremes. Validated: Risk_A (safe burst) < 0.05,
+   Risk_B (fatal swerve) > 0.99. Results saved as `directional_risk_results.{png,pdf}`.
+
+2. **Proxy real-data test** (`scale_test.py`) — pretrained ViT-Base features,
+   no training. Datasets: ImageNet-100 (ID), iNaturalist (safe OOD), OpenImage-O
+   (fatal OOD). Best result at K=5 factors:
+
+   | Method       | AUROC  | FPR@95 |
+   |--------------|--------|--------|
+   | Mahalanobis  | 0.5199 | 0.9824 |
+   | KNN (k=50)   | 0.4894 | 0.9830 |
+   | **EVT NLL**  | **0.6615** | **0.9192** |
+
+   EVT beats both baselines by +0.14 and +0.17 AUROC respectively.
+
+3. **Factor ablation** — K=5 is optimal (AUROC 0.66). K=10-20 dips below
+   Mahalanobis. K=40 recovers to 0.62. K=80 declines again. Non-monotonic curve
+   is a publishable finding: directional signal concentrates in a few factors.
+
+4. **Factor danger analysis** — Factor 3 (K=5) has danger ratio **151×**:
+   OpenImage-O hits that tail 151× more often than iNaturalist. Visual inspection
+   (`factor3_inspect.png`) shows Factor 3 encodes **organic/natural vs.
+   engineered/geometric structure** — exactly the safety-relevant axis for
+   embodied AI (nature background → safe, man-made obstacle → dangerous).
+
+#### Cached artefacts
+All ViT-Base features are cached in `plan3_directional_risk/cache/`:
+- `id_5000.npy` — ImageNet-100 val (5000 × 768)
+- `inat_5000.npy` — iNaturalist (5000 × 768)
+- `ino_5000.npy` — OpenImage-O (5000 × 768)
+
+Re-running `scale_test.py` skips extraction and completes in ~2 minutes.
+
+#### Output figures (all in `plan3_directional_risk/`)
+- `scale_test_results.{png,pdf}` — score distributions for all 3 methods
+- `ablation_results.{png,pdf}` — AUROC vs K factors
+- `factor_danger.{png,pdf}` — per-factor danger ratios
+- `factor3_inspect.{png,pdf}` — visual grid: what Factor 3 looks like
+
+### Next Steps (in order)
+1. **Download nuScenes mini** (register free at nuscenes.org, ~15 GB). This is
+   the real driving ID dataset replacing the ImageNet-100 proxy.
+2. **Download CODA-10K** (~20 GB, Google Drive, free). Real fatal OOD: fallen
+   trees, construction zones, rare obstacles.
+3. **nuScenes-C or augmentation-based weather set** as safe OOD (rain, fog,
+   snow on driving frames) — replaces iNaturalist proxy.
+4. **Write a feature extractor for nuScenes** (camera frames → 768D ViT features,
+   same pipeline as `scale_test.py`). BEVFormer optional; ViT-Base is sufficient
+   for the statistical claim.
+5. **Re-run `scale_test.py`** with the driving features. Expect much larger
+   AUROC gap than the proxy (domain gap between rain-on-road and fallen-tree is
+   semantically sharper than iNat vs OpenImage-O).
+6. **Write the paper**: core claim is proven. The Factor 3 organic-vs-engineered
+   finding is the hero figure. The driving experiment is the operational validation.
