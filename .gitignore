@@ -47,3 +47,8 @@ wandb/
 
 # Claude Code
 .claude/
+
+# Datasets (large archives and extracted data)
+data/
+v1.0-mini.tgz
+CODA-val-1500.zip
