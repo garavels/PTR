@@ -48,6 +48,9 @@ wandb/
 # Claude Code
 .claude/
 
+#zip files
+*.zip
+
 # Datasets (large archives and extracted data)
 data/
 v1.0-mini.tgz

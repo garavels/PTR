@@ -66,14 +66,14 @@ Key modules for camera corruptions:
 Severity levels: 1–5 (1 = mild, 5 = severe). For safe-OOD generation, severity 2–3 is the target
 (visually degraded but road scene still semantically intact).
 
-**Example usage:**
+**Example usage (requires mmdet3d + imgaug, not installed):**
 ```python
 from Camera_corruptions import fog_corruptions
 corrupted_img = fog_corruptions(img, severity=3)
-
-from LiDAR_corruptions import fog_sim
-corrupted_lidar = fog_sim(lidar_np, severity=3)
 ```
+
+**Actual usage in this project:** see `plan3_directional_risk/generate_corrupted_nuscenes.py`,
+which re-implements fog and rain without the mmdet3d/imgaug dependency using numpy + scipy.
 
 ---
 
@@ -163,8 +163,14 @@ tesi/
 3. **Write nuScenes feature extractor** — iterate over camera frames (6 cams × N scenes),
    run ViT-Base CLS extraction, save to `plan3_directional_risk/cache/nuscenes_id.npy`.
 
-4. **Generate safe-OOD frames** — apply `Camera_corruptions.py` fog/rain at severity 2–3 to
-   nuScenes frames, extract features, save to `cache/nuscenes_weather.npy`.
+4. **Generate safe-OOD frames** — run `plan3_directional_risk/generate_corrupted_nuscenes.py`.
+   This corrupts the 2,424 key camera frames with fog (severity 2, 3) and rain (severity 2, 3),
+   writing to `data/nuscenes_corrupted/{fog_2,fog_3,rain_2,rain_3}/`. Runtime ~35 min.
+   Manifests are written to `plan3_directional_risk/cache/manifests/`.
+   Note: `Camera_corruptions.py` from 3D_Corruptions_AD is NOT used directly — it requires
+   `mmdet3d` which is not installed. The generation script reimplements fog/rain with pure
+   numpy + scipy. Gaussian/impulse/uniform noise are intentionally excluded (they model
+   broken sensors, not weather, which would pollute the "safe OOD = weather" claim).
 
 5. **Extract CODA features** — same ViT pipeline on CODA validation frames, save to
    `cache/coda_fatal.npy`.
