@@ -1,0 +1,78 @@
+{
+  "experiment": "linear_probe",
+  "timestamp": "20260417T022313",
+  "config": {
+    "n_factors": 5,
+    "seeds": [
+      42,
+      123,
+      456,
+      789,
+      2024
+    ],
+    "n_splits": 10
+  },
+  "metrics": {
+    "per_seed": [
+      {
+        "accuracy_mean": 0.7520368946963873,
+        "accuracy_std": 0.009576890470205997,
+        "auroc_mean": 0.7352375842952658,
+        "auroc_std": 0.011972093624734271,
+        "n_splits": 10,
+        "seed": 42,
+        "top_factor": 1,
+        "danger_ratio": 4.919607843137254
+      },
+      {
+        "accuracy_mean": 0.7545734050730208,
+        "accuracy_std": 0.008032558682177827,
+        "auroc_mean": 0.7320016267760414,
+        "auroc_std": 0.013693540644120447,
+        "n_splits": 10,
+        "seed": 123,
+        "top_factor": 1,
+        "danger_ratio": 5.006938159879336
+      },
+      {
+        "accuracy_mean": 0.7560338201383552,
+        "accuracy_std": 0.010517730043411116,
+        "auroc_mean": 0.7416246993060243,
+        "auroc_std": 0.022903033998534036,
+        "n_splits": 10,
+        "seed": 456,
+        "top_factor": 1,
+        "danger_ratio": 5.006938159879336
+      },
+      {
+        "accuracy_mean": 0.7550345887778632,
+        "accuracy_std": 0.007823904491989544,
+        "auroc_mean": 0.7331291210217539,
+        "auroc_std": 0.014132617618283386,
+        "n_splits": 10,
+        "seed": 789,
+        "top_factor": 1,
+        "danger_ratio": 5.006938159879336
+      },
+      {
+        "accuracy_mean": 0.7545734050730207,
+        "accuracy_std": 0.0050056080415572255,
+        "auroc_mean": 0.734383815309001,
+        "auroc_std": 0.013149845011892024,
+        "n_splits": 10,
+        "seed": 2024,
+        "top_factor": 1,
+        "danger_ratio": 4.836247086247086
+      }
+    ],
+    "mean_accuracy": 0.7544504227517295,
+    "mean_auroc": 0.7352753693416173,
+    "top_factors": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  }
+}
