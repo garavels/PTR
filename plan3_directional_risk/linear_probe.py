@@ -5,13 +5,21 @@ Tests whether the statistically identified danger factor has genuine
 discriminative power by training a logistic regression on a single
 factor score.
 
-For each of 5 seeds:
-    1. Fit FA(K=5), identify top-danger factor
-    2. Split safe+fatal into 70/30 train/test
-    3. Train logistic regression: factor_score → {safe=0, fatal=1}
-    4. Report accuracy, AUROC, and CI
+Selection-leak-free protocol: for each train/test split we re-identify
+the top-danger factor using only the training portion of safe+fatal.
+Picking the factor on the full dataset (as the previous version did)
+inflates the probe AUROC because the factor is chosen because it
+separates the test data.
 
-If accuracy >> 50%, the danger factor captures real structure.
+For each of 5 FA seeds:
+    1. Fit FA(K=5) on ID features (no safe/fatal involvement)
+    2. Stratified 70/30 split of safe+fatal
+    3. On the train portion only, compute per-factor danger ratios and
+       select top_k = argmax(danger)
+    4. Train logistic regression: factor_score[:, top_k] → {safe=0, fatal=1}
+       on the train portion
+    5. Evaluate accuracy and AUROC on the held-out test portion
+    6. Repeat over n_splits stratified splits
 
 Usage:
     python plan3_directional_risk/linear_probe.py
@@ -56,42 +64,82 @@ def _save(fig, stem: str):
 
 
 def run_linear_probe(
-    safe_scores_k: np.ndarray,
-    fatal_scores_k: np.ndarray,
+    id_sc: np.ndarray,
+    safe_sc: np.ndarray,
+    fatal_sc: np.ndarray,
     seed: int,
+    tail_q: float,
     n_splits: int = 10,
 ) -> dict:
-    """Train logistic regression on a single factor score.
+    """Split-first linear probe on the top danger factor.
 
-    Returns accuracy and AUROC across n_splits stratified splits.
+    For each stratified split, the top danger factor is re-identified
+    using the training portion of safe+fatal only, then a logistic
+    regression is trained on the train portion and evaluated on the
+    held-out test portion. This avoids the selection leak introduced
+    when the factor is chosen with visibility of the test data.
+
+    Returns accuracy, AUROC, and the distribution of selected factors
+    across splits.
     """
-    X = np.concatenate([safe_scores_k, fatal_scores_k]).reshape(-1, 1)
-    y = np.array([0] * len(safe_scores_k) + [1] * len(fatal_scores_k))
+    n_safe = len(safe_sc)
+    n_fatal = len(fatal_sc)
+    ood_sc = np.concatenate([safe_sc, fatal_sc])
+    y = np.array([0] * n_safe + [1] * n_fatal)
 
     splitter = StratifiedShuffleSplit(
         n_splits=n_splits, test_size=0.3, random_state=seed
     )
 
-    accs, aurocs = [], []
-    for train_idx, test_idx in splitter.split(X, y):
-        X_train, X_test = X[train_idx], X[test_idx]
-        y_train, y_test = y[train_idx], y[test_idx]
+    accs, aurocs, chosen_factors, chosen_ratios = [], [], [], []
+    gpd = fit_per_factor_gpd(id_sc, q=tail_q)
+
+    for train_idx, test_idx in splitter.split(ood_sc, y):
+        train_safe  = ood_sc[train_idx][y[train_idx] == 0]
+        train_fatal = ood_sc[train_idx][y[train_idx] == 1]
+        test_safe   = ood_sc[test_idx][y[test_idx] == 0]
+        test_fatal  = ood_sc[test_idx][y[test_idx] == 1]
+
+        # Select top danger factor from the TRAIN portion only.
+        danger = factor_danger_ratios(id_sc, train_safe, train_fatal, gpd)
+        top_k = int(np.argmax(danger))
+        chosen_factors.append(top_k)
+        chosen_ratios.append(float(danger[top_k]))
+
+        X_train = np.concatenate([
+            train_safe[:, top_k], train_fatal[:, top_k]
+        ]).reshape(-1, 1)
+        y_train = np.concatenate([
+            np.zeros(len(train_safe)), np.ones(len(train_fatal))
+        ])
+        X_test = np.concatenate([
+            test_safe[:, top_k], test_fatal[:, top_k]
+        ]).reshape(-1, 1)
+        y_test = np.concatenate([
+            np.zeros(len(test_safe)), np.ones(len(test_fatal))
+        ])
 
         clf = LogisticRegression(random_state=seed, max_iter=1000)
         clf.fit(X_train, y_train)
-
         y_pred = clf.predict(X_test)
         y_prob = clf.predict_proba(X_test)[:, 1]
 
         accs.append(accuracy_score(y_test, y_pred))
         aurocs.append(roc_auc_score(y_test, y_prob))
 
+    # Summarise which factors got selected across splits.
+    unique, counts = np.unique(chosen_factors, return_counts=True)
+    factor_votes = dict(zip(unique.tolist(), counts.tolist()))
+
     return {
-        "accuracy_mean": float(np.mean(accs)),
-        "accuracy_std":  float(np.std(accs)),
-        "auroc_mean":    float(np.mean(aurocs)),
-        "auroc_std":     float(np.std(aurocs)),
-        "n_splits":      n_splits,
+        "accuracy_mean":     float(np.mean(accs)),
+        "accuracy_std":      float(np.std(accs)),
+        "auroc_mean":        float(np.mean(aurocs)),
+        "auroc_std":         float(np.std(aurocs)),
+        "n_splits":          n_splits,
+        "chosen_factors":    chosen_factors,
+        "factor_votes":      factor_votes,
+        "mean_danger_ratio": float(np.mean(chosen_ratios)),
     }
 
 
@@ -109,7 +157,6 @@ def main():
     id_feats, safe_feats, fatal_feats = load_coda_features()
 
     all_results = []
-    top_factor_per_seed = []
 
     for i, seed in enumerate(seeds):
         print(f"\n[2.{i+1}] Seed={seed}…")
@@ -120,23 +167,16 @@ def main():
         safe_sc  = fa.transform(safe_feats)
         fatal_sc = fa.transform(fatal_feats)
 
-        gpd = fit_per_factor_gpd(id_sc, q=args.tail_q)
-        danger = factor_danger_ratios(id_sc, safe_sc, fatal_sc, gpd)
-        top_k = int(np.argmax(danger))
-        top_factor_per_seed.append(top_k)
-
-        print(f"  Danger ratios: {danger.round(2)}")
-        print(f"  Top danger factor: {top_k} (ratio={danger[top_k]:.2f}×)")
-
-        # Probe on top danger factor
+        # Split-first probe: top factor is re-selected per split using
+        # the train portion only (no leakage from test data).
         result = run_linear_probe(
-            safe_sc[:, top_k], fatal_sc[:, top_k], seed, args.n_splits
+            id_sc, safe_sc, fatal_sc, seed, args.tail_q, args.n_splits
         )
         result["seed"] = seed
-        result["top_factor"] = top_k
-        result["danger_ratio"] = float(danger[top_k])
         all_results.append(result)
 
+        print(f"  Factors selected across splits: {result['factor_votes']}")
+        print(f"  Mean danger ratio of selected factor: {result['mean_danger_ratio']:.2f}×")
         print(f"  Probe accuracy: {result['accuracy_mean']:.3f} ± {result['accuracy_std']:.3f}")
         print(f"  Probe AUROC:    {result['auroc_mean']:.3f} ± {result['auroc_std']:.3f}")
 
@@ -146,22 +186,31 @@ def main():
     accs   = [r["accuracy_mean"] for r in all_results]
     aurocs = [r["auroc_mean"]    for r in all_results]
 
-    print("\n" + "=" * 70)
-    print("LINEAR PROBE SUMMARY")
-    print("=" * 70)
-    print(f"  {'Seed':<8}  {'Factor':<8}  {'Danger':>8}  {'Acc':>8}  {'AUROC':>8}")
-    print(f"  {'-'*8}  {'-'*8}  {'-'*8}  {'-'*8}  {'-'*8}")
+    print("\n" + "=" * 78)
+    print("LINEAR PROBE SUMMARY (split-first, no selection leak)")
+    print("=" * 78)
+    print(f"  {'Seed':<8}  {'Factor votes':<22}  {'⟨danger⟩':>10}  {'Acc':>8}  {'AUROC':>8}")
+    print(f"  {'-'*8}  {'-'*22}  {'-'*10}  {'-'*8}  {'-'*8}")
     for r in all_results:
-        print(f"  {r['seed']:<8}  {r['top_factor']:<8}  "
-              f"{r['danger_ratio']:>8.2f}  {r['accuracy_mean']:>8.3f}  "
+        votes = ", ".join(f"{k}:{v}" for k, v in sorted(r["factor_votes"].items()))
+        print(f"  {r['seed']:<8}  {votes:<22}  "
+              f"{r['mean_danger_ratio']:>10.2f}  {r['accuracy_mean']:>8.3f}  "
               f"{r['auroc_mean']:>8.3f}")
     print(f"\n  Mean accuracy: {np.mean(accs):.3f} ± {np.std(accs):.3f}")
     print(f"  Mean AUROC:    {np.mean(aurocs):.3f} ± {np.std(aurocs):.3f}")
-    print(f"  Top factor agreement: {top_factor_per_seed}")
 
-    agree = len(set(top_factor_per_seed)) == 1
-    print(f"  All seeds agree on top factor: {'YES ✓' if agree else 'NO — check stability'}")
-    print("=" * 70)
+    # Stability: factor that wins a plurality of (seed, split) pairs
+    all_votes: dict[int, int] = {}
+    for r in all_results:
+        for k, v in r["factor_votes"].items():
+            all_votes[int(k)] = all_votes.get(int(k), 0) + int(v)
+    total_splits = sum(all_votes.values())
+    winner = max(all_votes, key=all_votes.get)
+    win_frac = all_votes[winner] / total_splits
+    print(f"  Top factor across (seed × split): {winner} "
+          f"({all_votes[winner]}/{total_splits} = {win_frac:.0%})")
+    print(f"  Full distribution: {dict(sorted(all_votes.items()))}")
+    print("=" * 78)
 
     # ------------------------------------------------------------------
     # Save
@@ -174,7 +223,9 @@ def main():
         "per_seed": all_results,
         "mean_accuracy": float(np.mean(accs)),
         "mean_auroc": float(np.mean(aurocs)),
-        "top_factors": top_factor_per_seed,
+        "factor_votes_total": {int(k): int(v) for k, v in all_votes.items()},
+        "dominant_factor": int(winner),
+        "dominant_factor_fraction": float(win_frac),
     })
 
     # ------------------------------------------------------------------

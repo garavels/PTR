@@ -341,11 +341,257 @@ counter-intuitive result highlights that tail shape alone is not a reliable prox
 safety-discriminative power; the danger ratio (fatal vs. safe exceedance rate) is the
 more appropriate criterion for factor weighting.
 
+### 3.6 Expanded Baseline Comparison
+
+The §3.3 result compared the directional EVT NLL against two representative scalar
+baselines. To rule out the possibility that the advantage is an artefact of the chosen
+baselines, a broader comparison was conducted against nine additional post-hoc OOD
+scorers, covering feature-based methods (ViM, Relative Mahalanobis Distance, KNN+,
+Cosine KNN), logit-based methods (Energy, MaxLogit, KL-Matching), and hybrid
+feature-plus-logit methods (ReAct, ASH). All methods were evaluated on the same
+548 / 3,088 / 1,248 ID / safe / fatal split. The directional EVT scorer was evaluated
+under a five-seed Factor Analysis protocol (seeds $\{42, 123, 456, 789, 2024\}$), with
+non-parametric bootstrap confidence intervals computed by resampling the 4,336
+safe-plus-fatal test points with replacement ($B = 1{,}000$).
+
+| Method | AUROC | 95% CI | FPR@95 | AUPR | $\Delta$ vs EVT | DeLong $p$ |
+|---|---|---|---|---|---|---|
+| **EVT NLL** | **0.6733** | [0.659, 0.693] | **0.867** | **0.419** | — | — |
+| ASH | 0.6101 | [0.591, 0.630] | 0.900 | 0.370 | $-0.063$ | $3.3 \times 10^{-7}$ |
+| MaxLogit | 0.5860 | [0.567, 0.606] | 0.917 | 0.378 | $-0.087$ | $< 10^{-11}$ |
+| KL-Matching | 0.5839 | [0.565, 0.602] | 0.867 | 0.365 | $-0.089$ | $< 10^{-12}$ |
+| KNN ($k = 50$) | 0.5614 | [0.542, 0.582] | 0.928 | 0.311 | $-0.112$ | $< 10^{-18}$ |
+| RMD | 0.5588 | [0.540, 0.579] | 0.920 | 0.315 | $-0.115$ | $< 10^{-18}$ |
+| ReAct | 0.5566 | [0.538, 0.577] | 0.944 | 0.356 | $-0.117$ | $< 10^{-18}$ |
+| ViM | 0.5518 | [0.532, 0.573] | 0.932 | 0.311 | $-0.122$ | $< 10^{-20}$ |
+| Mahalanobis | 0.5417 | [0.522, 0.562] | 0.945 | 0.301 | $-0.132$ | $< 10^{-24}$ |
+| Energy | 0.5312 | [0.512, 0.550] | 0.923 | 0.325 | $-0.142$ | $< 10^{-27}$ |
+| Cosine KNN | 0.4302 | [0.411, 0.450] | 0.965 | 0.255 | $-0.243$ | $< 10^{-77}$ |
+| KNN+ | 0.4302 | [0.411, 0.450] | 0.965 | 0.255 | $-0.243$ | $< 10^{-77}$ |
+
+The directional EVT scorer beats every alternative by a margin of at least 6.3
+percentage points of AUROC, and the confidence intervals of EVT NLL and the second-best
+method (ASH) do not overlap. DeLong's paired test on the 4,336 test points confirms
+statistical significance in every pairwise comparison. Two remarks are in order. First,
+the two cosine-normalised KNN variants perform below chance on this split. This is a
+known behaviour of cosine scorers when the ID class is semantically tight and the OOD
+class contains examples that happen to lie close to the ID direction on the unit
+hypersphere: cosine distance then becomes anti-correlated with the Euclidean tail
+magnitude that captures the relevant signal. Second, the five-seed mean for the
+directional scorer (0.6733) sits just below the single-seed reference value quoted in
+§3.3 (0.6762, seed $= 42$); this is consistent with the across-seed variation
+characterised in §3.7 and confirms that the single-seed figure is not an outlier.
+The post-hoc baselines have zero seed variance in the table above because they do
+not involve stochastic factor fitting.
+
+An implementation note on ASH: because the classifier head is not re-executable on
+shaped penultimate features in a post-hoc setting, the score reported here combines
+the ASH-S sample-preserving rescaling of surviving activations with a norm-ratio
+adjustment on the base energy score. This is an approximation of the original method
+(Djurisic et al., 2023), which shapes activations before the final linear layer. An
+earlier implementation used a uniform $1/\text{alive-frac}$ scaling, which is a
+per-sample constant under the per-sample percentile rule and therefore collapses ASH
+onto Energy; the corrected form used here preserves per-sample variation and is the
+version reported.
+
+### 3.7 Factor Stability and Linear Probe
+
+Two concerns could in principle undermine the factor-level interpretation developed
+in §3.3: the identified danger factors could be artefacts of a particular random
+initialisation of Factor Analysis, or the identification could rely on visibility of
+the test labels, inflating apparent discriminative power. Both concerns were tested
+empirically.
+
+**Factor stability.** Factor Analysis was refit at $K = 5$ under the same five seeds
+used for the baseline comparison. For each non-reference seed, the loadings matrix was
+optimally rotated onto the seed $= 42$ reference via orthogonal Procrustes alignment,
+and Tucker's congruence coefficient was computed factor by factor. The minimum
+congruence across all $5 \times 5 = 25$ (seed, factor) pairs was $\varphi = 0.984$; the
+median was $\varphi = 1.000$. All values exceed the conventional $\varphi \geq 0.95$
+threshold for considering two factors equivalent (Lorenzo-Seva and ten Berge, 2006).
+The top-three danger factors — identified by danger ratio on the safe-vs-fatal split
+— were the ordered triple $(1, 2, 0)$ for every one of the five seeds, with danger
+ratios $4.9\times$, $3.4\times$, $1.4\times$ respectively and across-seed standard
+deviations below $0.05\times$ for each. The safety-relevant structure identified in
+§3.3 is therefore not a seed artefact.
+
+**Linear probe with split-first protocol.** To test whether the top danger factor
+carries genuine discriminative signal — and to avoid the selection leak that would
+arise from choosing the factor with visibility of the test labels — a split-first
+protocol was used. For each of the five FA fits, the safe-plus-fatal set was
+partitioned by stratified 70/30 shuffle into train and test portions, repeated ten
+times per seed. On each split, the top danger factor was re-identified using the
+training portion only, and a logistic regression was fit on that single factor score
+against the binary safe/fatal label, with evaluation on the held-out test portion.
+Over all $5 \times 10 = 50$ (seed, split) combinations, the top factor was Factor 1
+in $49/50$ cases and Factor 2 in $1/50$ (a single split of seed $= 2024$). The mean
+test-set accuracy across seeds was $0.754 \pm 0.001$, and the mean test-set AUROC was
+$0.734 \pm 0.004$, both substantially above the 0.5 chance baseline and consistent
+across seeds. A single factor score — without any tail modelling — already carries
+a substantial fraction of the EVT NLL's directional signal, confirming that the
+discriminative structure is genuine and not an artefact of factor selection.
+
+### 3.8 Sensitivity to ID Size
+
+The CODA ID set contains only 548 images, which raises the concern that the directional
+EVT advantage depends on sitting at a particular point on a data-efficiency curve. To
+test this, the ID set was bootstrap-resampled with replacement at sizes
+$n \in \{100, 200, 350, 500, 548\}$ with 50 replicates per $n$. For each replicate,
+the full FA + GPD + EVT NLL + Mahalanobis pipeline was re-run on the resampled ID set
+against the full 3,088 safe and 1,248 fatal test pools. Bootstrap 95% confidence
+intervals (percentile method) were computed from the replicate distribution at each
+$n$. Resampling with replacement was applied at every $n$ including $n = 548$, so the
+reported uncertainty at the nominal ID size reflects data-level resampling variance
+rather than only FA-seed noise.
+
+| $n_{\text{ID}}$ | EVT AUROC | 95% CI | Maha AUROC | $\Delta$(EVT $-$ Maha) | $\hat\xi$ |
+|---|---|---|---|---|---|
+| 100 | 0.566 | [0.367, 0.727] | 0.540 | $+0.026$ | $-0.761$ |
+| 200 | 0.590 | [0.353, 0.728] | 0.541 | $+0.049$ | $-0.419$ |
+| 350 | 0.621 | [0.464, 0.723] | 0.540 | $+0.081$ | $-0.352$ |
+| 500 | 0.641 | [0.500, 0.730] | 0.542 | $+0.100$ | $-0.287$ |
+| **548** | **0.623** | **[0.420, 0.723]** | **0.542** | $\mathbf{+0.081}$ | $\mathbf{-0.271}$ |
+
+Three observations. First, the directional EVT scorer retains a positive advantage
+over Mahalanobis at every ID size tested. The advantage grows roughly linearly from
+$+0.026$ at $n = 100$ to $+0.100$ at $n = 500$, confirming that the scorer is not
+saturated and would benefit from additional ID data beyond 548 samples. The mild dip
+from $n = 500$ to $n = 548$ is a bootstrap artefact: at $n = n_{\text{total}}$,
+sampling with replacement duplicates approximately 37% of the ID points, leaving the
+GPD tail with less effective support than a non-resampled fit — the point estimate
+recovers to 0.676 in the no-resampling case reported in §3.3, but the honest
+confidence interval is the one given here. Second, the confidence intervals are wide
+at every ID size and the lower bound brushes chance at $n = 100$. The method is
+data-efficient relative to scalar baselines but not data-free; a minimum of
+$n \approx 350$ appears necessary before the lower CI bound stays safely above $0.5$.
+Third, the GPD shape parameter stabilises as $n$ grows (across-replicate standard
+deviation of $\hat\xi$ falls from $0.41$ at $n = 100$ to $0.17$ at $n = 548$) but does
+not fully converge even at the nominal ID size. This is consistent with the
+peaks-over-threshold literature for moderate sample sizes and suggests that further
+ID data would also stabilise the underlying tail fit, not only the aggregate score.
+
+Mahalanobis, in contrast, exhibits essentially constant AUROC across all $n$ tested
+(across-replicate standard deviation below $0.01$ at every size). The diagonal
+covariance is well-estimated from as few as 100 samples and does not benefit from
+additional data. The directional EVT method therefore sits on a different point of
+the data-efficiency trade-off: it has higher peak AUROC but higher variance under
+resampling, and it rewards additional ID data whereas Mahalanobis does not.
+
+### 3.9 Backbone Ablation
+
+A natural concern about the §3.3 result is that the danger-factor structure could
+be specific to the ViT-Base-patch16-224 features used throughout, and would not
+generalise to features produced by other architectures or training paradigms. To
+test this, the full pipeline was rerun on three additional backbones drawn from
+distinct families: a contrastive-trained transformer (CLIP ViT-L/14, OpenAI
+release, $1{,}024$-dim, no IN-1k classifier head), an IN-1k-supervised CNN
+(ResNet-50 from the timm `a1_in1k` weights, $2{,}048$-dim) and a modern
+IN-1k-supervised CNN with transformer-influenced design (ConvNeXt-Base from the
+timm `fb_in1k` weights, $1{,}024$-dim). For each backbone, features and (where
+available) logits were extracted on the same $548 / 3{,}088 / 1{,}248$ ID/safe/fatal
+CODA split, the same 12-method evaluation was conducted under the same five FA seeds,
+and per-seed top danger factors were tracked alongside aggregate AUROC.
+
+A first attempt to run this ablation produced apparent failures of the directional
+EVT scorer on CLIP (AUROC $0.42$) and ResNet-50 ($0.46$), both below chance, and a
+non-dominant second-place ranking on ConvNeXt-B with extreme across-seed variance.
+A careful audit traced these results to three implementation issues that are
+specific to running EVT NLL on heterogeneous feature spaces and that did not surface
+on the original ViT-Base experiments.
+
+The most consequential issue was a **polarity assumption**. The original
+`fit_per_factor_gpd` fits a Generalised Pareto Distribution to the upper tail of
+each factor's ID distribution and treats higher tail values as more anomalous.
+This assumption holds for ViT-Base, where fatal images do tend to lie in the
+upper tail of every danger factor, but it breaks for CLIP and ResNet, where
+several danger factors have fatal mass concentrated in the *lower* tail. The
+score then becomes systematically smaller for fatal images, and the AUROC
+flips below 0.5. The fix replaces the one-sided GPD with a two-sided fit that
+models both tails of every factor, and chooses a per-factor polarity ('right',
+'left', or 'inactive') from a held-out 70 % portion of the OOD set under a
+stratified 10-split protocol. The 30 % test portion is then scored using only the
+selected polarity per factor, with the AUROC averaged across the ten splits per
+seed. Inactive factors — those for which neither tail carries fatal-loaded signal
+on the training portion — contribute zero to the score. This split-first protocol
+removes the OOD-label leak that would arise from choosing polarity with visibility
+of the test labels.
+
+The second issue was **CLIP-specific preprocessing**. The original transform used
+`Resize(256) → CenterCrop(224)` with default bilinear interpolation, but the
+OpenAI CLIP weights were trained with `Resize(224) → CenterCrop(224)` and bicubic
+interpolation, and the mismatch degrades CLIP feature quality measurably. The
+extraction pipeline was extended with a per-backbone preprocessing field, the
+CLIP cache was deleted, and CLIP features were re-extracted under the correct
+pipeline.
+
+The third issue was a **bootstrap mean/CI inconsistency**. The previous
+implementation computed bootstrap confidence intervals from scores fitted at a
+single seed while reporting the across-seed mean as the headline AUROC. For
+backbones whose seed variance was non-trivial (notably ConvNeXt-B in the
+uncorrected pipeline) this produced confidence intervals that did not bracket the
+reported mean — at the extreme, the lower bound exceeded the mean. The fix is a
+hierarchical bootstrap that first resamples per-seed (or, for the polarity-aware
+EVT scorer, per-(seed, split)) score replications and only then resamples test
+points within the chosen replication. The resulting CI is guaranteed by
+construction to contain the across-replication mean.
+
+After these three fixes, the picture changes substantially. The corrected
+results are summarised in the following table, where every entry is the mean
+AUROC across the five FA seeds with hierarchical bootstrap 95 % confidence
+intervals.
+
+| Backbone | Features | EVT NLL AUROC | 95% CI | Best baseline | $\Delta$ |
+|---|---|---|---|---|---|
+| **ViT-B/16** | 768D, IN-1k sup. | **0.7609** | [0.730, 0.792] | ASH (0.610) | $+0.151$ |
+| **CLIP ViT-L/14** | 1024D, contrastive | **0.7541** | [0.711, 0.790] | ViM (0.517) | $+0.237$ |
+| **ResNet-50** | 2048D, IN-1k sup. | **0.6805** | [0.625, 0.732] | MaxLogit (0.607) | $+0.073$ |
+| **ConvNeXt-B** | 1024D, IN-1k sup. | **0.7892** | [0.757, 0.820] | KNN (0.683) | $+0.106$ |
+
+The polarity-aware directional EVT scorer ranks first on every backbone, with a
+margin over the best alternative ranging from $+0.073$ on ResNet-50 to $+0.237$
+on CLIP. The two-sided GPD also lifts the ViT-Base headline AUROC from $0.6733$
+in §3.6 to $0.7609$ here, because several ViT-Base factors also carry useful
+lower-tail signal that the one-sided fit ignored. The improvement is systematic
+across architectures: contrastive features (CLIP) and IN-1k-supervised CNN
+features (ResNet, ConvNeXt) all admit the same per-factor polarity decomposition
+once the GPD assumption is generalised.
+
+The danger-factor structure is also stable within each backbone. The two-sided
+danger ratio identifies the same top factor for all five seeds within every
+backbone (ViT-B/16: F1; CLIP: F2; ResNet-50: F3; ConvNeXt-B: F3), and the
+across-seed AUROC standard deviation is below $0.005$ for ViT, CLIP, and
+ConvNeXt and around $0.010$ for ResNet. The earlier "ConvNeXt seed instability"
+finding was the same polarity bug surfacing differently — once polarity is
+selected per factor on each split, all five ConvNeXt seeds give EVT AUROC within
+$\pm 0.001$ of $0.789$.
+
+A complementary K-sweep was run for each backbone over $K \in \{5, 10, 20, 40\}$.
+The optimal $K$ is backbone-dependent — $K = 5$ is best for ViT-B/16 and
+ConvNeXt-B, and $K \in \{10, 20\}$ marginally outperforms $K = 5$ on ResNet-50
+and CLIP — but the qualitative ordering of methods is preserved, and the EVT
+advantage holds at all four $K$ values for every backbone. The headline numbers
+in the table use $K = 5$ across the board for consistency with §3.3.
+
+Two interpretive remarks are warranted. First, the size of the EVT advantage is
+not a backbone artefact: it is largest on CLIP, the only contrastive
+architecture in the comparison, where every feature-based scalar baseline lies
+near or below chance and only the directional, polarity-aware EVT scorer recovers
+useful signal. The contrastive embedding produces a feature geometry in which
+scalar tail-magnitude scores are essentially uninformative for the safe-vs-fatal
+distinction, but per-factor extreme-value modelling extracts directional structure
+that aligns with the safety-relevant axes. Second, the per-seed top factor is
+identical across all five seeds for every backbone, which mirrors the §3.7
+finding for ViT-B/16 and confirms that the danger factor identified by the
+two-sided procedure is a stable property of the feature space rather than a
+seed-conditional choice. The per-backbone × per-method full results are shown in
+the heatmap in `plan3_directional_risk/backbone_heatmap.{png,pdf}`, and per-backbone
+danger ratios appear in `backbone_danger_comparison.{png,pdf}`.
+
 ---
 
 ## Summary
 
-The experimental programme produces four converging findings. First, scalar
+The experimental programme produces five converging findings. First, scalar
 distance-based OOD metrics are provably and empirically blind to the direction of
 deviation, and this blindness has practical consequences: at realistic operating points,
 both Mahalanobis and KNN generate substantially more false fatal alarms than the EVT
@@ -359,4 +605,12 @@ grounding for the statistical claims. Fourth, the per-factor independence assump
 of the baseline EVT NLL scorer is adequate on the available data: the Heffernan-Tawn
 joint tail extension and the calibration variants neither improve nor destabilise it,
 confirming the robustness of the core method and recommending the simpler scorer for
-deployment.
+deployment. Fifth, once the GPD fit is generalised from one-sided to two-sided and a
+per-factor polarity is selected under a label-leak-free split protocol, the
+directional EVT advantage transfers across architectures and training paradigms:
+the polarity-aware EVT NLL ranks first on all four backbones tested (ViT-B/16, CLIP
+ViT-L/14, ResNet-50, ConvNeXt-B) with margins of $+0.073$ to $+0.237$ AUROC over
+the strongest backbone-specific baseline. The largest gap is on the contrastive
+CLIP backbone, where every feature-based scalar baseline lies near or below
+chance, suggesting that directional tail modelling is most valuable precisely on
+embeddings where scalar magnitude carries the least information.

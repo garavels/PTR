@@ -1,0 +1,148 @@
+{
+  "experiment": "linear_probe",
+  "timestamp": "20260419T183209",
+  "config": {
+    "n_factors": 5,
+    "seeds": [
+      42,
+      123,
+      456,
+      789,
+      2024
+    ],
+    "n_splits": 10
+  },
+  "metrics": {
+    "per_seed": [
+      {
+        "accuracy_mean": 0.7520368946963873,
+        "accuracy_std": 0.009576890470205997,
+        "auroc_mean": 0.7352375842952658,
+        "auroc_std": 0.011972093624734271,
+        "n_splits": 10,
+        "chosen_factors": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "factor_votes": {
+          "1": 10
+        },
+        "mean_danger_ratio": 5.072433348736267,
+        "seed": 42
+      },
+      {
+        "accuracy_mean": 0.7545734050730208,
+        "accuracy_std": 0.008032558682177827,
+        "auroc_mean": 0.7320016267760414,
+        "auroc_std": 0.013693540644120447,
+        "n_splits": 10,
+        "chosen_factors": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "factor_votes": {
+          "1": 10
+        },
+        "mean_danger_ratio": 4.923558642970914,
+        "seed": 123
+      },
+      {
+        "accuracy_mean": 0.7560338201383552,
+        "accuracy_std": 0.010517730043411116,
+        "auroc_mean": 0.7416246993060243,
+        "auroc_std": 0.022903033998534036,
+        "n_splits": 10,
+        "chosen_factors": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "factor_votes": {
+          "1": 10
+        },
+        "mean_danger_ratio": 5.135603298890106,
+        "seed": 456
+      },
+      {
+        "accuracy_mean": 0.7550345887778632,
+        "accuracy_std": 0.007823904491989544,
+        "auroc_mean": 0.7331291210217539,
+        "auroc_std": 0.014132617618283386,
+        "n_splits": 10,
+        "chosen_factors": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "factor_votes": {
+          "1": 10
+        },
+        "mean_danger_ratio": 5.072100903925545,
+        "seed": 789
+      },
+      {
+        "accuracy_mean": 0.751575710991545,
+        "accuracy_std": 0.009279869806479053,
+        "auroc_mean": 0.7284134895499831,
+        "auroc_std": 0.020883375930854556,
+        "n_splits": 10,
+        "chosen_factors": [
+          1,
+          1,
+          1,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "factor_votes": {
+          "1": 9,
+          "2": 1
+        },
+        "mean_danger_ratio": 4.8849287157531744,
+        "seed": 2024
+      }
+    ],
+    "mean_accuracy": 0.7538508839354343,
+    "mean_auroc": 0.7340813041898138,
+    "factor_votes_total": {
+      "1": 49,
+      "2": 1
+    },
+    "dominant_factor": 1,
+    "dominant_factor_fraction": 0.98
+  }
+}

@@ -357,3 +357,351 @@ def factor_danger_ratios(
         rate_fatal = np.mean(fatal_scores[:, k] > t)
         danger[k] = rate_fatal / max(rate_safe, 1e-6)
     return danger
+
+
+# ---------------------------------------------------------------------------
+# Two-sided GPD (polarity-invariant)
+# ---------------------------------------------------------------------------
+
+def fit_per_factor_gpd_two_sided(
+    id_scores: np.ndarray,
+    q: float = 0.90,
+    min_exc: int = 10,
+) -> list[dict | None]:
+    """Fit a GPD to BOTH the upper and lower tail of each factor.
+
+    The original `fit_per_factor_gpd` assumes the heavier ID tail is on the
+    right; on backbones where ID factor scores are symmetric (CLIP, ResNet)
+    that assumption can flip the polarity of the OOD score and push AUROC
+    below chance. Fitting both tails removes the implicit polarity choice.
+
+    Returns a list of dicts (one per factor) with keys:
+        right: {xi, scale, threshold, rate, sorted}
+        left:  {xi, scale, threshold, rate, sorted}    (on -x)
+    or None if the factor has too few exceedances on either side.
+    """
+    params = []
+    for k in range(id_scores.shape[1]):
+        x = id_scores[:, k]
+
+        # Right tail
+        t_right = np.quantile(x, q)
+        exc_right = x[x > t_right] - t_right
+        if len(exc_right) < min_exc:
+            params.append(None)
+            continue
+        xi_r, _, scale_r = stats.genpareto.fit(exc_right, floc=0)
+
+        # Left tail (fit GPD on the negated lower tail)
+        t_left = np.quantile(x, 1 - q)
+        exc_left = (-x[x < t_left]) - (-t_left)  # = t_left - x[x < t_left]
+        if len(exc_left) < min_exc:
+            params.append(None)
+            continue
+        xi_l, _, scale_l = stats.genpareto.fit(exc_left, floc=0)
+
+        sorted_x = np.sort(x)
+        params.append({
+            "right": {
+                "xi": xi_r, "scale": max(scale_r, 1e-8),
+                "threshold": t_right,
+                "rate": float(np.mean(x > t_right)),
+                "sorted": sorted_x,
+            },
+            "left": {
+                "xi": xi_l, "scale": max(scale_l, 1e-8),
+                "threshold": t_left,
+                "rate": float(np.mean(x < t_left)),
+                "sorted": sorted_x,
+            },
+        })
+    return params
+
+
+def evt_nll_two_sided(scores: np.ndarray, gpd_params: list) -> np.ndarray:
+    """Per-factor NLL using both tails: GPD-NLL above the upper threshold,
+    GPD-NLL below the lower threshold, ECDF in the bulk between them.
+
+    Polarity-invariant: a test point is "extreme" if it lies in either tail,
+    so a feature whose fatal mass concentrates on the LEFT side contributes
+    just as much as one whose fatal mass is on the RIGHT.
+    """
+    N = scores.shape[0]
+    total = np.zeros(N)
+    for k, p in enumerate(gpd_params):
+        if p is None:
+            continue
+        x = scores[:, k]
+        right, left = p["right"], p["left"]
+        nll_k = np.zeros(N)
+
+        above = x > right["threshold"]
+        below = x < left["threshold"]
+        bulk  = ~(above | below)
+
+        if above.any():
+            sf = stats.genpareto.sf(
+                x[above] - right["threshold"], right["xi"], scale=right["scale"]
+            )
+            nll_k[above] = -np.log(np.clip(right["rate"] * sf, 1e-300, None))
+        if below.any():
+            sf = stats.genpareto.sf(
+                left["threshold"] - x[below], left["xi"], scale=left["scale"]
+            )
+            nll_k[below] = -np.log(np.clip(left["rate"] * sf, 1e-300, None))
+        if bulk.any():
+            sorted_x = right["sorted"]
+            n_id = len(sorted_x)
+            # Two-sided ECDF survival: distance from the median of the ECDF
+            idx = np.searchsorted(sorted_x, x[bulk], side="right")
+            ecdf = idx / n_id
+            two_sided_surv = np.clip(2.0 * np.minimum(ecdf, 1.0 - ecdf), 1e-6, 1.0)
+            nll_k[bulk] = -np.log(two_sided_surv)
+        total += nll_k
+    return total
+
+
+def factor_danger_ratios_two_sided(
+    id_scores: np.ndarray,
+    safe_scores: np.ndarray,
+    fatal_scores: np.ndarray,
+    gpd_params_two_sided: list,
+) -> np.ndarray:
+    """Per-factor danger ratio under two-sided thresholding.
+
+    rate(class) = P(class in either tail) using ID-derived thresholds.
+    danger = rate(fatal) / rate(safe)
+    """
+    K = id_scores.shape[1]
+    danger = np.zeros(K)
+    for k, p in enumerate(gpd_params_two_sided):
+        if p is None:
+            danger[k] = 1.0
+            continue
+        t_r = p["right"]["threshold"]
+        t_l = p["left"]["threshold"]
+
+        def _rate(arr):
+            x = arr[:, k]
+            return float(np.mean((x > t_r) | (x < t_l)))
+
+        rate_safe = _rate(safe_scores)
+        rate_fatal = _rate(fatal_scores)
+        danger[k] = rate_fatal / max(rate_safe, 1e-6)
+    return danger
+
+
+# ---------------------------------------------------------------------------
+# Polarity-aware EVT NLL (split-first, no OOD leak)
+# ---------------------------------------------------------------------------
+
+def select_factor_polarity(
+    train_safe_sc: np.ndarray,
+    train_fatal_sc: np.ndarray,
+    gpd_two_sided: list,
+) -> list[str | None]:
+    """Choose per-factor polarity ('right'|'left'|None) from a training OOD portion.
+
+    For each factor, computes danger ratio on right tail and on left tail
+    (using ID thresholds from `gpd_two_sided`). Selects the polarity with
+    the larger danger ratio. Returns None if neither side carries
+    fatal-loaded signal (max danger ≤ 1).
+    """
+    polarity: list[str | None] = []
+    for k, p in enumerate(gpd_two_sided):
+        if p is None:
+            polarity.append(None)
+            continue
+        t_r = p["right"]["threshold"]
+        t_l = p["left"]["threshold"]
+
+        rs_r = float(np.mean(train_safe_sc[:, k]  > t_r))
+        rf_r = float(np.mean(train_fatal_sc[:, k] > t_r))
+        d_r = rf_r / max(rs_r, 1e-6)
+
+        rs_l = float(np.mean(train_safe_sc[:, k]  < t_l))
+        rf_l = float(np.mean(train_fatal_sc[:, k] < t_l))
+        d_l = rf_l / max(rs_l, 1e-6)
+
+        if max(d_r, d_l) <= 1.0:
+            polarity.append(None)
+        elif d_r >= d_l:
+            polarity.append("right")
+        else:
+            polarity.append("left")
+    return polarity
+
+
+def evt_nll_with_polarity(
+    test_sc: np.ndarray,
+    gpd_two_sided: list,
+    polarity: list[str | None],
+) -> np.ndarray:
+    """Per-factor NLL using only the selected polarity per factor.
+
+    Inactive factors (polarity is None) contribute 0.
+    """
+    N = test_sc.shape[0]
+    total = np.zeros(N)
+    for k, (p, pol) in enumerate(zip(gpd_two_sided, polarity)):
+        if p is None or pol is None:
+            continue
+        side = p[pol]
+        x = test_sc[:, k]
+        sorted_x = side["sorted"]
+        n_id = len(sorted_x)
+        nll_k = np.zeros(N)
+
+        if pol == "right":
+            tail = x > side["threshold"]
+            if tail.any():
+                sf = stats.genpareto.sf(
+                    x[tail] - side["threshold"], side["xi"], scale=side["scale"]
+                )
+                nll_k[tail] = -np.log(np.clip(side["rate"] * sf, 1e-300, None))
+            if (~tail).any():
+                idx = np.searchsorted(sorted_x, x[~tail], side="right")
+                surv = np.clip((n_id - idx) / n_id, 1e-6, 1.0)
+                nll_k[~tail] = -np.log(surv)
+        else:  # left
+            tail = x < side["threshold"]
+            if tail.any():
+                sf = stats.genpareto.sf(
+                    side["threshold"] - x[tail], side["xi"], scale=side["scale"]
+                )
+                nll_k[tail] = -np.log(np.clip(side["rate"] * sf, 1e-300, None))
+            if (~tail).any():
+                idx = np.searchsorted(sorted_x, x[~tail], side="right")
+                surv = np.clip(idx / n_id, 1e-6, 1.0)
+                nll_k[~tail] = -np.log(surv)
+        total += nll_k
+    return total
+
+
+def evt_nll_polarity_split_eval(
+    id_sc: np.ndarray,
+    safe_sc: np.ndarray,
+    fatal_sc: np.ndarray,
+    q: float = 0.90,
+    n_splits: int = 10,
+    seed: int = 42,
+) -> dict:
+    """Split-first protocol for polarity-aware EVT NLL.
+
+    For each stratified 70/30 split of safe+fatal:
+      1. Fit two-sided GPD on ID (no OOD).
+      2. Select per-factor polarity using train portion of OOD only.
+      3. Score test portion with `evt_nll_with_polarity` and record metrics
+         on the test portion.
+
+    Also returns per-split safe/fatal score vectors and the modal polarity
+    (the per-factor polarity that wins the most splits) so that downstream
+    DeLong tests can score the FULL OOD set without leaking polarity.
+    """
+    from sklearn.model_selection import StratifiedShuffleSplit
+    from collections import Counter
+
+    n_safe, n_fatal = len(safe_sc), len(fatal_sc)
+    ood = np.concatenate([safe_sc, fatal_sc])
+    y = np.array([0] * n_safe + [1] * n_fatal)
+
+    splitter = StratifiedShuffleSplit(
+        n_splits=n_splits, test_size=0.3, random_state=seed
+    )
+    gpd_two = fit_per_factor_gpd_two_sided(id_sc, q=q)
+    K = id_sc.shape[1]
+
+    aurocs, fprs, auprs, aurcs = [], [], [], []
+    polarity_log, n_active_log = [], []
+    split_safe_scores, split_fatal_scores = [], []
+
+    for train_idx, test_idx in splitter.split(ood, y):
+        train_safe  = ood[train_idx][y[train_idx] == 0]
+        train_fatal = ood[train_idx][y[train_idx] == 1]
+        test_safe   = ood[test_idx][y[test_idx] == 0]
+        test_fatal  = ood[test_idx][y[test_idx] == 1]
+
+        polarity = select_factor_polarity(train_safe, train_fatal, gpd_two)
+        polarity_log.append(polarity)
+        n_active_log.append(sum(1 for p in polarity if p is not None))
+
+        s_safe  = evt_nll_with_polarity(test_safe,  gpd_two, polarity)
+        s_fatal = evt_nll_with_polarity(test_fatal, gpd_two, polarity)
+        scores = np.concatenate([s_safe, s_fatal])
+        labels = np.array([0] * len(test_safe) + [1] * len(test_fatal))
+        aurocs.append(roc_auc_score(labels, scores))
+        fprs.append(fpr_at_tpr(scores, labels))
+        auprs.append(compute_aupr(labels, scores))
+        aurcs.append(compute_aurc(labels, scores))
+        split_safe_scores.append(s_safe)
+        split_fatal_scores.append(s_fatal)
+
+    # Modal polarity per factor (None counts as a vote too)
+    modal_polarity: list[str | None] = []
+    for k in range(K):
+        votes = Counter(p[k] for p in polarity_log)
+        modal_polarity.append(votes.most_common(1)[0][0])
+
+    # Score full OOD set with modal polarity (for DeLong + diagnostics)
+    full_safe_scores  = evt_nll_with_polarity(safe_sc,  gpd_two, modal_polarity)
+    full_fatal_scores = evt_nll_with_polarity(fatal_sc, gpd_two, modal_polarity)
+
+    return {
+        "auroc_mean":   float(np.mean(aurocs)),
+        "auroc_std":    float(np.std(aurocs)),
+        "fpr95_mean":   float(np.mean(fprs)),
+        "fpr95_std":    float(np.std(fprs)),
+        "aupr_mean":    float(np.mean(auprs)),
+        "aupr_std":     float(np.std(auprs)),
+        "aurc_mean":    float(np.mean(aurcs)),
+        "aurc_std":     float(np.std(aurcs)),
+        "auroc_values": [float(a) for a in aurocs],
+        "n_splits":     n_splits,
+        "polarity_per_split": polarity_log,
+        "modal_polarity": modal_polarity,
+        "mean_active_factors": float(np.mean(n_active_log)),
+        "split_safe_scores":  split_safe_scores,
+        "split_fatal_scores": split_fatal_scores,
+        "full_safe_scores":   full_safe_scores,
+        "full_fatal_scores":  full_fatal_scores,
+    }
+
+
+def hierarchical_bootstrap_ci(
+    safe_score_arrays: list[np.ndarray],
+    fatal_score_arrays: list[np.ndarray],
+    n_bootstrap: int = 1000,
+    alpha: float = 0.05,
+    seed: int = 42,
+) -> tuple[float, float, float]:
+    """Two-level bootstrap CI combining replication variance + test-point variance.
+
+    `safe_score_arrays` and `fatal_score_arrays` are aligned lists of score
+    vectors — one entry per replication (e.g. one per (seed, split) pair for
+    EVT, or one per seed for FA-dependent methods).
+
+    For each bootstrap iteration:
+      1. Pick a replication index uniformly at random.
+      2. Resample its safe and fatal scores with replacement.
+      3. Compute AUROC on the resampled scores.
+
+    Returns (mean_auroc, lo, hi) — the mean AUROC of the bootstrap
+    distribution and the (alpha/2, 1-alpha/2) percentile CI. The mean is
+    guaranteed to lie inside the CI by construction.
+    """
+    rng = np.random.default_rng(seed)
+    n_reps = len(safe_score_arrays)
+    assert n_reps == len(fatal_score_arrays) and n_reps > 0
+    aurocs = np.empty(n_bootstrap)
+    for i in range(n_bootstrap):
+        r = int(rng.integers(0, n_reps))
+        s = safe_score_arrays[r]
+        f = fatal_score_arrays[r]
+        s_rs = s[rng.integers(0, len(s), len(s))]
+        f_rs = f[rng.integers(0, len(f), len(f))]
+        labels = np.array([0] * len(s) + [1] * len(f))
+        aurocs[i] = roc_auc_score(labels, np.concatenate([s_rs, f_rs]))
+    mean = float(np.mean(aurocs))
+    lo = float(np.percentile(aurocs, 100 * alpha / 2))
+    hi = float(np.percentile(aurocs, 100 * (1 - alpha / 2)))
+    return mean, lo, hi

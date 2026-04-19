@@ -1,14 +1,16 @@
 """
 id_size_analysis.py — Phase 3a: Defensive ID size sensitivity.
 
-Bootstraps the ID set at different sizes n ∈ {100, 200, 350, 500, 548}
+Bootstrap-resamples the ID set at sizes n ∈ {100, 200, 350, 500, 548}
 to test whether the EVT NLL result is stable or a consequence of the
-small ID sample size.
+small ID sample size. Resampling is with replacement at every n,
+including n=548, so the reported CI reflects data-uncertainty at each
+size rather than (as a previous version did) only FA-seed variance.
 
 For each n:
-    - Subsample n images from the 548 ID features (with replacement)
+    - Bootstrap-resample n ID features with replacement from the 548
     - Fit FA(K=5), fit GPDs, compute EVT NLL AUROC
-    - Repeat 50 times
+    - Repeat n_boot times
     - Report AUROC distribution and GPD parameter stability
 
 Outputs:
@@ -134,11 +136,10 @@ def main():
         print(f"\n[2] ID size n={n} ({args.n_boot} bootstrap iterations)…")
         trials = []
         for b in range(args.n_boot):
-            if n >= n_total:
-                sub = id_feats  # full set
-            else:
-                idx = rng.choice(n_total, size=n, replace=False)
-                sub = id_feats[idx]
+            # Bootstrap: sample n with replacement, even when n == n_total,
+            # so the CI reflects data uncertainty (not just FA-seed noise).
+            idx = rng.choice(n_total, size=n, replace=True)
+            sub = id_feats[idx]
 
             trial_seed = args.seed + b
             r = run_one_trial(sub, safe_feats, fatal_feats,

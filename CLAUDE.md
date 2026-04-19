@@ -249,32 +249,66 @@ and correctly separates safe OOD from fatal OOD.
    engineered/geometric structure** — exactly the safety-relevant axis for
    embodied AI (nature background → safe, man-made obstacle → dangerous).
 
-#### Cached artefacts
-All ViT-Base features are cached in `plan3_directional_risk/cache/`:
-- `id_5000.npy` — ImageNet-100 val (5000 × 768)
-- `inat_5000.npy` — iNaturalist (5000 × 768)
-- `ino_5000.npy` — OpenImage-O (5000 × 768)
+5. **CODA real driving data — Phase 1 (12-baseline evaluation).** Replaced the
+   proxy datasets with CODA (548 ID / 3,088 safe / 1,248 fatal). EVT NLL beats
+   all 11 post-hoc baselines (ASH, MaxLogit, KL-Matching, KNN, RMD, ReAct, ViM,
+   Mahalanobis, Energy, KNN+, Cosine KNN) — non-overlapping CIs, DeLong p < 1e-7
+   for every comparison. Headline (one-sided GPD): EVT NLL 0.6733 [0.659, 0.693]
+   vs ASH 0.6101.
 
-Re-running `scale_test.py` skips extraction and completes in ~2 minutes.
+6. **Phase 2 — factor stability + linear probe.** Tucker congruence ≥ 0.984
+   across all 5 FA seeds. Top-3 danger factors identical across seeds. Single-
+   factor logistic probe under split-first protocol: 49/50 splits pick Factor 1
+   (no test-label leak), AUROC 0.734 ± 0.004.
+
+7. **Phase 3a — ID-size sensitivity.** Bootstrap subsampling at n ∈ {100, 200,
+   350, 500, 548}. EVT NLL retains positive Δ over Mahalanobis at every n.
+   GPD ξ stabilises from 0.41 std at n=100 to 0.17 std at n=548.
+
+8. **Phase 3b — backbone ablation (corrected, 2026-04-19).** Polarity-aware
+   two-sided GPD (`evt_nll_polarity_split_eval`) + CLIP BICUBIC preprocessing +
+   hierarchical bootstrap. EVT NLL ranks **#1 on every backbone**:
+
+   | Backbone | EVT AUROC | 95% CI | Best baseline | Δ |
+   |---|---|---|---|---|
+   | ViT-B/16 | **0.7609** | [0.730, 0.792] | ASH 0.610 | +0.151 |
+   | CLIP ViT-L/14 | **0.7541** | [0.711, 0.790] | ViM 0.517 | +0.237 |
+   | ResNet-50 | **0.6805** | [0.625, 0.732] | MaxLogit 0.607 | +0.073 |
+   | ConvNeXt-B | **0.7892** | [0.757, 0.820] | KNN 0.683 | +0.106 |
+
+   Per-seed top danger factor is identical across all 5 seeds for every backbone
+   (ViT→F1, CLIP→F2, ResNet→F3, ConvNeXt→F3). Note that the polarity-aware
+   two-sided fit also lifts ViT-B/16's headline AUROC from 0.6733 (Phase 1
+   one-sided) to 0.7609 (Phase 3b two-sided).
+
+#### Cached artefacts
+ViT-Base proxy features (skipped on re-run):
+- `id_5000.npy`, `inat_5000.npy`, `ino_5000.npy` — proxy experiment
+
+CODA real-data features per backbone (`coda_{tag}_{slug}_{n}.npy`):
+- ViT-B/16: 768D, slug `vit_b_16` (or original `coda_{tag}_{n}.npy` from the first run)
+- CLIP ViT-L/14: 1024D, slug `clip_vit_l_14`
+- ResNet-50: 2048D, slug `resnet_50`
+- ConvNeXt-B: 1024D, slug `convnext_b`
+- Logits cached identically with `_logits_` infix for IN-1k-supervised backbones.
 
 #### Output figures (all in `plan3_directional_risk/`)
-- `scale_test_results.{png,pdf}` — score distributions for all 3 methods
-- `ablation_results.{png,pdf}` — AUROC vs K factors
-- `factor_danger.{png,pdf}` — per-factor danger ratios
-- `factor3_inspect.{png,pdf}` — visual grid: what Factor 3 looks like
+- `scale_test_results.{png,pdf}` — proxy score distributions
+- `ablation_results.{png,pdf}` — AUROC vs K (proxy)
+- `factor_danger.{png,pdf}`, `factor3_inspect.{png,pdf}` — proxy danger analysis
+- `coda_full_eval.{png,pdf}` — Phase 1: 12-method comparison on CODA
+- `factor_stability.{png,pdf}`, `variance_decomposition.{png,pdf}`, `linear_probe.{png,pdf}` — Phase 2
+- `id_size_analysis.{png,pdf}` — Phase 3a: AUROC + ξ vs n
+- `backbone_heatmap.{png,pdf}` — Phase 3b: backbone × method AUROC
+- `backbone_danger_comparison.{png,pdf}` — Phase 3b: per-backbone danger ratios
 
 ### Next Steps (in order)
-1. **Download nuScenes mini** (register free at nuscenes.org, ~15 GB). This is
-   the real driving ID dataset replacing the ImageNet-100 proxy.
-2. **Download CODA-10K** (~20 GB, Google Drive, free). Real fatal OOD: fallen
-   trees, construction zones, rare obstacles.
-3. **nuScenes-C or augmentation-based weather set** as safe OOD (rain, fog,
-   snow on driving frames) — replaces iNaturalist proxy.
-4. **Write a feature extractor for nuScenes** (camera frames → 768D ViT features,
-   same pipeline as `scale_test.py`). BEVFormer optional; ViT-Base is sufficient
-   for the statistical claim.
-5. **Re-run `scale_test.py`** with the driving features. Expect much larger
-   AUROC gap than the proxy (domain gap between rain-on-road and fallen-tree is
-   semantically sharper than iNat vs OpenImage-O).
-6. **Write the paper**: core claim is proven. The Factor 3 organic-vs-engineered
-   finding is the hero figure. The driving experiment is the operational validation.
+1. **Driving-domain validation** — replace CODA-only with nuScenes-mini (ID,
+   already extracted at `data/nuscenes/`) + nuScenes-C or augmentation-based
+   weather corruptions (safe OOD) + CODA-val-1500 (fatal OOD). Re-run the
+   polarity-aware EVT pipeline on these features. The sharper semantic gap
+   between weather-degraded road frames and corner-case obstacles should widen
+   the EVT advantage further.
+2. **Write the paper** — core claim is proven. The Factor 3 organic-vs-engineered
+   finding remains the hero proxy figure; the corrected backbone ablation is the
+   robustness story; the driving experiment is the operational validation.

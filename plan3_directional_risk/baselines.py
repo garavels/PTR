@@ -196,21 +196,36 @@ def ash_score(
     percentile: float = 90.0,
     T: float = 1.0,
 ) -> np.ndarray:
-    """ASH-B (Activation SHaping) + Energy (Djurisic et al. 2023, ICLR).
+    """ASH-S (Activation SHaping, Scaling variant) + Energy proxy
+    (Djurisic et al. 2023, ICLR).
 
-    Zero out activations below the p-th percentile, scale up the rest.
-    Then compute energy score.
+    Prunes activations below the sample-wise p-th percentile, rescales
+    surviving activations so the sample-wise sum equals the original
+    (ASH-S), then multiplies Energy by the ratio of shaped to original
+    feature norms — a per-sample adjustment in the same post-hoc spirit
+    as the ReAct approximation used here.
 
-    Like ReAct, this is applied as a post-hoc approximation.
+    The previous `alive_frac`-based scaling was degenerate: since a
+    per-sample percentile always leaves ~10% of dims alive, the scale
+    was a constant across samples and ASH collapsed to Energy. This
+    version uses the norm ratio of shaped-vs-original features, which
+    varies per sample.
+
+    Not equivalent to published ASH (which re-runs the classifier head
+    on shaped penultimate features) — state this limitation in §3.3.
     """
     thresholds = np.percentile(features, percentile, axis=1, keepdims=True)
     mask = features >= thresholds
     shaped = np.where(mask, features, 0.0)
 
-    # Scale: compensate for zeroed-out activations
-    alive_frac = mask.mean(axis=1)
-    scale = np.where(alive_frac > 0, 1.0 / (alive_frac + 1e-8), 1.0)
+    # ASH-S: rescale survivors so sample-wise sum matches original
+    orig_sum = features.sum(axis=1, keepdims=True)
+    shaped_sum = shaped.sum(axis=1, keepdims=True) + 1e-8
+    shaped_s = shaped * (orig_sum / shaped_sum)
 
+    scale = np.linalg.norm(shaped_s, axis=1) / (
+        np.linalg.norm(features, axis=1) + 1e-8
+    )
     base_energy = energy_score(logits, T)
     return base_energy * scale
 
