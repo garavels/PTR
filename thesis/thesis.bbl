@@ -1,0 +1,304 @@
+\begin{thebibliography}{54}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Amodei et~al.(2016)Amodei, Olah, Steinhardt, Christiano, Schulman, and Man{\'e}]{amodei2016concrete}
+Dario Amodei, Chris Olah, Jacob Steinhardt, Paul Christiano, John Schulman, and Dan Man{\'e}.
+\newblock Concrete problems in {AI} safety.
+\newblock \emph{arXiv preprint arXiv:1606.06565}, 2016.
+
+\bibitem[Balkema and de~Haan(1974)]{balkemadehaan1974}
+A.~A. Balkema and Laurens de~Haan.
+\newblock Residual life time at great age.
+\newblock \emph{The Annals of Probability}, 2\penalty0 (5):\penalty0 792--804, 1974.
+
+\bibitem[Bendale and Boult(2016)]{bendale2016openmax}
+Abhijit Bendale and Terrance~E. Boult.
+\newblock Towards open set deep networks.
+\newblock In \emph{IEEE Conference on Computer Vision and Pattern Recognition (CVPR)}, 2016.
+\newblock URL \url{https://arxiv.org/abs/1511.06233}.
+
+\bibitem[Blum et~al.(2019)Blum, Sarlin, Nieto, Siegwart, and Cadena]{blum2019fishyscapes}
+Hermann Blum, Paul-Edouard Sarlin, Juan Nieto, Roland Siegwart, and Cesar Cadena.
+\newblock Fishyscapes: A benchmark for safe semantic segmentation in autonomous driving.
+\newblock In \emph{IEEE/CVF International Conference on Computer Vision (ICCV) Workshops}, 2019.
+
+\bibitem[Blum et~al.(2021)Blum, Sarlin, Nieto, Siegwart, and Cadena]{blum2021fishyscapes}
+Hermann Blum, Paul-Edouard Sarlin, Juan Nieto, Roland Siegwart, and Cesar Cadena.
+\newblock The fishyscapes benchmark: Measuring blind spots in semantic segmentation.
+\newblock \emph{International Journal of Computer Vision}, 129:\penalty0 3119--3135, 2021.
+
+\bibitem[Bogdoll et~al.(2022)Bogdoll, Nitsche, and Z{\"o}llner]{bogdoll2022anomalysurvey}
+Daniel Bogdoll, Maximilian Nitsche, and J.~Marius Z{\"o}llner.
+\newblock Anomaly detection in autonomous driving: A survey.
+\newblock In \emph{IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) Workshops}, 2022.
+
+\bibitem[Breitenstein et~al.(2020)Breitenstein, L{\"o}hdefink, and Fingscheidt]{breitenstein2020cornercase}
+Jasmin Breitenstein, Jonas L{\"o}hdefink, and Tim Fingscheidt.
+\newblock Systematization of corner cases for visual perception in automated driving.
+\newblock In \emph{IEEE Intelligent Vehicles Symposium (IV)}, 2020.
+
+\bibitem[Caesar et~al.(2020)Caesar, Bankiti, Lang, Vora, Liong, Xu, Krishnan, Pan, Baldan, and Beijbom]{caesar2020nuscenes}
+Holger Caesar, Varun Bankiti, Alex~H. Lang, Sourabh Vora, Venice~Erin Liong, Qiang Xu, Anush Krishnan, Yu~Pan, Giancarlo Baldan, and Oscar Beijbom.
+\newblock {nuScenes}: A multimodal dataset for autonomous driving.
+\newblock In \emph{IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)}, pages 11618--11628, 2020.
+
+\bibitem[Chan et~al.(2021)Chan, Lis, Uhlemeyer, Blum, Honari, Siegwart, Fua, Salzmann, and Rottmann]{chan2021smiyc}
+Robin Chan, Krzysztof Lis, Svenja Uhlemeyer, Hermann Blum, Sina Honari, Roland Siegwart, Pascal Fua, Mathieu Salzmann, and Matthias Rottmann.
+\newblock {SegmentMeIfYouCan}: A benchmark for anomaly segmentation.
+\newblock In \emph{NeurIPS Datasets and Benchmarks Track}, 2021.
+\newblock URL \url{https://arxiv.org/abs/2104.14812}.
+
+\bibitem[Clifton et~al.(2011)Clifton, Hugueny, and Tarassenko]{clifton2014gpd}
+David~A. Clifton, Samuel Hugueny, and Lionel Tarassenko.
+\newblock Novelty detection with multivariate extreme value statistics.
+\newblock \emph{Journal of Signal Processing Systems}, 65:\penalty0 371--389, 2011.
+\newblock Frequently cited under the 2014 Extending-GPD paper, PMC3963457.
+
+\bibitem[Coles(2001)]{coles2001extremes}
+Stuart Coles.
+\newblock \emph{An Introduction to Statistical Modeling of Extreme Values}.
+\newblock Springer Series in Statistics. Springer, London, 2001.
+\newblock ISBN 978-1-85233-459-8.
+
+\bibitem[Cook et~al.(2020)Cook, Zare, and Gader]{cook2020nusa}
+Matthew Cook, Alina Zare, and Paul~D. Gader.
+\newblock Outlier detection through null space analysis of neural networks.
+\newblock In \emph{ICML Workshop on Uncertainty and Robustness in Deep Learning}, 2020.
+\newblock URL \url{https://arxiv.org/abs/2007.01263}.
+
+\bibitem[DeVries and Taylor(2018)]{devries2018confidence}
+Terrance DeVries and Graham~W. Taylor.
+\newblock Learning confidence for out-of-distribution detection in neural networks.
+\newblock \emph{arXiv preprint arXiv:1802.04865}, 2018.
+\newblock URL \url{https://arxiv.org/abs/1802.04865}.
+
+\bibitem[Dhamija et~al.(2018)Dhamija, G\"{u}nther, and Boult]{dhamija2018agnostophobia}
+Akshay~Raj Dhamija, Manuel G\"{u}nther, and Terrance~E. Boult.
+\newblock Reducing network agnostophobia.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2018.
+\newblock URL \url{https://arxiv.org/abs/1811.04110}.
+
+\bibitem[Djurisic et~al.(2023)Djurisic, Bozanic, Ashok, and Liu]{djurisic2023ash}
+Andrija Djurisic, Nebojsa Bozanic, Arjun Ashok, and Rosanne Liu.
+\newblock Extremely simple activation shaping for out-of-distribution detection.
+\newblock In \emph{International Conference on Learning Representations (ICLR)}, 2023.
+\newblock URL \url{https://arxiv.org/abs/2209.09858}.
+
+\bibitem[Doula et~al.(2024)]{doula2024arcp}
+Achref Doula et~al.
+\newblock {AR-CP}: Uncertainty-aware perception in adverse conditions with conformal prediction.
+\newblock In \emph{IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) Workshops}, 2024.
+
+\bibitem[Filos et~al.(2020)Filos, Tigkas, McAllister, Rhinehart, Levine, and Gal]{filos2020adarip}
+Angelos Filos, Panagiotis Tigkas, Rowan McAllister, Nicholas Rhinehart, Sergey Levine, and Yarin Gal.
+\newblock Can autonomous vehicles identify, recover from, and adapt to distribution shifts?
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2020.
+
+\bibitem[Gal and Ghahramani(2016)]{gal2016dropout}
+Yarin Gal and Zoubin Ghahramani.
+\newblock Dropout as a {B}ayesian approximation: Representing model uncertainty in deep learning.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2016.
+
+\bibitem[Garc{\'\i}a and Fern{\'a}ndez(2015)]{garciafernandez2015safeRL}
+Javier Garc{\'\i}a and Fernando Fern{\'a}ndez.
+\newblock A comprehensive survey on safe reinforcement learning.
+\newblock \emph{Journal of Machine Learning Research}, 16:\penalty0 1437--1480, 2015.
+
+\bibitem[Geiger et~al.(2013)Geiger, Lenz, Stiller, and Urtasun]{geiger2013kitti}
+Andreas Geiger, Philip Lenz, Christoph Stiller, and Raquel Urtasun.
+\newblock Vision meets robotics: The {KITTI} dataset.
+\newblock \emph{International Journal of Robotics Research}, 32\penalty0 (11):\penalty0 1231--1237, 2013.
+
+\bibitem[Heffernan and Tawn(2004)]{heffernan2004conditional}
+Janet~E. Heffernan and Jonathan~A. Tawn.
+\newblock A conditional approach for multivariate extreme values (with discussion).
+\newblock \emph{Journal of the Royal Statistical Society, Series B (Statistical Methodology)}, 66\penalty0 (3):\penalty0 497--546, 2004.
+
+\bibitem[Heidecker et~al.(2021)Heidecker, Breitenstein, R{\"o}sch, L{\"o}hdefink, Bieshaar, Stiller, Fingscheidt, and Sick]{heidecker2021corner}
+Florian Heidecker, Jasmin Breitenstein, Kevin R{\"o}sch, Jonas L{\"o}hdefink, Maarten Bieshaar, Christoph Stiller, Tim Fingscheidt, and Bernhard Sick.
+\newblock An application-driven conceptualization of corner cases for perception in highly automated driving.
+\newblock In \emph{IEEE Intelligent Vehicles Symposium (IV)}, 2021.
+
+\bibitem[Hendrycks and Gimpel(2017)]{hendrycks2017baseline}
+Dan Hendrycks and Kevin Gimpel.
+\newblock A baseline for detecting misclassified and out-of-distribution examples in neural networks.
+\newblock In \emph{International Conference on Learning Representations (ICLR)}, 2017.
+\newblock URL \url{https://arxiv.org/abs/1610.02136}.
+
+\bibitem[Hendrycks et~al.(2019)Hendrycks, Mazeika, and Dietterich]{hendrycks2019oe}
+Dan Hendrycks, Mantas Mazeika, and Thomas Dietterich.
+\newblock Deep anomaly detection with outlier exposure.
+\newblock In \emph{International Conference on Learning Representations (ICLR)}, 2019.
+\newblock URL \url{https://arxiv.org/abs/1812.04606}.
+
+\bibitem[Hendrycks et~al.(2022)Hendrycks, Basart, Mazeika, Zou, Kwon, Mostajabi, Steinhardt, and Song]{hendrycks2022scaling}
+Dan Hendrycks, Steven Basart, Mantas Mazeika, Andy Zou, Joe Kwon, Mohammadreza Mostajabi, Jacob Steinhardt, and Dawn Song.
+\newblock Scaling out-of-distribution detection for real-world settings.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2022.
+\newblock URL \url{https://arxiv.org/abs/1911.11132}.
+
+\bibitem[Kendall and Gal(2017)]{kendallgal2017uncertainty}
+Alex Kendall and Yarin Gal.
+\newblock What uncertainties do we need in {B}ayesian deep learning for computer vision?
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2017.
+\newblock URL \url{https://arxiv.org/abs/1703.04977}.
+
+\bibitem[Lakshminarayanan et~al.(2017)Lakshminarayanan, Pritzel, and Blundell]{lakshminarayanan2017ensembles}
+Balaji Lakshminarayanan, Alexander Pritzel, and Charles Blundell.
+\newblock Simple and scalable predictive uncertainty estimation using deep ensembles.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2017.
+
+\bibitem[Lee et~al.(2018)Lee, Lee, Lee, and Shin]{lee2018mahalanobis}
+Kimin Lee, Kibok Lee, Honglak Lee, and Jinwoo Shin.
+\newblock A simple unified framework for detecting out-of-distribution samples and adversarial attacks.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2018.
+\newblock URL \url{https://arxiv.org/abs/1807.03888}.
+
+\bibitem[Li et~al.(2022)Li, Chen, Wang, Hong, Ye, Han, Chen, Zhang, Xu, Yeung, Liang, Li, and Xu]{li2022coda}
+Kaican Li, Kai Chen, Haoyu Wang, Lanqing Hong, Chaoqiang Ye, Jianhua Han, Yukuai Chen, Wei Zhang, Chunjing Xu, Dit-Yan Yeung, Xiaodan Liang, Zhenguo Li, and Hang Xu.
+\newblock {CODA}: A real-world road corner case dataset for object detection in autonomous driving.
+\newblock In \emph{European Conference on Computer Vision (ECCV)}, 2022.
+\newblock URL \url{https://arxiv.org/abs/2203.07724}.
+
+\bibitem[Liang et~al.(2018)Liang, Li, and Srikant]{liang2018odin}
+Shiyu Liang, Yixuan Li, and R.~Srikant.
+\newblock Enhancing the reliability of out-of-distribution image detection in neural networks.
+\newblock In \emph{International Conference on Learning Representations (ICLR)}, 2018.
+\newblock URL \url{https://arxiv.org/abs/1706.02690}.
+
+\bibitem[Lindemann et~al.(2023)Lindemann, Cleaveland, Shim, and Pappas]{lindemann2023conformal}
+Lars Lindemann, Matthew Cleaveland, Gihyun Shim, and George~J. Pappas.
+\newblock Safe perception-based control under stochastic sensor uncertainty using conformal prediction.
+\newblock \emph{IEEE Conference on Decision and Control (CDC) / arXiv:2304.00194}, 2023.
+
+\bibitem[Lis et~al.(2019)Lis, Nakka, Fua, and Salzmann]{lis2019roadanomaly}
+Krzysztof Lis, Krishna~Kanth Nakka, Pascal Fua, and Mathieu Salzmann.
+\newblock Detecting the unexpected via image resynthesis.
+\newblock In \emph{IEEE/CVF International Conference on Computer Vision (ICCV)}, 2019.
+
+\bibitem[Liu et~al.(2020)Liu, Wang, Owens, and Li]{liu2020energy}
+Weitang Liu, Xiaoyun Wang, John Owens, and Yixuan Li.
+\newblock Energy-based out-of-distribution detection.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2020.
+\newblock URL \url{https://arxiv.org/abs/2010.03759}.
+
+\bibitem[Liu et~al.(2023)Liu, Lochman, and Zach]{liu2023gen}
+Xixi Liu, Yaroslava Lochman, and Christopher Zach.
+\newblock {GEN}: Pushing the limits of softmax-based out-of-distribution detection.
+\newblock In \emph{IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)}, pages 23946--23955, 2023.
+
+\bibitem[Ndiour et~al.(2020)Ndiour, Ahuja, and Tickoo]{ndiour2020subspace}
+Ibrahima Ndiour, Nilesh Ahuja, and Omesh Tickoo.
+\newblock Out-of-distribution detection with subspace techniques and probabilistic modeling of features.
+\newblock \emph{arXiv preprint arXiv:2012.04250}, 2020.
+
+\bibitem[Pickands(1975)]{pickands1975}
+James~III Pickands.
+\newblock Statistical inference using extreme order statistics.
+\newblock \emph{The Annals of Statistics}, 3\penalty0 (1):\penalty0 119--131, 1975.
+
+\bibitem[Pinggera et~al.(2016)Pinggera, Ramos, Gehrig, Franke, Rother, and Mester]{pinggera2016lostandfound}
+Peter Pinggera, Sebastian Ramos, Stefan Gehrig, Uwe Franke, Carsten Rother, and Rudolf Mester.
+\newblock Lost and found: Detecting small road hazards for self-driving vehicles.
+\newblock In \emph{IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)}, pages 1099--1106, 2016.
+
+\bibitem[Ren et~al.(2021)Ren, Fort, Liu, Roy, Padhy, and Lakshminarayanan]{ren2021rmd}
+Jie Ren, Stanislav Fort, Jeremiah Liu, Abhijit~Guha Roy, Shreyas Padhy, and Balaji Lakshminarayanan.
+\newblock A simple fix to {M}ahalanobis distance for improving near-{OOD} detection.
+\newblock In \emph{ICML Workshop on Uncertainty and Robustness in Deep Learning}, 2021.
+\newblock URL \url{https://arxiv.org/abs/2106.09022}.
+
+\bibitem[Rudd et~al.(2018)Rudd, Jain, Scheirer, and Boult]{rudd2017evm}
+Ethan~M. Rudd, Lalit~P. Jain, Walter~J. Scheirer, and Terrance~E. Boult.
+\newblock The extreme value machine.
+\newblock \emph{IEEE Transactions on Pattern Analysis and Machine Intelligence}, 40\penalty0 (3):\penalty0 762--768, 2018.
+\newblock Preprint 2017, arXiv:1506.06112.
+
+\bibitem[Scheirer et~al.(2013)Scheirer, de~Rezende~Rocha, Sapkota, and Boult]{scheirer2013openset}
+Walter~J. Scheirer, Anderson de~Rezende~Rocha, Archana Sapkota, and Terrance~E. Boult.
+\newblock Toward open set recognition.
+\newblock \emph{IEEE Transactions on Pattern Analysis and Machine Intelligence}, 35\penalty0 (7):\penalty0 1757--1772, 2013.
+
+\bibitem[Siffer et~al.(2017)Siffer, Fouque, Termier, and Largou{\"e}t]{siffer2017spot}
+Alban Siffer, Pierre-Alain Fouque, Alexandre Termier, and Christine Largou{\"e}t.
+\newblock Anomaly detection in streams with extreme value theory.
+\newblock In \emph{ACM SIGKDD International Conference on Knowledge Discovery and Data Mining (KDD)}, pages 1067--1075, 2017.
+
+\bibitem[Sinha et~al.(2024)]{lert2024language}
+Aadi Sinha et~al.
+\newblock Language-enhanced latent representations for out-of-distribution detection in autonomous driving.
+\newblock \emph{arXiv preprint arXiv:2405.01691}, 2024.
+
+\bibitem[Spearman(1904)]{spearman1904}
+Charles Spearman.
+\newblock ``general intelligence'' objectively determined and measured.
+\newblock \emph{American Journal of Psychology}, 15\penalty0 (2):\penalty0 201--293, 1904.
+
+\bibitem[Sun et~al.(2022{\natexlab{a}})Sun, Segu, Postels, Wang, Van~Gool, Schiele, Tombari, and Yu]{sun2022shift}
+Tao Sun, Mattia Segu, Janis Postels, Yuxuan Wang, Luc Van~Gool, Bernt Schiele, Federico Tombari, and Fisher Yu.
+\newblock {SHIFT}: A synthetic driving dataset for continuous multi-task domain adaptation.
+\newblock In \emph{IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)}, pages 21371--21382, 2022{\natexlab{a}}.
+
+\bibitem[Sun et~al.(2021)Sun, Guo, and Li]{sun2021react}
+Yiyou Sun, Chuan Guo, and Yixuan Li.
+\newblock {ReAct}: Out-of-distribution detection with rectified activations.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2021.
+\newblock URL \url{https://arxiv.org/abs/2111.12797}.
+
+\bibitem[Sun et~al.(2022{\natexlab{b}})Sun, Ming, Zhu, and Li]{sun2022knn}
+Yiyou Sun, Yifei Ming, Xiaojin Zhu, and Yixuan Li.
+\newblock Out-of-distribution detection with deep nearest neighbors.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2022{\natexlab{b}}.
+\newblock URL \url{https://arxiv.org/abs/2204.06507}.
+
+\bibitem[Thurstone(1947)]{thurstone1947}
+Louis~Leon Thurstone.
+\newblock \emph{Multiple-Factor Analysis}.
+\newblock University of Chicago Press, 1947.
+
+\bibitem[Vignotto and Engelke(2020)]{vignotto2020gpd}
+Edoardo Vignotto and Sebastian Engelke.
+\newblock Extreme value theory for anomaly detection --- the {GPD} classifier.
+\newblock \emph{Extremes}, 23:\penalty0 501--520, 2020.
+
+\bibitem[Vyas et~al.(2018)Vyas, Jammalamadaka, Zhu, Das, Kaul, and Willke]{vyas2018leaveout}
+Apoorv Vyas, Nataraj Jammalamadaka, Xia Zhu, Dipankar Das, Bharat Kaul, and Theodore~L. Willke.
+\newblock Out-of-distribution detection using an ensemble of self-supervised leave-out classifiers.
+\newblock In \emph{European Conference on Computer Vision (ECCV)}, pages 550--564, 2018.
+\newblock URL \url{https://arxiv.org/abs/1809.03576}.
+
+\bibitem[Wang et~al.(2022)Wang, Li, Feng, and Zhang]{wang2022vim}
+Haoqi Wang, Zhizhong Li, Litong Feng, and Wayne Zhang.
+\newblock {ViM}: Out-of-distribution with virtual-logit matching.
+\newblock In \emph{IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)}, pages 4921--4930, 2022.
+\newblock URL \url{https://arxiv.org/abs/2203.10807}.
+
+\bibitem[Yang et~al.(2022)Yang, Wang, Zou, Zhou, Ding, Peng, Wang, Chen, Li, Sun, Du, Zhou, Zhang, Hendrycks, Li, and Liu]{yang2022openood}
+Jingkang Yang, Pengyun Wang, Dejian Zou, Zitang Zhou, Kunyuan Ding, Wenxuan Peng, Haoqi Wang, Guangyao Chen, Bo~Li, Yiyou Sun, Xuefeng Du, Kaiyang Zhou, Wayne Zhang, Dan Hendrycks, Yixuan Li, and Ziwei Liu.
+\newblock {OpenOOD}: Benchmarking generalized out-of-distribution detection.
+\newblock In \emph{NeurIPS Datasets and Benchmarks Track}, 2022.
+\newblock URL \url{https://arxiv.org/abs/2210.07242}.
+
+\bibitem[Yang et~al.(2024)Yang, Zhou, Li, and Liu]{yang2024survey}
+Jingkang Yang, Kaiyang Zhou, Yixuan Li, and Ziwei Liu.
+\newblock Generalized out-of-distribution detection: A survey.
+\newblock \emph{International Journal of Computer Vision}, 132\penalty0 (12):\penalty0 5635--5662, 2024.
+\newblock URL \url{https://arxiv.org/abs/2110.11334}.
+
+\bibitem[Yu et~al.(2020)Yu, Chen, Wang, Xian, Chen, Liu, Madhavan, and Darrell]{yu2020bdd100k}
+Fisher Yu, Haofeng Chen, Xin Wang, Wenqi Xian, Yingying Chen, Fangchen Liu, Vashisht Madhavan, and Trevor Darrell.
+\newblock {BDD100K}: A diverse driving dataset for heterogeneous multitask learning.
+\newblock In \emph{IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)}, 2020.
+\newblock URL \url{https://arxiv.org/abs/1805.04687}.
+
+\bibitem[Zhang et~al.(2024)Zhang, Yang, Wang, Wang, Lin, Zhang, Sun, Du, Zhou, Zhang, Li, Liu, and Chen]{zhang2023openoodv15}
+Jingyang Zhang, Jingkang Yang, Pengyun Wang, Haoqi Wang, Yueqian Lin, Haoqi Zhang, Yiyou Sun, Xuefeng Du, Kaiyang Zhou, Wayne Zhang, Yixuan Li, Ziwei Liu, and Yixuan Chen.
+\newblock {OpenOOD} v1.5: Enhanced benchmark for out-of-distribution detection.
+\newblock \emph{Journal of Data-centric Machine Learning Research}, 2024.
+\newblock Earlier technical report 2023.
+
+\end{thebibliography}

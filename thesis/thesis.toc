@@ -1,0 +1,64 @@
+\babel@toc {english}{}\relax 
+\contentsline {chapter}{\numberline {1}Introduction}{1}{chapter.1}%
+\contentsline {chapter}{\numberline {2}Related Work}{3}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Out-of-Distribution Detection}{3}{section.2.1}%
+\contentsline {subsection}{\numberline {2.1.1}The foundational scalar-score era}{3}{subsection.2.1.1}%
+\contentsline {subsection}{\numberline {2.1.2}The post-hoc feature-space wave (2021--2023)}{4}{subsection.2.1.2}%
+\contentsline {subsection}{\numberline {2.1.3}Training-time OOD and open-set recognition}{4}{subsection.2.1.3}%
+\contentsline {subsection}{\numberline {2.1.4}Gap addressed by the thesis}{5}{subsection.2.1.4}%
+\contentsline {section}{\numberline {2.2}Extreme Value Theory in Machine Learning}{5}{section.2.2}%
+\contentsline {subsection}{\numberline {2.2.1}Classical foundations}{5}{subsection.2.2.1}%
+\contentsline {subsection}{\numberline {2.2.2}EVT in anomaly and OOD detection}{6}{subsection.2.2.2}%
+\contentsline {paragraph}{Streaming univariate anomaly detection.}{6}{section*.3}%
+\contentsline {paragraph}{Per-class tail modelling for open-set classification.}{6}{section*.4}%
+\contentsline {paragraph}{Univariate GPD-on-deep-features classifiers.}{6}{section*.5}%
+\contentsline {subsection}{\numberline {2.2.3}Gap addressed by the thesis}{6}{subsection.2.2.3}%
+\contentsline {section}{\numberline {2.3}Safety and OOD for Autonomous Driving}{7}{section.2.3}%
+\contentsline {subsection}{\numberline {2.3.1}Canonical datasets}{7}{subsection.2.3.1}%
+\contentsline {subsection}{\numberline {2.3.2}Anomaly and corner-case datasets}{7}{subsection.2.3.2}%
+\contentsline {subsection}{\numberline {2.3.3}Corner-case taxonomies}{7}{subsection.2.3.3}%
+\contentsline {subsection}{\numberline {2.3.4}Distribution shift in driving agents}{8}{subsection.2.3.4}%
+\contentsline {section}{\numberline {2.4}Factor Analysis and Subspace Structure for OOD}{8}{section.2.4}%
+\contentsline {subsection}{\numberline {2.4.1}Principal-subspace methods}{8}{subsection.2.4.1}%
+\contentsline {subsection}{\numberline {2.4.2}Factor Analysis as a decomposition}{8}{subsection.2.4.2}%
+\contentsline {section}{\numberline {2.5}Direction-Aware and Asymmetric Uncertainty}{8}{section.2.5}%
+\contentsline {paragraph}{Gap addressed by the thesis.}{9}{section*.6}%
+\contentsline {section}{\numberline {2.6}Embodied-AI Safety Under Distribution Shift}{9}{section.2.6}%
+\contentsline {section}{\numberline {2.7}Priority Search}{9}{section.2.7}%
+\contentsline {paragraph}{Closest prior art to watch.}{10}{section*.7}%
+\contentsline {section}{\numberline {2.8}Positioning}{10}{section.2.8}%
+\contentsline {chapter}{\numberline {3}Assumptions}{12}{chapter.3}%
+\contentsline {chapter}{\numberline {4}Tests}{14}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Synthetic Proof of Concept}{14}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Proxy Real-Data Scale Test}{15}{section.4.2}%
+\contentsline {section}{\numberline {4.3}CODA Real Driving Data}{16}{section.4.3}%
+\contentsline {section}{\numberline {4.4}Heffernan--Tawn Joint Tail Extension}{17}{section.4.4}%
+\contentsline {section}{\numberline {4.5}Calibration Analysis}{18}{section.4.5}%
+\contentsline {chapter}{\numberline {5}Results}{19}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Synthetic Proof: Validation Passed}{19}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Proxy Scale Test: EVT NLL Dominates Both Baselines}{19}{section.5.2}%
+\contentsline {section}{\numberline {5.3}CODA Real Driving Data}{20}{section.5.3}%
+\contentsline {section}{\numberline {5.4}Method Extensions}{23}{section.5.4}%
+\contentsline {paragraph}{Risk 4 --- Marginal independence.}{23}{section*.8}%
+\contentsline {subsection}{\numberline {5.4.1}Heffernan--Tawn Joint Tail Extension: Testing the Independence Assumption}{23}{subsection.5.4.1}%
+\contentsline {subsection}{\numberline {5.4.2}Calibration Analysis: Robustness to GPD Fitting Choices}{24}{subsection.5.4.2}%
+\contentsline {section}{\numberline {5.5}Expanded Baseline Comparison}{25}{section.5.5}%
+\contentsline {section}{\numberline {5.6}Robustness: Addressing Potential Risks}{26}{section.5.6}%
+\contentsline {paragraph}{Risk 1 --- Seed dependence.}{26}{section*.9}%
+\contentsline {subsection}{\numberline {5.6.1}Factor Stability and Linear Probe}{26}{subsection.5.6.1}%
+\contentsline {paragraph}{Factor stability.}{27}{section*.10}%
+\contentsline {paragraph}{Linear probe with split-first protocol.}{27}{section*.11}%
+\contentsline {paragraph}{Risk 2 --- Data efficiency.}{28}{section*.12}%
+\contentsline {subsection}{\numberline {5.6.2}Sensitivity to ID Size}{28}{subsection.5.6.2}%
+\contentsline {paragraph}{Risk 3 --- Architecture specificity.}{29}{section*.13}%
+\contentsline {subsection}{\numberline {5.6.3}Backbone Ablation}{29}{subsection.5.6.3}%
+\contentsline {chapter}{\numberline {6}Discussion}{34}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Relation to Prior Work}{34}{section.6.1}%
+\contentsline {section}{\numberline {6.2}Limitations}{34}{section.6.2}%
+\contentsline {paragraph}{ID set size.}{34}{section*.14}%
+\contentsline {paragraph}{Factor count selection.}{35}{section*.15}%
+\contentsline {paragraph}{Threshold quantile.}{35}{section*.16}%
+\contentsline {section}{\numberline {6.3}Operational Implications}{35}{section.6.3}%
+\contentsline {section}{\numberline {6.4}Future Work}{36}{section.6.4}%
+\contentsline {chapter}{\numberline {7}Conclusion}{37}{chapter.7}%
+\contentsline {chapter}{Data and Code Availability}{38}{chapter*.17}%

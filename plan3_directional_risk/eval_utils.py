@@ -4,9 +4,16 @@ eval_utils.py — Canonical scoring and evaluation functions.
 Consolidates all OOD scoring, GPD fitting, and statistical testing into
 one module. Every other script imports from here — no more inline copies.
 
+The core method is **per-factor marginal EVT**: fit a Generalized Pareto
+Distribution independently to each Factor Analysis dimension, then sum
+per-factor tail NLL as the anomaly score. This is a product of independent
+univariate tail models — not a joint directional EVT model. The H-T
+conditional-extremes variant (coda_ht.py) captures cross-factor tail
+dependence and serves as the joint-tail comparison.
+
 Scoring functions:
     fit_per_factor_gpd     — fit GPD to upper tail of each factor
-    evt_nll                — per-factor EVT NLL score
+    evt_nll                — per-factor marginal EVT NLL score (sum of independent GPDs)
     mahalanobis_diag       — diagonal Mahalanobis distance
     knn_score              — distance to k-th nearest neighbour
     energy_score           — logit-based energy score (Liu et al. 2020)
@@ -80,6 +87,16 @@ def fit_per_factor_gpd(
     Returns a list of dicts (one per factor) with keys:
         xi, scale, threshold, rate, sorted
     or None if the factor has too few exceedances.
+
+    Shape parameter xi interpretation:
+        xi > 0  Fréchet domain — heavy (power-law) tail
+        xi = 0  Gumbel domain  — exponential tail
+        xi < 0  Weibull domain — bounded tail (upper endpoint = threshold - scale/xi)
+
+    In practice, backbone feature vectors are bounded by construction
+    (normalisation, activation ceilings), so xi < 0 is expected and
+    statistically correct. The value of GPD here is flexible tail-shape
+    estimation, not heavy-tail extrapolation.
     """
     params = []
     for k in range(id_scores.shape[1]):

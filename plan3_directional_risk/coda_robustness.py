@@ -1,5 +1,5 @@
 """
-coda_robustness.py — Statistical robustness checks for the directional risk paper.
+coda_robustness.py — Statistical robustness checks for the per-factor marginal EVT paper.
 
 Four analyses on top of cached CODA ViT-Base features (K=5 factors by default):
   1. Bootstrap 95% CI on AUROC — 1000 resamples, EVT / Mahalanobis / KNN / Brightness / Energy

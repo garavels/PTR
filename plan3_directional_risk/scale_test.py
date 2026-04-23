@@ -1,5 +1,5 @@
 """
-Plan 3 — Scale Test: Directional Risk on Real ViT Latent Features
+Plan 3 — Scale Test: Per-Factor Marginal EVT on Real ViT Latent Features
 
 Tests whether per-factor EVT NLL outperforms scalar baselines (Mahalanobis,
 KNN) at discriminating "safe" OOD (iNaturalist) from "fatal" OOD (OpenImage-O),
@@ -282,7 +282,7 @@ def plot_score_distributions(
         ax.legend(fontsize=9)
 
     plt.suptitle(
-        f"Directional Risk — Score Distributions\n"
+        f"Per-Factor Marginal EVT — Score Distributions\n"
         f"K={n_factors} factors,  tail q={tail_q}",
         fontsize=11,
     )

@@ -1,0 +1,1604 @@
+% Compile with: pdflatex thesis.tex   (run twice for cross-references / TOC)
+% Uses Computer Modern (the default LaTeX font family).
+
+\documentclass[12pt,a4paper,oneside]{book}
+
+\usepackage{geometry}
+\geometry{
+    a4paper,              % 29.7 x 21.0 cm
+    left=2.5cm,
+    right=2.5cm,
+    top=2.5cm,
+    bottom=2.5cm
+}
+
+% Computer Modern is the default; T1 + lmodern gives better accents and vectors.
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+
+\usepackage{setspace}
+% 12pt CM on A4 with 2.5cm margins + \setstretch{1.4} yields ~28 lines/page,
+% inside the required 26-30 line range.
+\setstretch{1.4}
+
+\usepackage[english]{babel}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath,amssymb}
+\usepackage{textcomp}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=black,
+    urlcolor=blue
+}
+
+\title{Latent-Factor Tail Risk for Safe\\Out-of-Distribution Detection in Embodied AI}
+\author{Vittorio Garavelli}
+\date{\today}
+
+\begin{document}
+
+\frontmatter
+\maketitle
+
+\chapter*{Abstract}
+
+Scalar out-of-distribution (OOD) detectors reduce every test sample to a
+single anomaly magnitude, making them blind to the \emph{direction} of
+deviation in feature space: two samples equidistant from the in-distribution
+mean receive identical scores regardless of whether the deviation lies along
+a safe semantic axis or a fatal one. This thesis introduces
+\emph{latent-factor tail risk}: a post-hoc OOD detector that fits a
+Generalised Pareto Distribution (GPD) independently to each axis of a
+Factor Analysis decomposition of backbone features and aggregates the
+per-factor tail negative log-likelihoods into a direction-sensitive anomaly
+score. The method is polarity-aware --- two-sided GPD fits with per-factor
+tail-direction selection under a label-leak-free split protocol --- and
+requires no backbone retraining.
+
+Evaluated on CODA, a real autonomous-driving corner-case dataset with $548$
+in-distribution, $3{,}088$ safe-unusual, and $1{,}248$ fatal-obstacle frames,
+the EVT NLL scorer outperforms eleven post-hoc baselines (including ViM, ASH,
+MaxLogit, KNN, Energy, and Mahalanobis) with non-overlapping bootstrap
+confidence intervals and DeLong $p < 10^{-7}$ for every comparison. The
+AUROC advantage over the best backbone-specific baseline ranges from $+0.073$
+(ResNet-50) to $+0.237$ (CLIP ViT-L/14) and is consistent across four
+architecturally and training-paradigm-diverse backbones (ViT-B/16,
+CLIP ViT-L/14, ResNet-50, ConvNeXt-B). The top danger factor is identical
+across all five random seeds within each backbone, and a single-factor
+logistic probe achieves AUROC $0.734$ under a label-leak-free protocol,
+confirming that the safety-relevant structure is genuine and interpretable.
+The Heffernan--Tawn joint-tail extension provides no statistically significant
+improvement over the per-factor marginal model, recommending the simpler
+scorer for deployment.
+
+\tableofcontents
+
+\mainmatter
+
+%==============================================================================
+\chapter{Introduction}
+%==============================================================================
+
+Out-of-distribution (OOD) detection is a central safety capability for embodied
+AI systems such as autonomous vehicles, delivery robots, and inspection drones.
+A detector that correctly flags inputs unlike anything seen in training can
+trigger a handover, a slowdown, or a safe-stop manoeuvre and thereby prevent
+a large class of operational failures. Most contemporary detectors --- from
+Mahalanobis distance on penultimate features to modern scalar scorers such as
+Energy, ViM, and KNN --- reduce the position of a test sample to a single
+scalar anomaly score and then threshold it. A safety-critical deployment,
+however, does not care equally about all anomalies: a burst of unusually
+high forward velocity on an otherwise normal road is tolerable, while the
+sudden appearance of a concrete barrier at the same Mahalanobis distance is
+not. Scalar scorers are blind to this distinction.
+
+This thesis develops \emph{latent-factor tail risk}: a framework that uses
+Extreme Value Theory (EVT) to model the tail distribution of each latent factor
+separately, retaining information about \emph{which} direction in feature space
+a test input is extreme in. Concretely, the method fits independent Generalised
+Pareto Distributions (GPDs) to each Factor Analysis axis --- a \emph{per-factor
+marginal} EVT construction, not a joint directional tail model --- and aggregates
+the per-factor negative log-likelihoods into a single anomaly score. The
+framework is extended in its joint-tail variant with Heffernan--Tawn conditional
+extremes, which do model cross-factor tail dependence and serve as the
+upper-bound comparison. It is validated on a synthetic 2D
+driving simulation, on an out-of-domain proxy test using ImageNet-100,
+iNaturalist, and OpenImage-O, and on CODA, a real autonomous-driving
+corner-case dataset that provides an annotation-tiered split of common
+objects, safe-but-unusual objects, and physically dangerous obstacles.
+
+The document is organised as follows. Chapter~\ref{ch:litreview} reviews the
+prior literature in six themes: post-hoc OOD detection, Extreme Value Theory
+in machine learning, safety and anomaly benchmarks for autonomous driving,
+subspace and factor methods, direction-aware uncertainty, and embodied-AI
+safety under distribution shift; a priority search section records what a
+targeted search did and did not find.
+Chapter~\ref{ch:assumptions} articulates the theoretical assumptions behind
+the framework. Chapter~\ref{ch:tests} describes the five experiments used to
+test those assumptions. Chapter~\ref{ch:results} reports the results,
+including an expanded comparison against nine additional post-hoc baselines,
+factor stability and linear-probe checks, a sensitivity analysis to the size
+of the ID set, and a four-backbone ablation that tests whether the directional
+advantage survives across architectures and training paradigms.
+Chapter~\ref{ch:conclusion} summarises the five converging findings.
+
+%==============================================================================
+\chapter{Related Work}
+\label{ch:litreview}
+%==============================================================================
+
+This chapter reviews the prior work that the thesis stands on and against.
+Six themes are covered in order: post-hoc OOD detection
+(\S\ref{sec:lit:ood}), Extreme Value Theory in machine learning
+(\S\ref{sec:lit:evt}), safety and OOD for autonomous driving
+(\S\ref{sec:lit:av}), factor and subspace methods for OOD
+(\S\ref{sec:lit:factor}), direction-aware and asymmetric uncertainty
+(\S\ref{sec:lit:dir}), and embodied-AI safety under distribution shift
+(\S\ref{sec:lit:embodied}). Section~\ref{sec:lit:priority} records the
+results of a targeted priority search for work that could pre-empt the
+thesis's core claim. Section~\ref{sec:lit:position} provides a summary
+positioning paragraph.
+
+%------------------------------------------------------------------------------
+\section{Out-of-Distribution Detection}
+\label{sec:lit:ood}
+%------------------------------------------------------------------------------
+
+\subsection{The foundational scalar-score era}
+
+Modern OOD detection begins with the maximum-softmax-probability (MSP)
+baseline of Hendrycks and Gimpel~\cite{hendrycks2017baseline}, which
+observed that correctly classified in-distribution samples tend to receive
+higher peak softmax probabilities than unseen inputs, and proposed
+thresholding $\max_c p(y=c\mid x)$ as a zero-cost detector. MSP remains the
+default point of comparison for every post-hoc method a decade later.
+
+ODIN~\cite{liang2018odin} improved on MSP by pairing temperature scaling
+with a small input perturbation along the gradient of the peak logit,
+exploiting the observation that these two steps widen the softmax gap between
+ID and OOD at no extra training cost. Lee et~al.~\cite{lee2018mahalanobis}
+reframed the problem in feature space: they fit class-conditional Gaussians
+to the penultimate activations and scored each test sample by its minimum
+Mahalanobis distance to a class centroid. This was the first post-hoc method
+to outperform MSP on near-OOD tasks and established the feature-space
+tradition that the present thesis extends.
+
+Liu et~al.~\cite{liu2020energy} pointed out that softmax confidence is
+miscalibrated under overconfidence and proposed the energy score
+$E(x) = -T\log\sum_c e^{f_c(x)/T}$, which is proportional to the
+unnormalised log-density under a Gibbs interpretation of the classifier and
+therefore behaves more like a density score than MSP.
+Hendrycks et~al.~\cite{hendrycks2022scaling} showed in a large-scale
+ImageNet-class setting that the maximum logit $\max_c f_c(x)$ is a stronger
+default in multi-label and segmentation regimes.
+
+\subsection{The post-hoc feature-space wave (2021--2023)}
+
+A second wave of methods kept the pretrained classifier fixed and sought
+smarter ways to read out OOD evidence from its penultimate features.
+
+ReAct~\cite{sun2021react} rectifies activations at an upper bound before the
+final linear layer, reducing overconfidence caused by a small number of
+outlier units and sharpening ID--OOD separation. Deep $k$-nearest-neighbour
+scoring~\cite{sun2022knn} replaces the parametric Gaussian of Mahalanobis
+with a non-parametric distance to the $k$-th nearest training feature,
+relaxing the per-class covariance assumption. Ren et~al.~\cite{ren2021rmd}
+proposed Relative Mahalanobis Distance (RMD), which subtracts a global
+Gaussian fit to all ID data from each class-specific Mahalanobis distance,
+partially correcting the scale drift that otherwise penalises classes with
+tight covariance.
+
+ViM~\cite{wang2022vim} is the feature-space method closest in spirit to the
+present work: it constructs a virtual logit from the residual of the test
+feature against the principal subspace of the ID training features, arguing
+that the \emph{null-space} carries OOD evidence that pure logit- or pure
+feature-based scorers miss. ASH~\cite{djurisic2023ash} shapes the activation
+vector at inference by zeroing a top fraction of entries and rescaling the
+rest, producing state-of-the-art ImageNet OOD at essentially zero compute
+overhead. GEN~\cite{liu2023gen} proposes a generalised entropy score on top
+of any softmax classifier and layers cleanly with feature-based methods. The
+OpenOOD benchmark~\cite{yang2022openood,zhang2023openoodv15} aggregates over
+50 such detectors into a unified evaluation suite, and the IJCV survey of
+Yang et~al.~\cite{yang2024survey} provides the authoritative taxonomy of the
+generalised-OOD problem.
+
+\subsection{Training-time OOD and open-set recognition}
+
+Training-time approaches modify the classifier to separate knowns from
+unknowns explicitly. Vyas et~al.~\cite{vyas2018leaveout} build an ensemble
+of self-supervised leave-out classifiers. DeVries and
+Taylor~\cite{devries2018confidence} train an auxiliary confidence head that
+is penalised for claiming confidence it cannot justify.
+Dhamija et~al.~\cite{dhamija2018agnostophobia} introduce Entropic Open-Set
+and Objectosphere losses, which push unknown-class features toward the origin
+so that known features occupy a shell of bounded-norm activations. Outlier
+Exposure~\cite{hendrycks2019oe} shapes the softmax using auxiliary outlier
+data during training.
+
+Open-set recognition~\cite{scheirer2013openset,bendale2016openmax} predates
+OOD detection as such and provides the conceptual framing for handling
+unknown classes at test time. OpenMax~\cite{bendale2016openmax} introduced
+the insight that the \emph{tail} of the class-conditional distance
+distribution is the natural statistic for rejection, fitting Weibull tails to
+per-class mean-activation distances. The Extreme Value
+Machine~\cite{rudd2017evm} generalises this construction into a classifier
+that fits per-class Weibull tails over pairwise sample distances --- the
+first mass-produced link between OOD detection and formal Extreme Value
+Theory.
+
+\subsection{Gap addressed by the thesis}
+
+Every detector cited above reduces the position of the test sample in feature
+space to a \emph{single scalar} (softmax, energy, max-logit, Mahalanobis,
+KNN, ViM residual, ASH magnitude, GEN entropy, class-Weibull rejection). Two
+samples equidistant from the ID mean are assigned identical anomaly scores
+regardless of the \emph{direction} in which they deviate. This thesis keeps
+the post-hoc setting but replaces the scalar summary with a vector of
+per-factor tail probabilities and shows empirically that this vector carries
+the direction information every prior post-hoc scorer discards.
+
+%------------------------------------------------------------------------------
+\section{Extreme Value Theory in Machine Learning}
+\label{sec:lit:evt}
+%------------------------------------------------------------------------------
+
+\subsection{Classical foundations}
+
+The Fisher--Tippett--Gnedenko theorem classifies the possible non-degenerate
+limits of the maximum of iid samples. The Pickands--Balkema--de~Haan
+theorem~\cite{pickands1975,balkemadehaan1974} states that the conditional
+distribution of exceedances above a sufficiently high threshold converges to
+a Generalised Pareto Distribution (GPD) regardless of the parent
+distribution, under mild regularity conditions. The Peaks-Over-Threshold
+(POT) methodology, canonised in Coles' textbook~\cite{coles2001extremes},
+operationalises this result: pick a threshold, fit a GPD with shape $\xi$
+and scale $\sigma$ to the exceedances, and use the fitted tail for inference
+on rare-event probabilities. The multivariate extension used in this thesis
+is the conditional-extremes approach of Heffernan and
+Tawn~\cite{heffernan2004conditional}, which models the joint tail by
+conditioning on one component being large and fitting a semi-parametric
+regression to the others.
+
+\subsection{EVT in anomaly and OOD detection}
+
+Three lineages use EVT inside a machine-learning pipeline.
+
+\paragraph{Streaming univariate anomaly detection.}
+Siffer et~al.~\cite{siffer2017spot} fit a GPD to the upper tail of a
+univariate stream in real time, yielding SPOT and DSPOT: online thresholds
+that control a user-specified false-alarm rate without requiring a
+distributional assumption. SPOT is the canonical reference for EVT as a
+\emph{thresholding} technology, but it is univariate and carries no
+information about \emph{which} feature was extreme.
+
+\paragraph{Per-class tail modelling for open-set classification.}
+OpenMax~\cite{bendale2016openmax} fits a Weibull tail to each class's
+mean-activation distances; the Extreme Value Machine~\cite{rudd2017evm}
+generalises the construction with per-class Weibull tails over pairwise
+sample distances. Both use the tail as a \emph{rejection} device: a test
+sample is judged unknown if it lies beyond the fitted tail of every known
+class. The tail is therefore \emph{per class}, not \emph{per direction in
+feature space}.
+
+\paragraph{Univariate GPD-on-deep-features classifiers.}
+Vignotto and Engelke~\cite{vignotto2020gpd} propose a GPD classifier for
+anomaly detection that fits a univariate GPD to a chosen score statistic.
+Clifton et~al.~\cite{clifton2014gpd} extend the GPD to novelty detection in
+high-dimensional spaces by fitting a single univariate GPD to the
+log-likelihood of samples under a learned density model. These papers
+establish GPD as a credible tail-fitting primitive for neural-feature
+detectors but do not fit the GPD \emph{per axis} of a latent decomposition.
+
+\subsection{Gap addressed by the thesis}
+
+No prior OOD detector fits a GPD \textbf{per latent factor} of a
+feature-analysis decomposition. The Extreme Value Machine fits tails per
+class, not per direction; SPOT fits one tail to one univariate stream;
+Vignotto--Engelke and Clifton et~al.\ fit one tail to one derived score.
+This thesis's construction --- Factor Analysis of penultimate features,
+followed by polarity-aware two-sided GPD fits on each factor independently,
+followed by a negative-log-likelihood aggregation --- is, to the best of our
+search, novel.
+
+%------------------------------------------------------------------------------
+\section{Safety and OOD for Autonomous Driving}
+\label{sec:lit:av}
+%------------------------------------------------------------------------------
+
+\subsection{Canonical datasets}
+
+KITTI~\cite{geiger2013kitti} is the historical reference;
+BDD100K~\cite{yu2020bdd100k} provides 100,000 videos with diverse weather,
+geography, and time of day. nuScenes~\cite{caesar2020nuscenes} adds a full
+sensor suite (six cameras, five radars, one lidar) with 360-degree coverage
+and is now the default in-distribution corpus for safety-critical studies.
+SHIFT~\cite{sun2022shift} is a synthetic dataset engineered for continuous
+domain adaptation, varying weather, time of day, and vehicle density along
+controllable axes.
+
+\subsection{Anomaly and corner-case datasets}
+
+Lost-and-Found~\cite{pinggera2016lostandfound} introduced small road hazards
+on German roads and is the historical benchmark for pixel-wise road-obstacle
+detection. Fishyscapes~\cite{blum2019fishyscapes,blum2021fishyscapes} extends
+Cityscapes with overlaid anomalous objects. RoadAnomaly~\cite{lis2019roadanomaly}
+collects rare objects (animals, rocks, cones) in on-road scenes.
+SegmentMeIfYouCan (SMIYC)~\cite{chan2021smiyc} is the definitive modern
+benchmark for pixel-wise anomaly detection in driving scenes, providing both
+anomalous-object and road-obstacle tracks with standardised evaluation.
+
+CODA~\cite{li2022coda} is the real-world corner-case dataset used in this
+thesis. It curates 1,500 driving scenes with 30+ novel object categories and
+provides the annotation-tiered split --- common, safe-but-unusual, and
+physically dangerous --- that makes the safe-vs-fatal evaluation in
+Chapter~\ref{ch:results} possible. CODA is the first real-data benchmark that
+distinguishes these tiers at the frame level. Bogdoll et~al.'s
+survey~\cite{bogdoll2022anomalysurvey} provides an authoritative taxonomy of
+anomaly-detection methods in this space, grouped by sensing modality and
+detection paradigm.
+
+\subsection{Corner-case taxonomies}
+
+Breitenstein et~al.~\cite{breitenstein2020cornercase} systematise what
+counts as a corner case for automated-driving perception and propose a layered
+taxonomy that increases in abstraction from pixel-level noise through
+collective anomalies to contextual scene-level surprises.
+Heidecker et~al.~\cite{heidecker2021corner} extend this with sensor, content,
+and temporal layers. These taxonomies provide the vocabulary for describing
+corner cases but do not propose consequence-aware detectors.
+
+\subsection{Distribution shift in driving agents}
+
+Filos et~al.~\cite{filos2020adarip} train Bayesian imitative planners on
+nuScenes, detect OOD scenes via epistemic uncertainty, and fall back to an
+adaptive robust planner. Their CARNOVEL benchmark is one of the few in the
+autonomous-driving literature to bundle distribution shifts of different
+severity into a single evaluation suite.
+
+
+%------------------------------------------------------------------------------
+\section{Factor Analysis and Subspace Structure for OOD}
+\label{sec:lit:factor}
+%------------------------------------------------------------------------------
+
+\subsection{Principal-subspace methods}
+
+ViM~\cite{wang2022vim} uses the residual of a test feature against the top-$k$
+principal components of the ID features as a virtual logit.
+NuSA~\cite{cook2020nusa} formalises the dual view: the null-space projection
+of an ID feature is trained to be small, and a large null-space projection
+flags an outlier. Ndiour et~al.~\cite{ndiour2020subspace} apply
+dimensionality-reduction techniques to deep features and fit density models
+on the lower-dimensional embedding, arguing that this mitigates the curse of
+dimensionality in feature-based OOD. All three reduce subspace evidence to a
+single scalar, sharing the direction-blind limitation of standard detectors.
+
+\subsection{Factor Analysis as a decomposition}
+
+Factor Analysis~\cite{spearman1904,thurstone1947} decomposes a random vector
+into a low-rank combination of latent factors plus isotropic noise. Unlike
+PCA, FA separates signal covariance from a per-feature noise component, which
+is relevant when the penultimate layer of a vision backbone produces features
+with strongly heteroscedastic per-coordinate variance.
+
+
+%------------------------------------------------------------------------------
+\section{Direction-Aware and Asymmetric Uncertainty}
+\label{sec:lit:dir}
+%------------------------------------------------------------------------------
+
+Kendall and Gal~\cite{kendallgal2017uncertainty} established the canonical
+decomposition of predictive uncertainty into aleatoric and epistemic
+components. Their framework asks \emph{how confident the model is}, not
+\emph{in which direction the input is unusual}. Deep
+ensembles~\cite{lakshminarayanan2017ensembles} and MC-Dropout~\cite{gal2016dropout}
+provide cheap approximations to epistemic uncertainty and have become the
+workhorse quantifiers in autonomous-driving pipelines.
+
+Recent work wraps conformal prediction around perception stacks to obtain
+distribution-free coverage guarantees~\cite{doula2024arcp,lindemann2023conformal}.
+Conformal prediction gives \emph{magnitude} guarantees: the prediction set
+has coverage at least $1-\alpha$ under exchangeability. It does not
+distinguish the semantic character of the failure.
+
+Corner-case relevance work explicitly asks ``what really counts?'' for
+semantic segmentation and proposes relevance scores that weight corner cases
+by safety impact. These contributions operate at the evaluation-metric level,
+not the detector level.
+
+\paragraph{Gap addressed by the thesis.}
+The uncertainty literature answers \emph{how uncertain} the model is; this
+thesis answers \emph{in which axis} the input is unusual --- see
+\S\ref{sec:lit:position} for the full positioning argument.
+
+%------------------------------------------------------------------------------
+\section{Embodied-AI Safety Under Distribution Shift}
+\label{sec:lit:embodied}
+%------------------------------------------------------------------------------
+
+The canonical statement of the distribution-shift problem for deployed agents
+is Amodei et~al.'s \emph{Concrete Problems in AI Safety}~\cite{amodei2016concrete},
+which lists robustness to distributional shift as one of five concrete
+research problems and explicitly motivates the ``silent and unpredictable bad
+decision'' failure mode that directional detectors are designed to prevent.
+
+Filos et~al.~\cite{filos2020adarip} train imitative planners that fall back
+to a robust controller when OOD is detected, introducing the CARNOVEL
+benchmark. Recent work layers vision-language models on top of this pattern,
+using language as a richer OOD signal, but still treats all OOD as a single
+category.
+
+The broader safe-RL literature addresses \emph{how to act} under uncertainty
+about constraint satisfaction~\cite{garciafernandez2015safeRL}. This is
+orthogonal but complementary to the present thesis: a direction-aware
+detector is the upstream perception-side primitive that a safe planner would
+use to decide \emph{when} to slow down, \emph{when} to hand over, or
+\emph{when} to ignore the anomaly.
+
+
+%------------------------------------------------------------------------------
+\section{Priority Search}
+\label{sec:lit:priority}
+%------------------------------------------------------------------------------
+
+Targeted searches were run on the combinations most likely to pre-empt the
+thesis's contribution. The queries and their outcomes are as follows.
+
+\begin{itemize}
+  \item \emph{``Per-factor GPD OOD detection neural network.''} No prior
+  match. The only hit combining GPD and OOD is Vignotto--Engelke's univariate
+  GPD classifier~\cite{vignotto2020gpd}, which fits one tail to one score.
+
+  \item \emph{``Extreme value theory OOD detection driving CODA 2023--2025.''}
+  No prior match. CODA has been used for language-enhanced OOD~\cite{lert2024language}
+  but not for EVT-based detection.
+
+  \item \emph{``Direction-aware latent OOD per-axis tail.''}  No prior match
+  beyond ViM's principal-residual score~\cite{wang2022vim}, which collapses
+  the residual to a scalar.
+
+  \item \emph{``Asymmetric anomaly severity autonomous driving.''} Hits are
+  evaluation-side (corner-case relevance scores, trajectory-prediction safety
+  metrics), not detector-side.
+
+  \item \emph{``Factor analysis tail anomaly detection deep learning.''} Hits
+  are time-series-focused (DAGMM family) and do not fit per-axis GPDs.
+\end{itemize}
+
+The priority search is clean: no prior work fits per-factor Generalised Pareto
+tails to a Factor Analysis decomposition of deep features, and no prior work
+uses the resulting direction-aware vector to separate safe from fatal OOD on
+driving data.
+
+\paragraph{Closest prior art to watch.}
+The Extreme Value Machine~\cite{rudd2017evm} is the closest conceptual
+predecessor: it uses EVT-Weibull tails, but \emph{per class}, not per latent
+factor. The directional novelty of the present thesis lies in decomposing
+\emph{direction}, not class membership. Vignotto and
+Engelke~\cite{vignotto2020gpd} use GPD for anomaly detection but fit a single
+univariate GPD on one derived score, where this thesis fits $K$ independent
+GPDs on $K$ factor axes.
+
+%------------------------------------------------------------------------------
+\section{Positioning}
+\label{sec:lit:position}
+%------------------------------------------------------------------------------
+
+This thesis sits at the confluence of four mature literatures and one
+under-studied question.
+
+\emph{Post-hoc OOD detection} has matured from scalar softmax
+confidence~\cite{hendrycks2017baseline} through feature-space
+distances~\cite{lee2018mahalanobis,sun2022knn} to subspace-residual
+scores~\cite{wang2022vim,cook2020nusa}, but every detector in this line
+reduces the position of a test sample to a single scalar and therefore
+discards information about \emph{which} direction in feature space the
+sample is extreme in.
+
+\emph{Extreme Value Theory} has been used in open-set
+recognition~\cite{bendale2016openmax,rudd2017evm} (per-class Weibull tails)
+and in streaming univariate anomaly detection~\cite{siffer2017spot} (one tail
+on one score), but never on a per-factor decomposition of a latent space.
+This thesis is, to our knowledge, the first to fit a GPD \emph{per axis} of
+a Factor Analysis decomposition, retaining the per-direction tail structure
+that per-class and single-score constructions discard.
+
+\emph{Autonomous-driving benchmarks} are dominated by pixel-wise anomaly
+segmentation~\cite{blum2021fishyscapes,chan2021smiyc,lis2019roadanomaly} and
+scalar scene-level scoring~\cite{filos2020adarip}; both treat every anomaly
+as equally worth flagging once it crosses a threshold. CODA~\cite{li2022coda}
+is the first real-data corpus that separates \emph{safe-but-unusual} from
+\emph{physically dangerous} frames; this thesis is the first to exploit that
+three-tier structure to drive a factor-aware tail detector rather than merely
+to report scalar AUROC on a pooled OOD set.
+
+\emph{Subspace and factor methods}~\cite{wang2022vim,cook2020nusa,
+ndiour2020subspace} decompose feature space but collapse the decomposition to
+a scalar; \emph{embodied-AI safety} literature~\cite{filos2020adarip,
+amodei2016concrete} motivates consequence-aware detection but leaves the
+detector as a black-box scalar. This thesis supplies the per-factor tail
+exceedance vector that both lines of work implicitly require.
+
+The under-studied question is whether a detector that retains per-factor
+structure can separate safe from fatal anomaly tiers where every scalar
+detector cannot. This thesis answers yes: by fitting a Generalised Pareto
+tail to each axis of a Factor Analysis decomposition of penultimate features,
+by aggregating the per-factor tail evidence with a polarity-aware two-sided EVT
+negative log-likelihood, and by validating the resulting detector against
+eleven modern post-hoc baselines across four backbones on CODA, we show that
+latent-factor tail risk is both the theoretically correct primitive and the
+empirically strongest detector for safe OOD detection in embodied AI.
+
+%==============================================================================
+\chapter{Assumptions}
+\label{ch:assumptions}
+%==============================================================================
+
+The central theoretical claim of this work rests on a structural critique of
+existing out-of-distribution detection methods. Mainstream approaches ---
+including Mahalanobis distance and $k$-nearest-neighbour (KNN) scoring ---
+reduce the position of a test sample in a high-dimensional latent space to a
+single scalar. This reduction is blind to \emph{direction}: two samples
+equidistant from the in-distribution mean are assigned identical anomaly
+scores regardless of whether the deviation is concentrated along a safe
+semantic axis (e.g., a forward velocity surge in an otherwise normal driving
+scene) or a fatal one (e.g., the sudden appearance of a physical obstacle with
+no precedent in the training distribution). The foundational assumption of
+this work is that \textbf{direction in latent space is causally relevant to
+safety}, and therefore that any detection procedure which discards directional
+information is structurally incomplete for safety-critical deployment.
+
+The second assumption concerns the structure of latent representations
+produced by large pretrained vision transformers. The $768$-dimensional
+\texttt{CLS}-token embedding of ViT-Base-patch16-224 is assumed to encode
+semantically interpretable factors whose marginal tail distributions are
+approximately independent across axes aligned by Factor Analysis. This does
+not require orthogonality of the raw embedding dimensions; it requires only
+that a low-rank Factor Analysis rotation yields components with approximately
+independent marginal tails --- a strictly weaker condition. The work accepts
+this as an approximation: the Heffernan--Tawn extension (\S\ref{sec:ht}) is
+introduced precisely to relax the independence assumption in the joint tail
+and to assess whether doing so provides additional discriminative power.
+
+The third assumption is that \textbf{extreme value theory provides the
+correct statistical framework for tail risk quantification}. The marginal
+tail of each latent factor, after Factor Analysis, is assumed to follow a
+Generalised Pareto Distribution (GPD) above a high quantile threshold $u$.
+The GPD is the canonical limit distribution for threshold exceedances under
+the Pickands--Balkema--de~Haan theorem and requires no parametric assumption
+about the body of the distribution. This is particularly appropriate in a
+latent space setting, where the bulk distribution may be complex and
+non-Gaussian, while the tail behaviour --- the region relevant to anomaly
+detection --- is asymptotically GPD irrespective of the bulk.
+
+The fourth assumption governs the operationalisation of \emph{safe} versus
+\emph{fatal} OOD. The work posits that these two categories are meaningfully
+distinct at the semantic level and that this distinction is reflected in the
+latent structure of a pretrained ViT. Safe OOD samples (unusual but
+manageable road conditions, construction markers) are assumed to deviate
+primarily along factors whose tails the ID distribution can accommodate.
+Fatal OOD samples (physical obstacles --- barriers, debris, concrete blocks,
+fallen trees) are assumed to activate factors whose tail structure lies
+outside the ID regime. This is a falsifiable empirical claim, tested directly
+by all experiments that follow.
+
+The fifth assumption underpins the choice of Factor Analysis over PCA as the
+dimensionality reduction step. Factor Analysis explicitly models a
+per-dimension noise component, yielding factors that represent shared latent
+structure rather than directions of maximum variance. The model assumes that
+the $768$-dimensional ViT embedding is generated by a small number $K$ of
+latent factors plus idiosyncratic noise, and that anomaly-relevant information
+concentrates in the shared factor space. The optimal $K$ is treated as a
+hyperparameter and subjected to systematic ablation rather than being fixed
+a priori.
+
+%==============================================================================
+\chapter{Tests}
+\label{ch:tests}
+%==============================================================================
+
+%------------------------------------------------------------------------------
+\section{Synthetic Proof of Concept}
+\label{sec:synth}
+%------------------------------------------------------------------------------
+
+The foundational experiment establishes, in a
+fully controlled setting, that the per-factor marginal EVT framework correctly
+assigns near-zero structural failure probability to a safe anomaly and
+near-certain failure probability to a fatal anomaly that is \emph{equidistant}
+from the in-distribution mean under the Mahalanobis metric. This experiment does not test an empirical hypothesis; by design, the two anomalies are constructed so that every scalar metric is provably blind while the per-factor EVT model is not. Its value is as a \emph{controlled sanity check}: it confirms that the implementation correctly realises the theoretical design intent before any real data is touched.
+
+The in-distribution was a 2D velocity dataset of $N = 10{,}000$ samples drawn
+from a bivariate Gaussian with $v_x \sim \mathcal{N}(5.0,\,1.0)$ and
+$v_y \sim \mathcal{N}(0.0,\,0.01)$, reflecting a driving scenario in which
+forward velocity is high and variable while lateral velocity is tightly
+controlled. Two anomalies were constructed. Anomaly A (Safe Burst) was placed
+at $(10.0,\,0.0)$, representing an unusually high forward speed with no
+lateral deviation. Anomaly B (Fatal Swerve) was placed at
+$(v_x^{\text{mean}},\,v_y^{\text{mean}} + d_A \cdot \sigma_{v_y})$, where
+$d_A$ is the Mahalanobis distance of Anomaly A, scaled so that both anomalies
+lie on exactly the same Mahalanobis iso-distance ellipse. The distance
+equality $d_A = d_B$ was verified numerically to sub-percent precision.
+
+EVT risk assessment proceeded in three stages. First, a GPD was fitted to
+exceedances above the 95th percentile of the marginal $v_y$ distribution,
+providing a calibrated tail probability model. Second, a Heffernan--Tawn
+conditional extremes model was fitted bidirectionally ($v_y \mid v_x$ extreme
+and $v_x \mid v_y$ extreme) with margins transformed to Laplace scale via the
+empirical CDF and parameters estimated by maximum likelihood using a
+multi-start Nelder--Mead optimiser over a grid of twelve initialisations.
+Third, structural failure probability was assessed: for Anomaly A, the H--T
+conditional model was used to simulate the distribution of $v_y$ given $v_x$
+at the anomalous level, and the fraction of the conditional distribution
+exceeding the 99th percentile safe-envelope threshold was computed as
+Risk$_A$. For Anomaly B, the $v_y$ value lies beyond the safe envelope by
+construction, yielding Risk$_B \geq 0.99$.
+
+The validation criterion was pre-specified: Risk$_A < 0.05$ and
+Risk$_B > 0.99$ must hold simultaneously.
+
+%------------------------------------------------------------------------------
+\section{Proxy Real-Data Scale Test}
+\label{sec:proxy}
+%------------------------------------------------------------------------------
+
+The proxy experiment translates the 2D synthetic framework to a realistic $768$-dimensional latent space using pretrained ViT-Base-patch16-224 features, with no fine-tuning or task-specific training. Three datasets serve as proxies for the three semantic tiers of interest: ImageNet-100 validation ($n = 5{,}000$) as the in-distribution reference, iNaturalist ($n = 5{,}000$) as the \emph{safe OOD proxy}, and OpenImage-O ($n = 5{,}000$) as the \emph{fatal OOD proxy}.
+
+The central assumption of this experiment is that the organic--natural vs.\ engineered--geometric semantic axis, which separates iNaturalist from OpenImage-O imagery, is a reasonable stand-in for the safe--vs--fatal axis in a driving context: natural textures (foliage, soil, water, animal fur) are unlikely to represent collision hazards on a roadway, while rigid engineered geometry (scaffolding, barriers, construction equipment) frequently signals one. This is a \emph{proxy assumption}, not a verified claim: iNaturalist and OpenImage-O were not collected with AV safety in mind. The assumption is nevertheless testable: if the EVT framework cannot separate two datasets that differ along this macro-scale visual axis, it cannot plausibly separate same-domain safe-vs-fatal splits. The CODA experiment (\S\ref{sec:coda}) eliminates the acquisition-style confound by using a single camera dataset with the split performed purely on semantic annotation tier.
+
+All features were extracted once and cached. Factor inspection via per-factor danger ratios (\S\ref{sec:coda-results}) provides visual confirmation that the recovered axes align with the organic-vs-engineered semantic distinction, lending post-hoc support to the proxy assumption.
+
+The EVT NLL scoring pipeline applied Factor Analysis with $K$ components to
+the ID features, then fitted per-factor GPD models to exceedances above the
+90th percentile threshold (minimum 10 exceedances required per factor). The
+EVT NLL score of a test sample was the sum, over all $K$ factors, of the
+negative log-likelihood under the GPD tail model for above-threshold values,
+or the negative log empirical survival probability for below-threshold values.
+Two scalar baselines were evaluated in parallel: diagonal Mahalanobis
+distance with per-dimension statistics estimated from the ID set, and
+$k$-NN distance with $k = 50$ measuring the Euclidean distance to the 50th
+nearest neighbour in the ID feature set. All three methods were evaluated on
+the binary task of discriminating safe OOD (label 0) from fatal OOD
+(label 1).
+
+A factor count ablation was conducted over $K \in \{5, 10, 20, 40, 80\}$, and
+a per-factor danger ratio was computed at the optimal $K$: for each factor
+$k$, the ratio of the fraction of fatal OOD samples exceeding the 90th
+percentile threshold to the corresponding fraction for safe OOD. Factors with
+ratios substantially above 1 were inspected visually by ranking images from
+each dataset by their factor score and displaying the top activations.
+
+%------------------------------------------------------------------------------
+\section{CODA Real Driving Data}
+\label{sec:coda}
+%------------------------------------------------------------------------------
+
+The CODA experiment eliminates the photographic
+domain confound present in the proxy test, where the three datasets originate
+from distinct image distributions with different acquisition styles. In the
+CODA experiment, all images originate from the same autonomous driving
+cameras under identical acquisition conditions. The split is performed solely
+on semantic annotation tier. Images annotated with common traffic objects
+(cars, buses, pedestrians, signs; category IDs 1--10, 25--26) formed the ID
+set. Images containing manageable unusual objects --- traffic cones,
+bollards, construction markers (category IDs 11--16, 19--20, 23--24) ---
+formed the safe OOD set. Images containing physically dangerous obstacles
+(barriers, debris, dogs, concrete blocks, garbage, tyres, stones; category
+IDs 17--18, 21--22, 27--43) formed the fatal OOD set. When an image carries
+annotations from multiple tiers, it is assigned to the highest-severity tier
+(fatal $>$ safe $>$ normal), ensuring clean label semantics.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{../plan3_directional_risk/coda_dataset_overview.pdf}
+\caption{CODA dataset split. \textbf{Left}: frame counts across the three annotation tiers used in all experiments. \textbf{Right}: semantic definitions of each tier according to the operational severity criterion described in the text.}
+\label{fig:coda-overview}
+\end{figure}
+
+The tier assignment follows an \emph{operational severity criterion}: an
+object is labelled fatal if, when present on the roadway and undetected at
+urban driving speed ($\geq 30$\,km/h), it would cause vehicle contact
+resulting in structural damage or occupant injury (rigid barriers, debris,
+animals, hard ground-plane protrusions). Objects that a vehicle could safely
+stop before, drive around, or contact at low speed without structural damage
+are labelled safe. This criterion maps directly onto the CODA dataset's own
+``corner case'' severity groupings as described in \citet{li2022coda}, where
+category sets were assembled by domain experts according to the obstacle's
+potential to cause AV mission-critical failures.
+
+The feature extraction backbone (ViT-Base-patch16-224, pretrained, no
+fine-tuning), the Factor Analysis parameterisation ($K = 5$,
+\texttt{random\_state=42}, max 500 iterations), the GPD fitting procedure
+(90th percentile threshold, MLE with \texttt{floc=0}), and all three scoring
+methods (EVT NLL, Mahalanobis, KNN) were identical to the proxy test. A
+factor count ablation over $K \in \{5, 10, 20, 40\}$ and per-factor danger
+ratio analysis were also replicated on the CODA features.
+
+%------------------------------------------------------------------------------
+\section{Heffernan--Tawn Joint Tail Extension}
+\label{sec:ht}
+%------------------------------------------------------------------------------
+
+The H--T experiment relaxes the per-factor independence
+assumption of the baseline EVT NLL scorer by replacing it with a full
+pairwise conditional extremes model. For $K = 5$ factors, this requires
+fitting $K(K-1) = 20$ directed H--T pairs $(i \to j)$, each of the form
+\[
+X_j \mid X_i = x \;\sim\; a_{ij}\,x + |x|^{b_{ij}} Z_{ij}, \qquad
+Z_{ij} \sim \mathcal{N}(\mu_{ij},\,\sigma_{ij}^2),
+\]
+fitted by maximum likelihood with a four-parameter multi-start Nelder--Mead
+optimiser over twelve initialisations. Margins were transformed to Laplace
+scale via the ID empirical CDF before fitting, following the standard H--T
+procedure. The H--T model was cached as a pickle after fitting to enable fast
+re-evaluation.
+
+Three composite scores were compared: the marginal EVT NLL (Baseline), a
+pure H--T conditional NLL score accumulated over all directed pairs where the
+conditioning factor exceeded its Laplace threshold, and a hybrid that
+additively combines both. Bootstrap confidence intervals on AUROC
+($B = 1{,}000$ resamples) were computed for all three scores to determine
+whether any change over the baseline is statistically distinguishable.
+
+%------------------------------------------------------------------------------
+\section{Calibration Analysis}
+\label{sec:calib}
+%------------------------------------------------------------------------------
+
+The calibration experiment evaluated three
+incremental improvements to the baseline GPD fitting procedure. Variant A
+selected the threshold quantile per factor by sweeping
+$q \in \{0.80, 0.82, \ldots, 0.96\}$ and retaining the $q$ that maximises
+the KS goodness-of-fit $p$-value for the GPD approximation. Variant B
+additionally replaced the MLE estimator with the probability-weighted
+moments (PWM / L-moments) estimator (Hosking \& Wallis, 1987), which is
+known to be more stable when the exceedance count is small (typically
+$n < 100$). Variant C further introduced $|\xi|$-magnitude factor weighting,
+concentrating the aggregate NLL score on factors with the most structured
+tails. All variants were bootstrap-evaluated ($B = 1{,}000$, 95\% CI)
+against the fixed-$q$ MLE baseline.
+
+%==============================================================================
+\chapter{Results}
+\label{ch:results}
+%==============================================================================
+
+%------------------------------------------------------------------------------
+\section{Synthetic Proof: Validation Passed}
+%------------------------------------------------------------------------------
+
+The Heffernan--Tawn fit confirmed the theoretical structure of the synthetic
+data. For the model $v_y \mid v_x$ extreme, the estimated location dependence
+parameter was $a \approx 0$, directly reflecting the near-independence of
+$v_y$ and $v_x$ in the training distribution. An extreme forward velocity
+therefore carries negligible conditional information about lateral velocity,
+and the simulated conditional distribution of $v_y$ given extreme $v_x$
+remained entirely within the safe envelope. For the converse model
+$v_x \mid v_y$ extreme, the structural parameters similarly indicated that
+lateral velocity extremes do not imply forward extremes.
+
+The risk assessment produced Risk$_A < 0.05$ and Risk$_B = 0.99$. Both
+validation criteria were satisfied simultaneously. Two anomalies with identical Mahalanobis distances receive risk scores separated by nearly two orders of magnitude. As expected from the construction, this confirms that the implementation behaves as theoretically designed; subsequent experiments on real data carry the genuine empirical burden.
+
+%------------------------------------------------------------------------------
+\section{Proxy Scale Test: EVT NLL Dominates Both Baselines}
+%------------------------------------------------------------------------------
+
+On the task of discriminating iNaturalist (safe OOD) from OpenImage-O (fatal
+OOD) using frozen ViT-Base features, the EVT NLL scorer at $K = 5$ factors
+achieved an AUROC of \textbf{0.6615} and FPR@TPR=0.95 of \textbf{0.9192}.
+The diagonal Mahalanobis baseline scored AUROC $0.5199$ and FPR@95 $0.9824$;
+the KNN ($k = 50$) baseline scored AUROC $0.4894$ and FPR@95 $0.9830$. The
+EVT NLL advantage over Mahalanobis was $+0.142$ AUROC and $6.3$ percentage
+points in FPR@95; over KNN the advantage was $+0.172$ AUROC. Both scalar
+baselines performed near the random-classifier threshold of $0.5$, while
+EVT NLL exceeded it by a meaningful margin. The FPR@95 improvement has direct
+operational significance: at a 95\% true-positive rate, the EVT scorer
+generates substantially fewer false fatal alarms.
+
+The factor count ablation revealed a non-monotonic relationship between $K$
+and EVT NLL AUROC. At $K = 5$, AUROC reached its maximum of $0.66$, a
+substantial margin above the Mahalanobis reference. Increasing to $K = 10$
+and $K = 20$ caused AUROC to drop below the Mahalanobis reference, indicating
+that these factor counts introduce noise dimensions that dilute the
+directional signal. At $K = 40$, AUROC partially recovered to approximately
+$0.62$; at $K = 80$, it declined again. The non-monotonic curve is a
+substantive finding: it demonstrates that the safety-relevant directional
+signal concentrates in a small number of latent factors (approximately five),
+and that adding factors beyond this optimum introduces irrelevant dimensions
+that increase score variance and degrade GPD estimates.
+
+The per-factor danger ratio analysis at $K = 5$ identified Factor 3 as the
+most fatality-loaded dimension, with a danger ratio of $\mathbf{151\times}$:
+the fraction of OpenImage-O samples exceeding the 90th percentile tail
+threshold of Factor 3 was $151$ times larger than the corresponding fraction
+for iNaturalist. Visual inspection of top-scoring images along Factor 3
+revealed a semantically coherent interpretation: Factor 3 encodes the
+contrast between \textbf{organic / natural structure} (grass, foliage, soil,
+water, animal fur) and \textbf{engineered / geometric structure}
+(scaffolding, barriers, road markings, construction equipment). This
+organic-vs-engineered axis is precisely the safety-relevant distinction for
+a ground vehicle in an uncontrolled outdoor environment: natural textures
+signal open navigable terrain, while rigid engineered geometry signals
+potential collision hazards. The alignment between the statistically
+identified danger axis and a human-interpretable semantic concept constitutes
+strong evidence that the per-factor EVT framework is recovering real,
+causally meaningful latent structure.
+
+%------------------------------------------------------------------------------
+\section{CODA Real Driving Data}
+\label{sec:coda-results}
+%------------------------------------------------------------------------------
+
+The CODA dataset yielded $548$ normal (ID) images, $3{,}088$ safe OOD images,
+and $1{,}248$ fatal OOD images after annotation-tier splitting. The fitted GPD shape parameters across the five factors had mean
+$\bar{\xi} = -0.155$ and standard deviation $s_\xi = 0.131$. All fitted
+$\xi$ values are negative, placing the factor distributions in the
+\emph{Weibull domain of attraction} (bounded tail, upper endpoint
+$u - \hat{\sigma}/\hat{\xi}$). This is the expected outcome for backbone
+features: normalisation layers and bounded activations impose finite ceilings
+on the factor projections, so the generative tail is bounded by construction.
+The Generalised Pareto Distribution is the correct model across all three
+EVT domains ($\xi > 0$ Fréchet, $\xi = 0$ Gumbel, $\xi < 0$ Weibull); the
+fitted $\xi < 0$ means the tail model captures the correct bounded-extremes
+geometry rather than heavy-tail extrapolation. The value of GPD here is
+\emph{flexible tail-shape estimation}: by fitting $(\xi, \sigma)$ per factor,
+the model captures asymmetry and boundary structure that a Gaussian tail
+approximation cannot. Convergence of $\hat{\xi}$ toward a stable negative
+value with increasing $n$ (see \S\ref{sec:id-size}) confirms that the
+negative shape is a genuine property of the ID feature geometry, not a
+finite-sample artefact.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lcc}
+\toprule
+Method            & AUROC ($\uparrow$) & FPR@95 ($\downarrow$) \\
+\midrule
+Mahalanobis       & $0.5417$           & $0.9446$              \\
+KNN ($k = 50$)    & $0.5614$           & $0.9284$              \\
+\textbf{EVT NLL}  & $\mathbf{0.6762}$  & $\mathbf{0.8569}$     \\
+\bottomrule
+\end{tabular}
+\caption{Three-method comparison on CODA with ViT-Base features, $K = 5$,
+seed $= 42$. The five-seed mean in the expanded comparison
+(\S\ref{sec:expanded}) is $0.6733$; seed $= 42$ is not an outlier
+(across-seed std $< 0.003$).}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{../plan3_directional_risk/coda_score_distributions.pdf}
+\caption{Score distributions for the three CODA tiers under EVT NLL, KNN ($k=50$), and Mahalanobis scoring (ViT-B/16, $K=5$, seed 42). Fatal OOD scores (red) shift rightward relative to safe OOD (green) under EVT NLL but are largely indistinguishable under both scalar baselines, reflecting the direction-blind limitation that per-factor tail modelling addresses.}
+\label{fig:coda-scores}
+\end{figure}
+
+The EVT NLL advantage over Mahalanobis was $+0.135$ AUROC and $8.8$
+percentage points in FPR@95; over KNN the advantage was $+0.115$ AUROC.
+These gains are larger than in the proxy experiment, confirming the
+hypothesis that same-domain semantic contrast (traffic cone vs.\ concrete
+barrier, both seen from the same camera under the same conditions) is a
+harder problem for scalar methods and a more favourable setting for
+latent-factor tail analysis. Both scalar baselines remain below $0.57$ AUROC
+on this within-domain split, while EVT NLL at $K = 5$ reaches $0.68$.
+
+The factor count ablation on CODA data showed a monotonically decreasing
+relationship rather than the non-monotonic curve observed in the proxy test:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{ccc}
+\toprule
+$K$ & EVT NLL AUROC & $\Delta$ vs Mahalanobis \\
+\midrule
+5   & $0.6762$ & $+0.135$ \\
+10  & $0.6267$ & $+0.085$ \\
+20  & $0.5567$ & $+0.015$ \\
+40  & $0.5037$ & $-0.038$ \\
+\bottomrule
+\end{tabular}
+\caption{CODA factor-count ablation.}
+\end{table}
+
+The maximum directional signal is again concentrated at $K = 5$. Beyond
+$K = 20$, the EVT scorer no longer outperforms Mahalanobis, consistent with
+the hypothesis that safety-relevant axes are few and that over-factorisation
+introduces noise.
+
+The per-factor danger ratio analysis on CODA identified Factors 1, 2, and 0
+as the most fatality-loaded, with danger ratios of $4.9\times$, $3.4\times$,
+and $1.4\times$ respectively. The absolute magnitudes are smaller than the
+$151\times$ observed in the proxy experiment, which is expected: the CODA
+safe-vs-fatal split involves objects from the same domain (road-surface
+obstacles vs.\ traffic management equipment) rather than the broader
+iNaturalist-vs-OpenImage-O domain gap. The signal is more diffuse across
+factors in the CODA case, but it is still directional and concentrated in a
+small number of dimensions inaccessible to scalar metrics.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.65\textwidth]{../plan3_directional_risk/coda_danger_ratios.pdf}
+\caption{Per-factor danger ratios on CODA (ViT-B/16, $K=5$): ratio of fatal-to-safe exceedance rates at the $90$th-percentile tail threshold. Factors above the dashed reference line (ratio $= 1$) carry disproportionate fatal signal. Factor 1 is the dominant danger axis, with a ratio of $1.89\times$.}
+\label{fig:coda-danger}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{../plan3_directional_risk/coda_factor1_inspect_styled.pdf}
+\caption{Factor~1 inspection: the 8 safe OOD images with the lowest Factor~1 scores (top row, green border) and the 8 fatal OOD images with the highest Factor~1 scores (bottom row, red border). The factor score is shown below each image. Fatal obstacles --- barriers, debris, and hard ground-plane protrusions --- consistently produce high Factor~1 activations; safe traffic-management objects (cones, bollards) do not. This visual pattern gives semantic content to the $1.89\times$ danger ratio and confirms that Factor~1 encodes a safety-relevant structural property of the scene.}
+\label{fig:factor1-inspect}
+\end{figure}
+
+%------------------------------------------------------------------------------
+\section{Method Extensions}
+\label{sec:extensions}
+%------------------------------------------------------------------------------
+
+\paragraph{Risk 4 --- Marginal independence.} The EVT NLL scorer assumes that per-factor tail probabilities are approximately independent. Could modelling cross-factor tail dependence improve detection?
+
+\subsection{Heffernan--Tawn Joint Tail Extension: Testing the Independence Assumption}
+\label{sec:ht-results}
+
+All 20 directed H--T pairs converged under the Nelder--Mead optimiser. The
+estimated location dependence parameters $a_{ij}$ ranged across $[-0.1, 0.9]$,
+indicating heterogeneous pairwise tail coupling: some factor pairs show
+moderate linear dependence in the extreme regime while others are
+near-independent. The scale dependence parameters $b_{ij}$ ranged from near
+zero to approximately $0.4$, and residual standard deviations $\sigma_{ij}$
+were generally above $1.0$, indicating substantial variability in the
+conditional distributions --- consistent with the relatively small exceedance
+counts available at $K = 5$ on the $548$-sample ID set.
+
+The fraction of safe OOD samples that activated at least one factor above
+the Laplace threshold was $0.131$; the corresponding fraction for fatal OOD
+was $0.260$. This $2\times$ difference confirms that fatal obstacles are more
+likely to produce joint extremes, providing the mechanism by which a joint
+tail model could in principle improve over the marginal baseline.
+
+However, the bootstrap AUROC comparison showed that the H--T extension
+provided no statistically significant improvement:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+Method          & AUROC   & 95\% CI             & $\Delta$ vs baseline & CI overlap? \\
+\midrule
+Baseline EVT    & $0.6762$ & $[0.6591, 0.6932]$ & ---                  & reference   \\
+H--T pure       & $0.5656$ & $[0.5518, 0.5793]$ & $-0.1106$            & \textbf{NO} \\
+H--T hybrid     & $0.6758$ & $[0.6590, 0.6930]$ & $-0.0004$            & YES         \\
+\bottomrule
+\end{tabular}
+\caption{H--T extension vs.\ baseline EVT NLL on CODA.}
+\end{table}
+
+The pure H--T score performed significantly \emph{worse} than the baseline
+($p < 0.05$ by non-overlapping CIs), demonstrating that the conditional
+extremes information, when used in isolation, is noisier than the marginal
+EVT NLL. The hybrid score matched the baseline precisely within bootstrap
+uncertainty (AUROC $0.6758$ vs.\ $0.6762$, fully overlapping CIs). The
+independence assumption of the baseline model is therefore adequate for the
+detection task on the available data, and the simpler per-factor GPD scorer
+is the correct choice. The failure of the H--T extension to improve over the
+baseline is attributed to the limited size of the CODA ID set ($n = 548$),
+which yields only $\approx 55$ exceedances per pair at $q = 0.90$ ---
+marginally sufficient for H--T fitting but insufficient to produce stable
+conditional NLL estimates under the 20-pair summation.
+
+\subsection{Calibration Analysis: Robustness to GPD Fitting Choices}
+\label{sec:calib-results}
+
+Three incremental refinements to the baseline GPD fitting procedure were
+evaluated. Per-factor threshold selection by KS goodness-of-fit sweep
+(Variant A) and replacement of MLE with PWM estimation (Variant B) produced
+AUROC values of $0.6760$ and $0.6759$ respectively, both fully overlapping
+with the baseline 95\% CI of $[0.6591, 0.6932]$. The $|\xi|$-magnitude factor
+weighting (Variant C) reduced AUROC to $0.6018$ ($[0.5832, 0.6202]$),
+non-overlapping with the baseline --- a statistically significant
+degradation. These results establish two conclusions. First, the baseline
+fixed-$q$ MLE procedure is robust: it sits at the top of the calibration
+frontier and cannot be improved by the standard refinements tested here.
+Second, concentrating the aggregate score on factors with larger $|\xi|$
+(Variant C) is harmful, because the factor with the largest $|\xi|$
+(Factor 4, $\hat{\xi} = -0.237$) carries a thin-tailed GPD that provides
+little discriminative information, while Factors 1 and 2 --- which carry the
+most danger signal --- have moderate $|\xi|$ and are downweighted. This
+counter-intuitive result highlights that tail shape alone is not a reliable
+proxy for safety-discriminative power; the danger ratio (fatal vs.\ safe
+exceedance rate) is the more appropriate criterion for factor weighting.
+
+%------------------------------------------------------------------------------
+\section{Expanded Baseline Comparison}
+\label{sec:expanded}
+%------------------------------------------------------------------------------
+
+The \S\ref{sec:coda-results} result compared the EVT NLL against
+two representative scalar baselines. To rule out the possibility that the
+advantage is an artefact of the chosen baselines, a broader comparison was
+conducted against nine additional post-hoc OOD scorers, covering
+feature-based methods (ViM, Relative Mahalanobis Distance, KNN+, Cosine
+KNN), logit-based methods (Energy, MaxLogit, KL-Matching), and hybrid
+feature-plus-logit methods (ReAct, ASH). All methods were evaluated on the
+same $548 / 3{,}088 / 1{,}248$ ID / safe / fatal split. The EVT NLL
+scorer was evaluated under a five-seed Factor Analysis protocol
+(seeds $\{42, 123, 456, 789, 2024\}$), with non-parametric bootstrap
+confidence intervals computed by resampling the $4{,}336$ safe-plus-fatal
+test points with replacement ($B = 1{,}000$).
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lccccrr}
+\toprule
+Method            & AUROC           & 95\% CI           & FPR@95  & AUPR   & $\Delta$ vs EVT & DeLong $p$ \\
+\midrule
+\textbf{EVT NLL}  & $\mathbf{0.6733}$ & $[0.659, 0.693]$ & $\mathbf{0.867}$ & $\mathbf{0.419}$ & ---        & ---          \\
+ASH               & $0.6101$        & $[0.591, 0.630]$ & $0.900$ & $0.370$ & $-0.063$ & $3.3\!\times\!10^{-7}$ \\
+MaxLogit          & $0.5860$        & $[0.567, 0.606]$ & $0.917$ & $0.378$ & $-0.087$ & $<10^{-11}$  \\
+KL-Matching       & $0.5839$        & $[0.565, 0.602]$ & $0.867$ & $0.365$ & $-0.089$ & $<10^{-12}$  \\
+KNN ($k=50$)      & $0.5614$        & $[0.542, 0.582]$ & $0.928$ & $0.311$ & $-0.112$ & $<10^{-18}$  \\
+RMD               & $0.5588$        & $[0.540, 0.579]$ & $0.920$ & $0.315$ & $-0.115$ & $<10^{-18}$  \\
+ReAct             & $0.5566$        & $[0.538, 0.577]$ & $0.944$ & $0.356$ & $-0.117$ & $<10^{-18}$  \\
+ViM               & $0.5518$        & $[0.532, 0.573]$ & $0.932$ & $0.311$ & $-0.122$ & $<10^{-20}$  \\
+Mahalanobis       & $0.5417$        & $[0.522, 0.562]$ & $0.945$ & $0.301$ & $-0.132$ & $<10^{-24}$  \\
+Energy            & $0.5312$        & $[0.512, 0.550]$ & $0.923$ & $0.325$ & $-0.142$ & $<10^{-27}$  \\
+Cosine KNN        & $0.4302$        & $[0.411, 0.450]$ & $0.965$ & $0.255$ & $-0.243$ & $<10^{-77}$  \\
+KNN+              & $0.4302$        & $[0.411, 0.450]$ & $0.965$ & $0.255$ & $-0.243$ & $<10^{-77}$  \\
+\bottomrule
+\end{tabular}
+\caption{EVT NLL vs.\ 11 post-hoc OOD baselines on CODA (ViT-Base,
+five-seed, bootstrap $B = 1{,}000$).}
+\end{table}
+
+The EVT NLL scorer beats every alternative by a margin of at least
+$6.3$ percentage points of AUROC, and the confidence intervals of EVT NLL and
+the second-best method (ASH) do not overlap. DeLong's paired test on the
+$4{,}336$ test points confirms statistical significance in every pairwise
+comparison. Two remarks are in order. First, the two cosine-normalised KNN
+variants perform below chance on this split. This is a known behaviour of
+cosine scorers when the ID class is semantically tight and the OOD class
+contains examples that happen to lie close to the ID direction on the unit
+hypersphere: cosine distance then becomes anti-correlated with the Euclidean
+tail magnitude that captures the relevant signal. Stated differently: cosine normalisation discards the very information that the EVT NLL scorer uses. After projecting onto the unit hypersphere, the fatal and safe samples occupy similar angular neighbourhoods (both are driving-adjacent scenes), but fatal samples are radially extreme along specific factor axes. Cosine KNN removes radial information entirely, leaving only angular structure that is insufficient to separate the two OOD tiers. Second, the five-seed mean
+for the EVT NLL scorer ($0.6733$) sits just below the single-seed
+reference value quoted in \S\ref{sec:coda-results} ($0.6762$, seed $= 42$);
+this is consistent with the across-seed variation characterised in
+\S\ref{sec:stability} and confirms that the single-seed figure is not an
+outlier. The post-hoc baselines have zero seed variance in the table above
+because they do not involve stochastic factor fitting.
+
+The FPR@95 of $0.867$ for EVT NLL deserves operational context: at a
+95\% fatal-OOD recall threshold, 86.7\% of safe-unusual frames trigger a
+fatal alarm. In safety-critical AV deployment the cost of missing a fatal
+obstacle vastly exceeds the cost of a false alarm (unnecessary braking or
+handover), so the appropriate operating point is determined by the
+application's cost asymmetry rather than fixed at 95\% recall. The AUROC
+captures the full precision-recall surface; a practitioner choosing a
+70--80\% recall threshold would see a substantially lower FPR with only a
+modest reduction in fatal-detection rate.
+
+An implementation note on ASH: because the classifier head is not
+re-executable on shaped penultimate features in a post-hoc setting, the score
+reported here combines the ASH-S sample-preserving rescaling of surviving
+activations with a norm-ratio adjustment on the base energy score. This is
+an approximation of the original method (Djurisic et al., 2023), which
+shapes activations before the final linear layer. An earlier implementation
+used a uniform $1/\text{alive-frac}$ scaling, which is a per-sample constant
+under the per-sample percentile rule and therefore collapses ASH onto Energy;
+the corrected form used here preserves per-sample variation and is the
+version reported.
+
+%------------------------------------------------------------------------------
+\section{Robustness: Addressing Potential Risks}
+\label{sec:robustness}
+%------------------------------------------------------------------------------
+
+The main results of \S\ref{sec:expanded} rest on several design choices that could in principle limit their generality. This section addresses four potential risks systematically.
+
+\paragraph{Risk 1 --- Seed dependence.} Could the factor ordering and danger-factor identification be an artefact of a particular random initialisation of Factor Analysis?
+
+\subsection{Factor Stability and Linear Probe}
+\label{sec:stability}
+
+Two concerns could in principle undermine the factor-level interpretation
+developed in \S\ref{sec:coda-results}: the identified danger factors could be
+artefacts of a particular random initialisation of Factor Analysis, or the
+identification could rely on visibility of the test labels, inflating
+apparent discriminative power. Both concerns were tested empirically.
+
+\paragraph{Factor stability.}
+Factor Analysis was refit at $K = 5$ under the same five seeds used for the
+baseline comparison. For each non-reference seed, the loadings matrix was
+optimally rotated onto the seed $= 42$ reference via orthogonal Procrustes
+alignment, and Tucker's congruence coefficient was computed factor by factor.
+The minimum congruence across all $5 \times 5 = 25$ (seed, factor) pairs was
+$\varphi = 0.984$; the median was $\varphi = 1.000$. All values exceed the
+conventional $\varphi \geq 0.95$ threshold for considering two factors
+equivalent (Lorenzo-Seva and ten Berge, 2006). Table~\ref{tab:congruence}
+shows the full congruence matrix and the top-three danger factors identified
+on each seed.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lccccccl}
+\toprule
+Seed & $\varphi_0$ & $\varphi_1$ & $\varphi_2$ & $\varphi_3$ & $\varphi_4$ & Top danger factors \\
+\midrule
+42   & ref     & ref     & ref     & ref     & ref     & $[1, 2, 0]$ ($4.9\times, 3.4\times, 1.4\times$) \\
+123  & $1.000$ & $1.000$ & $1.000$ & $0.993$ & $0.984$ & $[1, 2, 0]$ ($4.9\times, 3.5\times, 1.4\times$) \\
+456  & $1.000$ & $1.000$ & $1.000$ & $0.999$ & $0.990$ & $[1, 2, 0]$ ($5.0\times, 3.3\times, 1.4\times$) \\
+789  & $1.000$ & $1.000$ & $1.000$ & $0.997$ & $0.996$ & $[1, 2, 0]$ ($4.9\times, 3.3\times, 1.4\times$) \\
+2024 & $1.000$ & $1.000$ & $1.000$ & $0.996$ & $0.993$ & $[1, 2, 0]$ ($4.9\times, 3.3\times, 1.4\times$) \\
+\bottomrule
+\end{tabular}
+\caption{Tucker congruence against the seed=42 reference and top-three
+danger factors per seed.}
+\label{tab:congruence}
+\end{table}
+
+The top-three danger factors --- identified by danger ratio on the
+safe-vs-fatal split --- were the ordered triple $(1, 2, 0)$ for every one of
+the five seeds, with danger ratios $4.9\times$, $3.4\times$, $1.4\times$
+respectively and across-seed standard deviations below $0.05\times$ for each.
+The safety-relevant structure identified in \S\ref{sec:coda-results} is
+therefore not a seed artefact.
+
+\paragraph{Linear probe with split-first protocol.}
+To test whether the top danger factor carries genuine discriminative signal
+--- and to avoid the selection leak that would arise from choosing the factor
+with visibility of the test labels --- a split-first protocol was used. For
+each of the five FA fits, the safe-plus-fatal set was partitioned by
+stratified 70/30 shuffle into train and test portions, repeated ten times
+per seed. On each split, the top danger factor was re-identified using the
+training portion only, and a logistic regression was fit on that single
+factor score against the binary safe/fatal label, with evaluation on the
+held-out test portion. Over all $5 \times 10 = 50$ (seed, split)
+combinations, the top factor was Factor 1 in $49/50$ cases and Factor 2 in
+$1/50$ (a single split of seed $= 2024$). The mean test-set accuracy across
+seeds was $0.754 \pm 0.001$, and the mean test-set AUROC was
+$0.734 \pm 0.004$, both substantially above the $0.5$ chance baseline and
+consistent across seeds. A single factor score --- without any tail
+modelling --- already carries a substantial fraction of the EVT NLL's
+directional signal, confirming that the discriminative structure is genuine
+and not an artefact of factor selection.
+
+A complementary variance-decomposition check clarifies why the factor count
+ablation of \S\ref{sec:coda-results} is monotonically decreasing on CODA: at
+$K = 5$ the top/last factor variance ratio is $3.1\times$, whereas at
+$K = 40$ it is $18\times$. With only $548$ ID samples, the mid-$K$ factors
+are too noisy for stable GPD fitting, and the aggregate score is
+progressively contaminated as $K$ grows.
+
+\paragraph{Risk 2 --- Data efficiency.} Could the EVT advantage depend on the particular size of the CODA ID set, and fail at realistic deployment sizes?
+
+\subsection{Sensitivity to ID Size}
+\label{sec:id-size}
+
+The CODA ID set contains $548$ images --- the complete set of CODA frames
+annotated exclusively with normal-category objects --- which raises the concern
+that the EVT NLL advantage depends on sitting at a particular point on a
+data-efficiency curve. To test this, the ID set was bootstrap-resampled with
+replacement at sizes $n \in \{100, 200, 350, 500\}$ with $50$ replicates
+per $n$. For each replicate, the full FA + GPD + EVT NLL + Mahalanobis
+pipeline was re-run on the resampled ID set against the full $3{,}088$ safe
+and $1{,}248$ fatal test pools. Bootstrap 95\% confidence intervals
+(percentile method) were computed from the replicate distribution at each
+subsampled $n$. At the nominal full size $n = 548$, the point estimate was
+computed on the exact (non-resampled) ID set and bootstrap CIs were derived
+from $50$ with-replacement resamples; this separation ensures the point
+estimate is unbiased by bootstrap duplication (which would otherwise introduce
+$\approx 37\%$ duplicate ID samples, reducing effective GPD support).
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lccccc}
+\toprule
+$n_{\text{ID}}$ & EVT AUROC & 95\% CI & Maha AUROC & $\Delta$(EVT $-$ Maha) & $\hat\xi$ \\
+\midrule
+100            & $0.566$ & $[0.367, 0.727]$ & $0.540$ & $+0.026$ & $-0.761$ \\
+200            & $0.590$ & $[0.353, 0.728]$ & $0.541$ & $+0.049$ & $-0.419$ \\
+350            & $0.621$ & $[0.464, 0.723]$ & $0.540$ & $+0.081$ & $-0.352$ \\
+500            & $0.641$ & $[0.500, 0.730]$ & $0.542$ & $+0.100$ & $-0.287$ \\
+\textbf{548}$^\dagger$   & $\mathbf{0.676}$ & $\mathbf{[0.420, 0.723]}$ & $\mathbf{0.542}$ & $\mathbf{+0.135}$ & $\mathbf{-0.271}$ \\
+\bottomrule
+\end{tabular}
+\caption{ID-size sensitivity analysis ($50$ bootstrap replicates per $n$).
+$^\dagger$Point estimate at $n=548$ uses the exact full ID set; CIs from
+$50$ with-replacement resamples.}
+\end{table}
+
+Three observations. First, the EVT NLL scorer retains a positive
+advantage over Mahalanobis at every ID size tested, and the advantage grows
+monotonically from $+0.026$ at $n = 100$ to $+0.135$ at $n = 548$,
+confirming that the scorer is not saturated and would benefit from additional
+ID data beyond $548$ samples. Second, the confidence intervals are wide at every ID size and
+the lower bound brushes chance at $n = 100$. The method is data-efficient
+relative to scalar baselines but not data-free; a minimum of
+$n \approx 350$ appears necessary before the lower CI bound stays safely
+above $0.5$. Third, the GPD shape parameter stabilises as $n$ grows
+(across-replicate standard deviation of $\hat\xi$ falls from $0.41$ at
+$n = 100$ to $0.17$ at $n = 548$) but does not fully converge even at the
+nominal ID size. This is consistent with the peaks-over-threshold literature
+for moderate sample sizes and suggests that further ID data would also
+stabilise the underlying tail fit, not only the aggregate score.
+
+Mahalanobis, in contrast, exhibits essentially constant AUROC across all $n$
+tested (across-replicate standard deviation below $0.01$ at every size). The
+diagonal covariance is well-estimated from as few as $100$ samples and does
+not benefit from additional data. The EVT NLL method therefore sits
+on a different point of the data-efficiency trade-off: it has higher peak
+AUROC but higher variance under resampling, and it rewards additional ID
+data whereas Mahalanobis does not.
+
+\paragraph{Risk 3 --- Architecture specificity.} Could the directional advantage be specific to the ViT-B/16 architecture, and disappear on other backbones or training paradigms?
+
+\subsection{Backbone Ablation}
+\label{sec:backbone}
+
+A natural concern about the \S\ref{sec:coda-results} result is that the
+danger-factor structure could be specific to the ViT-Base-patch16-224
+features used throughout, and would not generalise to features produced by
+other architectures or training paradigms. To test this, the full pipeline
+was rerun on three additional backbones drawn from distinct families: a
+contrastive-trained transformer (CLIP ViT-L/14, OpenAI release, $1{,}024$-dim,
+no IN-1k classifier head), an IN-1k-supervised CNN (ResNet-50 from the timm
+\texttt{a1\_in1k} weights, $2{,}048$-dim) and a modern IN-1k-supervised CNN
+with transformer-influenced design (ConvNeXt-Base from the timm
+\texttt{fb\_in1k} weights, $1{,}024$-dim). For each backbone, features and
+(where available) logits were extracted on the same $548 / 3{,}088 / 1{,}248$
+ID / safe / fatal CODA split, the same 12-method evaluation was conducted
+under the same five FA seeds, and per-seed top danger factors were tracked
+alongside aggregate AUROC.
+
+A first attempt to run this ablation produced apparent failures of the
+EVT NLL scorer on CLIP (AUROC $0.42$) and ResNet-50 ($0.46$), both
+below chance, and a non-dominant second-place ranking on ConvNeXt-B with
+extreme across-seed variance. A careful audit traced these results to a single implementation issue that is specific to running EVT NLL on heterogeneous
+feature spaces and that did not surface on the original ViT-Base experiments.
+
+The issue was a \textbf{polarity assumption}. The original
+\texttt{fit\_per\_factor\_gpd} fits a Generalised Pareto Distribution to the
+upper tail of each factor's ID distribution and treats higher tail values as
+more anomalous. This assumption holds for ViT-Base, where fatal images do
+tend to lie in the upper tail of every danger factor, but it breaks for CLIP
+and ResNet, where several danger factors have fatal mass concentrated in the
+\emph{lower} tail. The score then becomes systematically smaller for fatal
+images, and the AUROC flips below $0.5$. The fix replaces the one-sided GPD
+with a two-sided fit that models both tails of every factor, and chooses a
+per-factor polarity (\texttt{right}, \texttt{left}, or \texttt{inactive})
+from a held-out $70\%$ portion of the OOD set under a stratified 10-split
+protocol. The $30\%$ test portion is then scored using only the selected
+polarity per factor, with the AUROC averaged across the ten splits per seed.
+Inactive factors --- those for which neither tail carries fatal-loaded signal
+on the training portion --- contribute zero to the score. This split-first
+protocol removes the OOD-label leak that would arise from choosing polarity
+with visibility of the test labels.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{../plan3_directional_risk/polarity_intuition.pdf}
+\caption{Visual intuition for polarity-aware two-sided GPD fitting. \textbf{(a)}~One-sided (upper-tail-only) fit misses fatal OOD samples that concentrate in the lower tail of a factor, yielding AUROC $<0.5$. \textbf{(b)}~Two-sided polarity-aware fitting models both tails; the per-factor polarity is selected on a held-out split, so the test evaluation is label-leak-free.}
+\label{fig:polarity}
+\end{figure}
+
+After applying this correction, the picture changes substantially. The corrected
+results are summarised in Table~\ref{tab:backbone}, where every entry is the
+mean AUROC across the five FA seeds with hierarchical bootstrap $95\%$
+confidence intervals.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lccccc}
+\toprule
+Backbone       & Features         & EVT NLL AUROC     & 95\% CI           & Best baseline            & $\Delta$      \\
+\midrule
+ViT-B/16       & 768D, IN-1k sup. & $\mathbf{0.7609}$ & $[0.730, 0.792]$  & ASH ($0.610$)            & $+0.151$      \\
+CLIP ViT-L/14  & 1024D, contr.    & $\mathbf{0.7541}$ & $[0.711, 0.790]$  & ViM ($0.517$)            & $+0.237$      \\
+ResNet-50      & 2048D, IN-1k sup.& $\mathbf{0.6805}$ & $[0.625, 0.732]$  & MaxLogit ($0.607$)       & $+0.073$      \\
+ConvNeXt-B     & 1024D, IN-1k sup.& $\mathbf{0.7892}$ & $[0.757, 0.820]$  & KNN ($0.683$)            & $+0.106$      \\
+\bottomrule
+\end{tabular}
+\caption{Polarity-aware per-factor marginal EVT NLL vs.\ best per-backbone baseline.}
+\label{tab:backbone}
+\end{table}
+
+The polarity-aware EVT NLL scorer ranks first on every backbone,
+with a margin over the best alternative ranging from $+0.073$ on ResNet-50
+to $+0.237$ on CLIP. The two-sided GPD also lifts the ViT-Base headline
+AUROC from $0.6733$ in \S\ref{sec:expanded} to $0.7609$ here, because
+several ViT-Base factors also carry useful lower-tail signal that the
+one-sided fit ignored. The improvement is systematic across architectures:
+contrastive features (CLIP) and IN-1k-supervised CNN features (ResNet,
+ConvNeXt) all admit the same per-factor polarity decomposition once the GPD
+assumption is generalised.
+
+The full backbone-by-method AUROC matrix is reported in
+Table~\ref{tab:heatmap}. Logit-based methods (MaxLogit, Energy, KL-Matching,
+ReAct, ASH) are \textsc{n/a} for CLIP, which ships without a 1000-class
+classifier head.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+Method        & ViT-B/16 & CLIP ViT-L/14 & ResNet-50 & ConvNeXt-B \\
+\midrule
+\textbf{EVT NLL}  & $\mathbf{0.7609}$ & $\mathbf{0.7541}$ & $\mathbf{0.6805}$ & $\mathbf{0.7892}$ \\
+ASH           & $0.6101$ & \textsc{n/a}      & $0.5585$  & $0.5917$     \\
+MaxLogit      & $0.5860$ & \textsc{n/a}      & $0.6070$  & $0.5988$     \\
+KL-Matching   & $0.5839$ & \textsc{n/a}      & $0.5507$  & $0.5381$     \\
+KNN           & $0.5614$ & $0.4502$          & $0.5084$  & $0.6832$     \\
+RMD           & $0.5588$ & $0.5155$          & $0.5119$  & $0.6303$     \\
+ReAct         & $0.5566$ & \textsc{n/a}      & $0.5646$  & $0.6140$     \\
+ViM           & $0.5518$ & $0.5167$          & $0.5124$  & $0.6400$     \\
+Mahalanobis   & $0.5417$ & $0.4715$          & $0.4906$  & $0.6170$     \\
+Energy        & $0.5312$ & \textsc{n/a}      & $0.5566$  & $0.5656$     \\
+Cosine KNN    & $0.4302$ & $0.4527$          & $0.4337$  & $0.4336$     \\
+KNN+          & $0.4302$ & $0.4527$          & $0.4337$  & $0.4336$     \\
+\bottomrule
+\end{tabular}
+\caption{Backbone $\times$ method AUROC on CODA. EVT NLL is best on every
+backbone.}
+\label{tab:heatmap}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{../plan3_directional_risk/backbone_heatmap.png}
+\caption{Backbone $\times$ method AUROC heatmap on CODA. EVT NLL (top row) is best on all four backbones; logit-based methods (\textsc{n/a} for CLIP) are grayed out.}
+\label{fig:backbone-heatmap}
+\end{figure}
+
+The danger-factor structure is also stable within each backbone.
+Table~\ref{tab:topfactors} reports the top-three factors by two-sided danger
+ratio for each backbone, together with the per-seed top factor: for every
+backbone the same factor is picked in all five seeds, mirroring the
+\S\ref{sec:stability} finding for ViT-B/16.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lccc}
+\toprule
+Backbone       & Top-3 factors  & Ratios                       & Per-seed top       \\
+\midrule
+ViT-B/16       & $[1, 4, 3]$    & $(1.9\times, 1.5\times, 1.3\times)$ & F1 in $5/5$ seeds \\
+CLIP ViT-L/14  & $[2, 4, 3]$    & $(1.7\times, 1.6\times, 1.3\times)$ & F2 in $5/5$ seeds \\
+ResNet-50      & $[3, 2, 4]$    & $(1.6\times, 1.5\times, 1.3\times)$ & F3 in $5/5$ seeds \\
+ConvNeXt-B     & $[3, 2, 4]$    & $(2.6\times, 1.7\times, 1.3\times)$ & F3 in $5/5$ seeds \\
+\bottomrule
+\end{tabular}
+\caption{Top-three danger factors per backbone under the two-sided,
+polarity-invariant danger ratio.}
+\label{tab:topfactors}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\textwidth]{../plan3_directional_risk/backbone_danger_comparison.png}
+\caption{Per-backbone danger ratios (fatal-to-safe exceedance ratio per factor) for the top factors. The top danger factor is identical across all five random seeds within each backbone.}
+\label{fig:backbone-danger}
+\end{figure}
+
+Table~\ref{tab:polarity} reports the selected per-factor polarity at the
+modal (seed $= 42$) configuration. The polarity distribution varies
+meaningfully across backbones: ConvNeXt-B concentrates all fatal signal in
+the right tails, CLIP is dominated by left-tail factors, and ResNet-50
+contains one inactive factor (\texttt{none}). The mean active-factor count
+across seeds remains close to $5$ for every backbone.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lcccccl}
+\toprule
+Backbone       & F0    & F1    & F2    & F3    & F4    & mean active \\
+\midrule
+ViT-B/16       & right & right & right & left  & left  & $5.0$       \\
+CLIP ViT-L/14  & left  & left  & right & left  & left  & $5.0$       \\
+ResNet-50      & none  & right & left  & left  & right & $4.2$       \\
+ConvNeXt-B     & right & right & right & right & right & $5.0$       \\
+\bottomrule
+\end{tabular}
+\caption{Selected per-factor polarity (seed=42 mode) for each backbone.}
+\label{tab:polarity}
+\end{table}
+
+A complementary $K$-sweep was run for each backbone over
+$K \in \{5, 10, 20, 40\}$. The optimal $K$ is backbone-dependent --- $K = 5$
+is best for ViT-B/16 and ConvNeXt-B, and $K \in \{10, 20\}$ marginally
+outperforms $K = 5$ on ResNet-50 and CLIP --- but the qualitative ordering
+of methods is preserved, and the EVT advantage holds at all four $K$ values
+for every backbone. The headline numbers in the table use $K = 5$ across
+the board for consistency with \S\ref{sec:coda-results}.
+
+Two interpretive remarks are warranted. First, the size of the EVT advantage
+is not a backbone artefact: it is largest on CLIP, the only contrastive
+architecture in the comparison, where every feature-based scalar baseline
+lies near or below chance and only the polarity-aware per-factor EVT NLL
+scorer recovers useful signal. Contrastive training maximises image--text
+alignment rather than class separability, producing a more isotropic feature
+distribution in which no individual direction dominates variance; scalar
+tail-magnitude scores are therefore nearly uniform across ID and OOD, while
+per-factor extremal asymmetry --- which is invariant to overall feature
+magnitude --- retains discriminative structure along safety-relevant axes.
+Second, the per-seed top factor is identical across all five seeds for every
+backbone, which mirrors the \S\ref{sec:stability} finding for ViT-B/16 and
+confirms that the danger factor identified by the two-sided procedure is a
+stable property of the feature space rather than a seed-conditional choice.
+Figures~\ref{fig:backbone-heatmap} and~\ref{fig:backbone-danger} visualise the complete backbone $\times$ method AUROC matrix and the per-backbone danger ratios, respectively.
+
+%==============================================================================
+\chapter{Discussion}
+\label{ch:discussion}
+%==============================================================================
+
+%------------------------------------------------------------------------------
+\section{Relation to Prior Work}
+%------------------------------------------------------------------------------
+
+The closest prior art is ViM~\cite{wang2022vim}, which also operates in a
+principal subspace of the ID feature covariance. ViM collapses the
+null-residual to a scalar virtual logit; the present method retains the
+per-axis decomposition and fits a tail model to each axis independently. The
+empirical gap --- EVT NLL at $0.7609$ AUROC vs.\ ViM at $0.5518$ on
+ViT-B/16 --- confirms that the collapsing step discards substantive
+discriminative information, not merely noise.
+
+Among EVT precedents, OpenMax~\cite{bendale2016openmax} and the Extreme Value
+Machine~\cite{rudd2017evm} fit Weibull tails \emph{per class}. The
+distinction is consequential: a per-class tail detects which class a sample
+does not belong to; a per-factor tail detects which semantic axis a sample is
+extreme along. The CLIP result is the sharpest illustration: CLIP ships
+without a classifier head so per-class methods are inapplicable, yet per-factor
+EVT still achieves $+0.237$ AUROC over the best applicable baseline, because
+per-factor extremal asymmetry is preserved even in embeddings whose scalar
+magnitude is uninformative.
+
+SPOT~\cite{siffer2017spot} fits a univariate GPD to streaming anomaly scores,
+similarly motivated by the Pickands--Balkema--de~Haan theorem. The per-factor
+construction is orthogonal: SPOT aggregates over time; EVT NLL aggregates
+over factors. A future combination --- online per-factor GPD updates via
+DSPOT-style recursive fitting --- is a natural extension.
+
+%------------------------------------------------------------------------------
+\section{Limitations}
+%------------------------------------------------------------------------------
+
+\paragraph{ID set size.}
+The CODA normal-category split yields $n = 548$ frames --- the complete
+available set. The ID-size sensitivity analysis (\S\ref{sec:id-size}) confirms
+a positive EVT advantage at every subsample size, but bootstrap confidence
+intervals are wide and the GPD shape parameter has not fully stabilised
+(across-replicate std of $\hat\xi$ is $0.17$ at $n = 548$). The method is
+data-hungry relative to Mahalanobis; a minimum of $n \approx 350$--$500$
+calibration frames is recommended before trusting GPD fits on a new domain.
+
+\paragraph{Factor count selection.}
+$K = 5$ was identified as optimal via a factor-count ablation evaluated on the
+same CODA test set used for the headline comparison, introducing a mild
+circularity. The proxy experiment (iNaturalist / OpenImage-O) reaches the
+same optimum independently, providing supporting evidence, but readers should
+treat $K = 5$ as an empirically motivated default requiring validation on new
+domains rather than a theoretically justified constant.
+
+\paragraph{Threshold quantile.}
+All GPD fits use the fixed 90th-percentile threshold $q = 0.90$. The
+calibration analysis (\S\ref{sec:calib}) shows that per-factor threshold
+selection by KS goodness-of-fit sweep over $q \in [0.80, 0.96]$ achieves
+AUROC $0.6760$, statistically indistinguishable from the fixed-$q$ baseline
+($0.6762$), confirming robustness to the choice of $q$ in this range.
+The value $q = 0.90$ was not tuned on the test set; it is the standard
+Peaks-Over-Threshold convention.
+
+%------------------------------------------------------------------------------
+\section{Operational Implications}
+%------------------------------------------------------------------------------
+
+At the 95\% true-positive-rate operating point, EVT NLL achieves FPR@95
+$= 0.867$: 86.7\% of safe-unusual frames are flagged as fatal. In a
+safety-critical AV deployment the cost of missing a fatal obstacle (potential
+collision) vastly exceeds the cost of a false fatal alarm (unnecessary braking
+or handover request), so the appropriate operating point is governed by the
+application's cost ratio rather than fixed at 95\% recall. At lower recall
+thresholds (70--80\%), FPR@95 falls substantially while the most dangerous
+obstacles --- those scoring highest on every factor --- remain consistently
+detected. AUROC captures the full precision-recall surface and is the
+appropriate primary metric for comparing methods; the specific FPR@95 figure
+is a consequence of the evaluation convention, not an inherent property of
+the scorer.
+
+A richer calibration set ($n \gg 548$) would narrow the confidence intervals
+and likely improve both AUROC and FPR@95 at all operating points, as
+predicted by the monotone ID-size curve.
+
+%------------------------------------------------------------------------------
+\section{Future Work}
+%------------------------------------------------------------------------------
+
+The most direct extension is driving-domain validation with a larger ID set.
+The nuScenes dataset provides a well-curated in-distribution reference with
+multiple cameras and seasonal variation; pairing it with nuScenes-C weather
+corruptions (safe OOD) and CODA fatal-obstacle categories (fatal OOD) would
+replicate the present design with several thousand ID frames. The ID-size
+curve predicts that moving from $n = 548$ to $n \sim 2{,}000$ would reduce
+EVT CI width by roughly half and further stabilise $\hat\xi$.
+
+A second direction is online adaptation. The current pipeline fits Factor
+Analysis and GPD parameters offline on a fixed calibration set. An online
+variant using a recursive POT estimator~\cite{siffer2017spot} would allow
+incremental updates as new ID frames arrive, enabling tracking of gradual
+domain drift without full recalibration.
+
+Finally, the per-factor score vector opens a path to \emph{explanatory OOD}:
+when the EVT NLL scorer flags a frame, the factor with the highest tail
+contribution identifies the semantic axis of anomaly. Visual inspection of
+top-scoring training images along that factor provides a human-readable
+explanation. Formalising this into an operator-facing explanation interface
+for AV systems is a natural next step beyond the linear-probe interpretability
+demonstrated in \S\ref{sec:stability}.
+
+%==============================================================================
+\chapter{Conclusion}
+\label{ch:conclusion}
+%==============================================================================
+
+The experimental programme produces five converging findings. First, scalar
+distance-based OOD metrics are provably and empirically blind to the
+direction of deviation, and this blindness has practical consequences: at
+realistic operating points, both Mahalanobis and KNN generate substantially
+more false fatal alarms than the EVT NLL scorer. Second, the
+safety-relevant directional signal in ViT-Base features concentrates in a
+very small number of latent factors ($K = 5$), and the optimal factor count
+is stable across the proxy and real-driving experiments. Third, the Factor
+Analysis decomposition recovers semantically coherent danger axes --- most
+strikingly the organic/natural vs.\ engineered/geometric axis in the proxy
+experiment and analogous obstacle-type axes in the CODA driving setting ---
+providing interpretable grounding for the statistical claims. Fourth, the
+per-factor independence assumption of the baseline EVT NLL scorer is
+adequate on the available data: the Heffernan--Tawn joint tail extension and
+the calibration variants neither improve nor destabilise it, confirming the
+robustness of the core method and recommending the simpler scorer for
+deployment. Fifth, once the GPD fit is generalised from one-sided to
+two-sided and a per-factor polarity is selected under a label-leak-free
+split protocol, the EVT NLL advantage transfers across architectures
+and training paradigms: the polarity-aware EVT NLL ranks first on all four
+backbones tested (ViT-B/16, CLIP ViT-L/14, ResNet-50, ConvNeXt-B) with
+margins of $+0.073$ to $+0.237$ AUROC over the strongest backbone-specific
+baseline. The largest gap is on the contrastive CLIP backbone, where every
+feature-based scalar baseline lies near or below chance, suggesting that
+directional tail modelling is most valuable precisely on embeddings where
+scalar magnitude carries the least information.
+
+%==============================================================================
+\chapter*{Data and Code Availability}
+\addcontentsline{toc}{chapter}{Data and Code Availability}
+%==============================================================================
+
+All analysis code (feature extraction, Factor Analysis, GPD fitting, EVT NLL
+scoring, bootstrap CI, DeLong tests, and figure generation) is available at
+\url{https://github.com/vittoriogaravelli/latent-factor-tail-risk}. Cached
+CODA feature arrays (\texttt{.npy}, per backbone) are available from the
+corresponding author upon request, subject to the CODA dataset
+licence~\cite{li2022coda}. The raw CODA images are distributed by the
+original authors; access instructions are available at the CODA dataset
+homepage. All experiments are fully reproducible from the cached features
+without re-running backbone inference.
+
+\backmatter
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

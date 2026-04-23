@@ -1,9 +1,11 @@
 """
-Plan 3: Embodied AI — Directional Risk Topography
+Plan 3: Embodied AI — Per-Factor Marginal EVT for Fatal Anomaly Detection
 
-Validates that multivariate EVT (Heffernan-Tawn conditional extremes)
-correctly distinguishes between safe and fatal anomalies that possess
-identical scalar (Mahalanobis) distances from the norm.
+Validates that per-factor marginal EVT (Heffernan-Tawn conditional extremes
+on a 2D synthetic velocity space) correctly distinguishes between safe and
+fatal anomalies that possess identical scalar (Mahalanobis) distances from
+the norm. The EVT NLL score sums independent GPD log-likelihoods per factor;
+the H-T model further captures cross-factor tail dependence.
 """
 
 import numpy as np

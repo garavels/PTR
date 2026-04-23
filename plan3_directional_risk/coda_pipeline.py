@@ -1,5 +1,5 @@
 """
-Plan 3 — CODA Pipeline: Directional Risk on Real Driving Data
+Plan 3 — CODA Pipeline: Per-Factor Marginal EVT on Real Driving Data
 
 Uses the full CODA dataset (val + test, ~4884 images) split by annotation
 category into three semantic tiers:
@@ -284,7 +284,7 @@ def plot_distributions(scores: dict, aurocs: dict, fprs: dict, n_factors: int):
         ax.set_title(f"{title}\nAUROC={aurocs[key]:.3f}  FPR95={fprs[key]:.3f}",
                      fontsize=11, fontweight="bold")
         ax.legend(fontsize=9)
-    plt.suptitle(f"CODA — Directional Risk  (K={n_factors} factors, all-CODA split)", fontsize=11)
+    plt.suptitle(f"CODA — Per-Factor Marginal EVT  (K={n_factors} factors, all-CODA split)", fontsize=11)
     plt.tight_layout()
     _save(fig, "coda_results")
 

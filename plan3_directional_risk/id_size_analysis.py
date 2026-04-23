@@ -3,9 +3,13 @@ id_size_analysis.py — Phase 3a: Defensive ID size sensitivity.
 
 Bootstrap-resamples the ID set at sizes n ∈ {100, 200, 350, 500, 548}
 to test whether the EVT NLL result is stable or a consequence of the
-small ID sample size. Resampling is with replacement at every n,
-including n=548, so the reported CI reflects data-uncertainty at each
-size rather than (as a previous version did) only FA-seed variance.
+small ID sample size.
+
+For n < 548: resample n with replacement (proper bootstrap).
+For n == 548 (full set): report the exact full-sample AUROC as the
+point estimate, and bootstrap CIs from with-replacement resampling of
+the same 548 points. This avoids the ~37% duplicate rate that biases
+the point estimate downward when replace=True at full support.
 
 For each n:
     - Bootstrap-resample n ID features with replacement from the 548
@@ -133,11 +137,25 @@ def main():
     all_results = {}
 
     for n in n_sizes:
+        is_full = (n == n_total)
         print(f"\n[2] ID size n={n} ({args.n_boot} bootstrap iterations)…")
+
+        # For the full ID set, compute one exact-sample trial as the point
+        # estimate — no duplicates, no resampling bias.
+        exact_trial = None
+        if is_full:
+            exact_trial = run_one_trial(
+                id_feats, safe_feats, fatal_feats,
+                args.n_factors, args.tail_q, args.seed,
+            )
+            print(f"    [exact] EVT AUROC={exact_trial['auroc_evt']:.4f}"
+                  f"  Maha={exact_trial['auroc_maha']:.4f}")
+
         trials = []
         for b in range(args.n_boot):
-            # Bootstrap: sample n with replacement, even when n == n_total,
-            # so the CI reflects data uncertainty (not just FA-seed noise).
+            # Bootstrap with replacement for CI estimation at every n.
+            # At n == n_total this produces ~37% duplicates, so the
+            # bootstrap mean is intentionally NOT used as the point estimate.
             idx = rng.choice(n_total, size=n, replace=True)
             sub = id_feats[idx]
 
@@ -155,24 +173,31 @@ def main():
         xis    = [t["xi_mean"]    for t in trials if not np.isnan(t["xi_mean"])]
         scales = [t["scale_mean"] for t in trials if not np.isnan(t["scale_mean"])]
 
+        # Point estimate: exact trial at full n, bootstrap mean otherwise.
+        evt_point  = exact_trial["auroc_evt"]  if is_full else float(np.mean(aurocs))
+        maha_point = exact_trial["auroc_maha"] if is_full else float(np.mean(mahas))
+
         all_results[n] = {
-            "auroc_evt_mean":  float(np.mean(aurocs)),
+            "auroc_evt_mean":  evt_point,
             "auroc_evt_std":   float(np.std(aurocs)),
             "auroc_evt_lo":    float(np.percentile(aurocs, 2.5)),
             "auroc_evt_hi":    float(np.percentile(aurocs, 97.5)),
-            "auroc_maha_mean": float(np.mean(mahas)),
+            "auroc_evt_exact": exact_trial["auroc_evt"] if is_full else None,
+            "auroc_maha_mean": maha_point,
             "auroc_maha_std":  float(np.std(mahas)),
             "xi_mean":         float(np.mean(xis)) if xis else float("nan"),
             "xi_std":          float(np.std(xis))  if xis else float("nan"),
             "scale_mean":      float(np.mean(scales)) if scales else float("nan"),
             "scale_std":       float(np.std(scales))  if scales else float("nan"),
             "n_boot":          len(trials),
+            "point_is_exact":  is_full,
         }
 
         r = all_results[n]
-        print(f"    EVT AUROC:  {r['auroc_evt_mean']:.4f} ± {r['auroc_evt_std']:.4f}"
+        exact_tag = " (exact sample)" if is_full else ""
+        print(f"    EVT AUROC:  {r['auroc_evt_mean']:.4f}{exact_tag}"
               f"  95%CI=[{r['auroc_evt_lo']:.4f}, {r['auroc_evt_hi']:.4f}]")
-        print(f"    Maha AUROC: {r['auroc_maha_mean']:.4f} ± {r['auroc_maha_std']:.4f}")
+        print(f"    Maha AUROC: {r['auroc_maha_mean']:.4f}{exact_tag}")
         print(f"    Δ(EVT−Maha): {r['auroc_evt_mean'] - r['auroc_maha_mean']:+.4f}")
         print(f"    ξ: {r['xi_mean']:.4f} ± {r['xi_std']:.4f}")
 
@@ -182,15 +207,17 @@ def main():
     print("\n" + "=" * 80)
     print("ID SIZE ANALYSIS SUMMARY")
     print("=" * 80)
-    print(f"  {'n_ID':<8}  {'EVT AUROC':>12}  {'95% CI':>20}  {'Maha':>12}  {'Δ':>8}  {'ξ':>10}")
-    print(f"  {'-'*8}  {'-'*12}  {'-'*20}  {'-'*12}  {'-'*8}  {'-'*10}")
+    print(f"  {'n_ID':<8}  {'EVT AUROC':>12}  {'95% CI':>20}  {'Maha':>12}  {'Δ':>8}  {'ξ':>10}  {'point':>8}")
+    print(f"  {'-'*8}  {'-'*12}  {'-'*20}  {'-'*12}  {'-'*8}  {'-'*10}  {'-'*8}")
     for n in n_sizes:
         r = all_results[n]
+        pt = "exact" if r.get("point_is_exact") else "boot"
         print(f"  {n:<8}  {r['auroc_evt_mean']:>12.4f}  "
               f"[{r['auroc_evt_lo']:.4f}, {r['auroc_evt_hi']:.4f}]  "
               f"{r['auroc_maha_mean']:>12.4f}  "
               f"{r['auroc_evt_mean'] - r['auroc_maha_mean']:>+8.4f}  "
-              f"{r['xi_mean']:>10.4f}")
+              f"{r['xi_mean']:>10.4f}  "
+              f"{pt:>8}")
 
     # Stability assessment
     full_auroc = all_results[548]["auroc_evt_mean"]
