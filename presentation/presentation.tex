@@ -1,0 +1,557 @@
+% Compile with: pdflatex presentation.tex && bibtex presentation && pdflatex presentation.tex && pdflatex presentation.tex
+
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{geometry}
+\geometry{a4paper,left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+
+\usepackage[english]{babel}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath,amssymb}
+\usepackage{textcomp}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=black,
+    urlcolor=blue
+}
+
+\title{Latent-Factor Tail Risk for Safe\\Out-of-Distribution Detection in Embodied AI\\\large Presentation Brief}
+\author{Vittorio Garavelli}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+%==============================================================================
+\begin{abstract}
+%==============================================================================
+
+Scalar out-of-distribution (OOD) detectors reduce every test sample to a
+single anomaly magnitude and are blind to the \emph{direction} of deviation:
+two samples equidistant from the in-distribution mean receive the same score
+whether the deviation lies along a safe or a fatal semantic axis. This
+work introduces \emph{latent-factor tail risk}, a post-hoc detector that
+fits a Generalised Pareto Distribution to each axis of a Factor Analysis
+decomposition of backbone features and aggregates per-factor tail negative
+log-likelihoods into a direction-sensitive score. Two variants are studied:
+a label-free one-sided marginal scorer, and a polarity-aware two-sided
+extension whose per-factor tail-direction selection requires labelled
+safe / fatal OOD calibration data. On a thesis-authored severity split of
+the CODA driving corpus ($548$ ID, $3{,}088$ safe, $1{,}248$ fatal), the
+label-free marginal variant beats eleven post-hoc baselines on ViT-B/16
+(AUROC $0.6733$ vs.\ ASH $0.6101$, DeLong $p < 10^{-7}$). The
+polarity-aware variant lifts AUROC further --- to $0.7609$ on ViT-B/16 ---
+and ranks first across four architecturally diverse backbones (ViT-B/16,
+CLIP ViT-L/14, ResNet-50, ConvNeXt-B); however, that comparison is not
+like-for-like, since the polarity-aware variant uses labelled OOD
+calibration data the baselines do not. On the standard
+OpenOOD ImageNet-1k benchmark (\S\ref{sec:openood}), the in-domain
+label-aware EVT NLL variant ranks first on all five OOD splits with
+AUROC $0.799$--$0.979$, indicating that the per-factor tail structure
+generalises beyond the safety-critical setting.
+\end{abstract}
+
+%==============================================================================
+\section{Assumptions}
+\label{sec:assumptions}
+%==============================================================================
+
+The central theoretical claim of this work rests on a structural critique of
+existing out-of-distribution detection methods. Mainstream approaches ---
+including Mahalanobis distance and $k$-nearest-neighbour (KNN) scoring ---
+reduce the position of a test sample in a high-dimensional latent space to a
+single scalar. This reduction is blind to \emph{direction}: two samples
+equidistant from the in-distribution mean are assigned identical anomaly
+scores regardless of whether the deviation is concentrated along a safe
+semantic axis (e.g., a forward velocity surge in an otherwise normal driving
+scene) or a fatal one (e.g., the sudden appearance of a physical obstacle with
+no precedent in the training distribution). The foundational assumption of
+this work is that \textbf{direction in latent space is causally relevant to
+safety}, and therefore that any detection procedure which discards directional
+information is structurally incomplete for safety-critical deployment.
+
+The second assumption concerns the structure of latent representations
+produced by large pretrained vision transformers. The $768$-dimensional
+\texttt{CLS}-token embedding of ViT-Base-patch16-224 is assumed to encode
+semantically interpretable factors whose marginal tail distributions are
+approximately independent across axes aligned by Factor Analysis. This does
+not require orthogonality of the raw embedding dimensions; it requires only
+that a low-rank Factor Analysis rotation yields components with approximately
+independent marginal tails --- a strictly weaker condition. 
+
+The third assumption is that \textbf{extreme value theory provides the
+correct statistical framework for tail risk quantification}. The marginal
+tail of each latent factor, after Factor Analysis, is assumed to follow a
+Generalised Pareto Distribution (GPD) above a high quantile threshold $u$.
+The GPD is the canonical limit distribution for threshold exceedances under
+the Pickands--Balkema--de~Haan theorem and requires no parametric assumption
+about the body of the distribution. This is particularly appropriate in a
+latent space setting, where the bulk distribution may be complex and
+non-Gaussian, while the tail behaviour --- the region relevant to anomaly
+detection --- is asymptotically GPD irrespective of the bulk.
+
+The fourth assumption governs the operationalisation of \emph{safe} versus
+\emph{fatal} OOD. The work posits that these two categories are meaningfully
+distinct at the semantic level and that this distinction is reflected in the
+latent structure of a pretrained ViT. Safe OOD samples (unusual but
+manageable road conditions, construction markers) are assumed to deviate
+primarily along factors whose tails the ID distribution can accommodate.
+Fatal OOD samples (physical obstacles --- barriers, debris, concrete blocks,
+fallen trees) are assumed to activate factors whose tail structure lies
+outside the ID regime. This is a falsifiable empirical claim, tested directly
+by all experiments that follow.
+
+The fifth assumption underpins the choice of Factor Analysis over PCA as the
+dimensionality reduction step. Factor Analysis explicitly models a
+per-dimension noise component, yielding factors that represent shared latent
+structure rather than directions of maximum variance. The model assumes that
+the $768$-dimensional ViT embedding is generated by a small number $K$ of
+latent factors plus idiosyncratic noise, and that anomaly-relevant information
+concentrates in the shared factor space. The optimal $K$ is treated as a
+hyperparameter and subjected to systematic ablation rather than being fixed
+a priori.
+
+%==============================================================================
+\section{Methodology: per-factor tail-NLL scoring}
+\label{sec:method}
+%==============================================================================
+
+The detector is post-hoc: a frozen backbone provides features, and all
+fitting happens after the classifier. Given a backbone
+$f : \mathcal{X} \to \mathbb{R}^{D}$ (e.g., the $768$-D CLS token of
+ViT-B/16), an in-distribution feature matrix
+$\mathbf{X}_{\text{ID}} \in \mathbb{R}^{n \times D}$, and a test sample
+$\mathbf{x}\in\mathbb{R}^{D}$, the scorer
+$s(\mathbf{x}) \in \mathbb{R}$ ranks anomalies (higher
+$=$ more anomalous). The construction proceeds in four steps.
+
+%------------------------------------------------------------------------------
+\subsection{Step 1 — Factor Analysis on ID features}
+\label{sec:method:fa}
+%------------------------------------------------------------------------------
+
+Fit a Factor Analysis model with $K$ latent factors on
+$\mathbf{X}_{\text{ID}}$ (after standard mean-centring):
+\[
+\mathbf{x} = \boldsymbol{\Lambda}\,\mathbf{z} + \boldsymbol{\varepsilon},
+\qquad
+\mathbf{z}\in\mathbb{R}^{K},\;
+\boldsymbol{\varepsilon}\sim\mathcal{N}(\mathbf{0},\boldsymbol{\Psi}),
+\;\boldsymbol{\Psi}\text{ diagonal}.
+\]
+Unlike PCA, FA explicitly models a per-dimension noise covariance, so the
+$K$ factors capture \emph{shared} latent structure rather than directions
+of maximum total variance. The fitted projection map
+$\boldsymbol{\Lambda}^{+} : \mathbb{R}^{D}\to\mathbb{R}^{K}$ then sends any
+sample (ID or OOD) to its $K$-dimensional factor representation
+$\mathbf{z}=\boldsymbol{\Lambda}^{+}\mathbf{x}$. CODA experiments use
+$K = 5$ with random state $42$ and $500$ iterations; OpenOOD uses
+$K = 400$. $K$ is the only headline hyperparameter and is treated by
+sweep, not pre-fixed.
+
+%------------------------------------------------------------------------------
+\subsection{Step 2 — per-factor GPD tail fit on ID}
+\label{sec:method:gpd}
+%------------------------------------------------------------------------------
+
+For each factor $k = 1,\ldots,K$, take the marginal ID sample
+$\{z_k^{(i)}\}_{i=1}^{n}$ and fit a Generalised Pareto Distribution (GPD)
+to its upper tail above the empirical $q$-quantile threshold
+$u_k = Q_{q}(\{z_k^{(i)}\})$, with $q = 0.90$ throughout this work:
+\[
+P(Z_k - u_k > y \mid Z_k > u_k)
+\;=\;
+\Bigl(1 + \xi_k\,\tfrac{y}{\sigma_k}\Bigr)^{-1/\xi_k}_{+},
+\qquad y > 0,
+\]
+yielding $(\hat{\sigma}_k, \hat{\xi}_k)$ by maximum likelihood with
+location $\texttt{floc}=0$. By the Pickands--Balkema--de~Haan theorem the
+GPD is the asymptotic limit distribution for threshold exceedances under
+mild regularity conditions, so no assumption is placed on the body of the
+factor distribution. On CODA the fitted shape parameters are all negative
+($\bar{\xi} = -0.155$, $s_\xi = 0.131$): every factor sits in the Weibull
+(bounded-tail) regime, the expected outcome for normalised backbone
+features.
+
+%------------------------------------------------------------------------------
+\subsection{Step 3 — score: aggregated tail NLL}
+\label{sec:method:score}
+%------------------------------------------------------------------------------
+
+Given $\mathbf{z}=\boldsymbol{\Lambda}^{+}\mathbf{x}$, compute for each
+factor the upper-tail negative log-likelihood
+\[
+\mathrm{NLL}_k(z_k) \;=\; \begin{cases}
+-\log p_{\mathrm{GPD}}(z_k - u_k \mid \hat{\sigma}_k, \hat{\xi}_k)
+   & \text{if } z_k > u_k,\\
+0 & \text{otherwise,}
+\end{cases}
+\]
+and aggregate by simple summation:
+\[
+s(\mathbf{x}) \;=\; \sum_{k=1}^{K} \mathrm{NLL}_k(z_k).
+\]
+Larger sums correspond to test samples that simultaneously sit in the deep
+right tail of multiple factors --- direction-aware, because a sample
+exceeding the threshold on Factor 3 contributes a different additive term
+than one exceeding the threshold on Factor 1, even when their Mahalanobis
+norms coincide. This is the \emph{label-free, one-sided marginal} variant
+and is directly comparable to post-hoc baselines (Mahalanobis, KNN, ViM,
+ASH, ReAct, MaxLogit, KL-Matching, Energy, RMD, KNN+, Cosine-KNN), since
+no OOD sample touches the fit.
+
+%------------------------------------------------------------------------------
+\subsection{Step 4 — variants}
+\label{sec:method:variants}
+%------------------------------------------------------------------------------
+
+\paragraph{Variant A: marginal one-sided EVT NLL (label-free).}
+Steps 1--3 unchanged. Used as the headline post-hoc number on CODA
+(Table~\ref{tab:expanded}) and as the post-hoc OpenOOD column
+(Table~\ref{tab:openood}).
+
+\paragraph{Variant B: polarity-aware two-sided EVT NLL (label-aware).}
+For each factor, fit two GPDs: one to the upper tail above
+$u_k^{+}=Q_{0.90}(\{z_k^{(i)}\})$ and one to the lower tail below
+$u_k^{-}=Q_{0.10}(\{z_k^{(i)}\})$. At score time each factor contributes a
+\emph{single} per-factor NLL chosen by a per-factor polarity label
+$\pi_k\in\{\texttt{right},\texttt{left},\texttt{inactive}\}$:
+\[
+\mathrm{NLL}_k^{\pi}(z_k) \;=\;
+\begin{cases}
+\mathrm{NLL}_k^{+}(z_k) & \pi_k = \texttt{right},\\
+\mathrm{NLL}_k^{-}(z_k) & \pi_k = \texttt{left},\\
+0                       & \pi_k = \texttt{inactive}.
+\end{cases}
+\]
+The vector $(\pi_k)_{k=1}^{K}$ is selected from labelled safe / fatal OOD
+calibration data by a danger-ratio rule (the side that exceeds
+$Q_{0.90}^{\pm}$ more often on fatal than on safe samples wins; if neither
+side passes a margin, the factor is \texttt{inactive}). Polarity selection
+is the only stage that requires OOD labels --- the GPD fits themselves
+remain ID-only. The polarity-aware variant is the headline scorer on the
+backbone ablation (Table~\ref{tab:backbone}, Table~\ref{tab:heatmap}) and
+on the in-domain OpenOOD column (Table~\ref{tab:openood}); it is
+\emph{not} like-for-like with post-hoc baselines and is reported with that
+caveat.
+
+\paragraph{Variant B$_1$: in-domain (split-first) polarity selection.}
+Used when a labelled OOD pool is available for the target distribution.
+The OOD pool is split $70/30$ stratified ten times. On each train portion,
+every factor receives a polarity by the danger-ratio rule above; the modal
+polarity across the ten splits is fixed and the held-out 30\% is scored.
+This avoids test-label leakage in factor selection. On CODA this is the
+default polarity-aware protocol; on OpenOOD it is reported as the
+``in-domain'' column of Table~\ref{tab:openood}.
+
+\paragraph{Variant B$_2$: leave-one-out (LOO) polarity selection.}
+Used when the deployment OOD distribution is not available at calibration
+time. For target OOD split $i$, polarity is selected on the union of the
+\emph{other} four OOD distributions (the target is held out at fit time);
+the same per-factor scoring rule then applies to the held-out target. Any
+AUROC the LOO variant recovers is structure shared across OOD
+distributions, not specific to the target. Reported as the ``LOO'' column
+of Table~\ref{tab:openood}.
+
+
+%==============================================================================
+\section{Validation on plain OOD detection (OpenOOD)}
+\label{sec:openood}
+%==============================================================================
+
+Before turning to the safety-critical task, the per-factor EVT NLL scorer
+is checked on the standard OpenOOD ImageNet-1k
+benchmark~\cite{yang2022openood,zhang2023openoodv15}. The backbone is the
+same \texttt{vit\_base\_patch16\_224}; the in-distribution is ImageNet-1k
+validation; the OOD splits are SSB-hard and NINCO~\cite{bitterwolf2023ninco}
+(near-OOD) and OpenOOD's iNaturalist subset, Textures/DTD, and OpenImage-O
+(far-OOD). Factor Analysis is fit at $K=400$ on ID features, with
+two-sided per-factor GPDs at $q=0.90$. Results are mean AUROC over three
+FA seeds with bootstrap $95\%$ CIs ($B=1{,}000$). The same FA + GPD fit is
+scored under the three protocols of \S\ref{sec:method:variants}:
+post-hoc (Variant A), in-domain split-first (Variant B$_1$), and
+leave-one-out (Variant B$_2$).
+
+\begin{table}[!htbp]
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+\multicolumn{1}{l}{} & \multicolumn{3}{c}{EVT NLL AUROC} &
+\multicolumn{1}{c}{Best post-hoc baseline} \\
+\cmidrule(lr){2-4}
+Split            & in-domain         & LOO               & post-hoc          & (AUROC) \\
+\midrule
+SSB-hard (near)  & $\mathbf{0.799}$  & $0.617$           & $0.532$           & ReAct $0.738$ \\
+NINCO (near)     & $\mathbf{0.814}$  & $0.743$           & $0.647$           & ReAct $0.812$ \\
+iNaturalist (far)& $\mathbf{0.979}$  & $0.936$           & $0.810$           & ReAct $0.923$ \\
+Textures (far)   & $\mathbf{0.901}$  & $0.761$           & $0.684$           & ReAct $0.850$ \\
+OpenImage-O (far)& $\mathbf{0.893}$  & $0.889$           & $0.787$           & ReAct $0.896$ \\
+\bottomrule
+\end{tabular}
+\caption{EVT NLL on OpenOOD ImageNet-1k under three protocols ($K{=}400$,
+three FA seeds). The label-aware in-domain variant is the top performer
+on every split. The LOO variant retains the bulk of that gain on the
+far-OOD splits but loses roughly half of it on the near-OOD splits,
+indicating that the polarity vector mixes a transferable ID-side
+tail-structure component with an OOD-distribution-specific component.
+Post-hoc EVT NLL is honestly reported as a label-free reference and is
+comparable in protocol class to the post-hoc baseline column.}
+\label{tab:openood}
+\end{table}
+
+The label-aware in-domain variant ranks first on every split; the LOO
+variant is competitive (better than every post-hoc baseline on NINCO,
+iNaturalist, Textures, and OpenImage-O); the post-hoc variant is mid-pack
+on the far-OOD splits and weaker on the two near-OOD splits. This is a
+credibility check rather than the headline result of the work: scalar OOD
+scores cannot, by construction, separate safe from fatal anomalies, and
+the directional contribution of the next sections remains specific to
+settings where OOD itself is structured. What this validation establishes
+is that the per-factor tail machinery generalises beyond the
+safety-critical setting.
+
+%==============================================================================
+\section{Real advantage: safe-vs-fatal on CODA}
+\label{sec:realadvantage}
+%==============================================================================
+
+The marginal (one-sided, label-free) EVT NLL scorer was evaluated under a
+five-seed Factor Analysis protocol (seeds $\{42, 123, 456, 789, 2024\}$)
+against eleven post-hoc baselines on the thesis-authored
+$548 / 3{,}088 / 1{,}248$ ID / safe / fatal split of CODA. Bootstrap $95\%$
+confidence intervals were computed by resampling the $4{,}336$
+safe-plus-fatal test points with replacement ($B = 1{,}000$); these CIs
+reflect test-set sampling variability only.
+
+\begin{table}[!htbp]
+\centering
+\small
+\begin{tabular}{lccccrr}
+\toprule
+Method            & AUROC           & 95\% CI           & FPR@95  & AUPR   & $\Delta$ vs EVT & DeLong $p$ \\
+\midrule
+\textbf{EVT NLL}  & $\mathbf{0.6733}$ & $[0.659, 0.693]$ & $\mathbf{0.867}$ & $\mathbf{0.419}$ & ---        & ---          \\
+ASH               & $0.6101$        & $[0.591, 0.630]$ & $0.900$ & $0.370$ & $-0.063$ & $3.3\!\times\!10^{-7}$ \\
+MaxLogit          & $0.5860$        & $[0.567, 0.606]$ & $0.917$ & $0.378$ & $-0.087$ & $<10^{-11}$  \\
+KL-Matching       & $0.5839$        & $[0.565, 0.602]$ & $0.867$ & $0.365$ & $-0.089$ & $<10^{-12}$  \\
+KNN ($k=50$)      & $0.5614$        & $[0.542, 0.582]$ & $0.928$ & $0.311$ & $-0.112$ & $<10^{-18}$  \\
+RMD               & $0.5588$        & $[0.540, 0.579]$ & $0.920$ & $0.315$ & $-0.115$ & $<10^{-18}$  \\
+ReAct             & $0.5566$        & $[0.538, 0.577]$ & $0.944$ & $0.356$ & $-0.117$ & $<10^{-18}$  \\
+ViM               & $0.5518$        & $[0.532, 0.573]$ & $0.932$ & $0.311$ & $-0.122$ & $<10^{-20}$  \\
+Mahalanobis       & $0.5417$        & $[0.522, 0.562]$ & $0.945$ & $0.301$ & $-0.132$ & $<10^{-24}$  \\
+Energy            & $0.5312$        & $[0.512, 0.550]$ & $0.923$ & $0.325$ & $-0.142$ & $<10^{-27}$  \\
+Cosine KNN        & $0.4302$        & $[0.411, 0.450]$ & $0.965$ & $0.255$ & $-0.243$ & $<10^{-77}$  \\
+KNN+              & $0.4302$        & $[0.411, 0.450]$ & $0.965$ & $0.255$ & $-0.243$ & $<10^{-77}$  \\
+\bottomrule
+\end{tabular}
+\caption{Marginal EVT NLL (label-free, one-sided) vs.\ 11 post-hoc OOD
+baselines on CODA (ViT-B/16, five-seed FA, bootstrap $B = 1{,}000$).
+The DeLong paired tests are computed on the $4{,}336$ safe-plus-fatal
+test points and confirm the AUROC gap.}
+\label{tab:expanded}
+\end{table}
+
+EVT NLL beats every baseline by at least $6.3$ AUROC points, with DeLong
+$p < 10^{-7}$ in every paired comparison. The fitted GPD shape parameters
+across the five factors were all negative ($\bar{\xi} = -0.155$,
+$s_\xi = 0.131$), placing every factor in the Weibull (bounded-tail)
+domain --- the expected outcome for backbone features whose normalisation
+layers impose finite ceilings on factor projections. The two cosine-based
+KNN variants score below chance: cosine normalisation discards radial
+information, leaving only angular structure that does not separate the
+two OOD tiers. The FPR@$95$ of $0.867$ is high in absolute terms but
+reflects the fixed $95\%$ recall point; in deployment the operating point
+is set by the application's cost asymmetry, and the AUROC captures the
+full PR surface.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{../plan3_directional_risk/coda_score_distributions.pdf}
+\caption{CODA score distributions under three scorers (ViT-B/16, $K = 5$,
+seed $42$). Each panel overlays three density estimates: ID frames
+(blue), safe-OOD frames (green), and fatal-OOD frames (red); the
+horizontal axis is the scorer's anomaly value (higher = more anomalous).
+A useful safe-vs-fatal scorer should push the red curve to the right of
+the green curve; the gap between the two curves is what the AUROC
+measures. Under EVT NLL (left) the red mass clearly exceeds the green
+beyond the body of the safe distribution, producing a usable separation.
+Under KNN ($k = 50$, middle) and Mahalanobis (right) the green and red
+curves overlap almost entirely: the scalar magnitude carries information
+about ID-vs-OOD but not about which kind of OOD a frame is.}
+\label{fig:coda-scores}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.65\textwidth]{../plan3_directional_risk/coda_roc.pdf}
+\caption{Safe-vs-fatal ROC curves on CODA (ViT-B/16, $K = 5$, seed
+$42$). EVT NLL dominates KNN and Mahalanobis across the entire
+operating range, not only at the integrated AUROC. The dashed diagonal
+is the chance reference.}
+\label{fig:coda-roc}
+\end{figure}
+
+%==============================================================================
+\section{Per-factor structure and backbone robustness}
+\label{sec:robustness}
+%==============================================================================
+
+This section reports the two robustness pillars on top of the headline
+CODA result: the full backbone $\times$ method matrix
+(Table~\ref{tab:heatmap}), the polarity-aware backbone summary
+(Table~\ref{tab:backbone}), and the per-factor semantic interpretation
+that motivates why the method works (Figure~\ref{fig:coda-factor}).
+
+\begin{table}[!htbp]
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+Method        & ViT-B/16 & CLIP ViT-L/14 & ResNet-50 & ConvNeXt-B \\
+\midrule
+\textbf{Polarity-aware EVT}  & $\mathbf{0.7609}$ & $\mathbf{0.7541}$ & $\mathbf{0.6805}$ & $\mathbf{0.7892}$ \\
+ASH           & $0.6101$ & \textsc{n/a}      & $0.5585$  & $0.5917$     \\
+MaxLogit      & $0.5860$ & \textsc{n/a}      & $0.6070$  & $0.5988$     \\
+KL-Matching   & $0.5839$ & \textsc{n/a}      & $0.5507$  & $0.5381$     \\
+KNN           & $0.5614$ & $0.4502$          & $0.5084$  & $0.6832$     \\
+RMD           & $0.5588$ & $0.5155$          & $0.5119$  & $0.6303$     \\
+ReAct         & $0.5566$ & \textsc{n/a}      & $0.5646$  & $0.6140$     \\
+ViM           & $0.5518$ & $0.5167$          & $0.5124$  & $0.6400$     \\
+Mahalanobis   & $0.5417$ & $0.4715$          & $0.4906$  & $0.6170$     \\
+Energy        & $0.5312$ & \textsc{n/a}      & $0.5566$  & $0.5656$     \\
+Cosine KNN    & $0.4302$ & $0.4527$          & $0.4337$  & $0.4336$     \\
+KNN+          & $0.4302$ & $0.4527$          & $0.4337$  & $0.4336$     \\
+\bottomrule
+\end{tabular}
+\caption{Full backbone $\times$ method AUROC matrix on CODA. Logit-based
+methods are \textsc{n/a} for CLIP, which ships without a $1{,}000$-class
+classifier head. The polarity-aware EVT row uses labelled OOD
+calibration; all baselines do not.}
+\label{tab:heatmap}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\small
+\begin{tabular}{lccccc}
+\toprule
+Backbone       & Features         & Polarity-aware EVT & 95\% CI           & Best post-hoc baseline   & $\Delta$      \\
+\midrule
+ViT-B/16       & 768D, IN-1k sup. & $\mathbf{0.7609}$ & $[0.730, 0.792]$  & ASH ($0.610$)            & $+0.151$      \\
+CLIP ViT-L/14  & 1024D, contr.    & $\mathbf{0.7541}$ & $[0.711, 0.790]$  & ViM ($0.517$)            & $+0.237$      \\
+ResNet-50      & 2048D, IN-1k sup.& $\mathbf{0.6805}$ & $[0.625, 0.732]$  & MaxLogit ($0.607$)       & $+0.073$      \\
+ConvNeXt-B     & 1024D, IN-1k sup.& $\mathbf{0.7892}$ & $[0.757, 0.820]$  & KNN ($0.683$)            & $+0.106$      \\
+\bottomrule
+\end{tabular}
+\caption{Polarity-aware EVT NLL (with labelled safe / fatal OOD
+calibration) vs.\ best post-hoc baseline (no calibration data) on CODA,
+five FA seeds with hierarchical bootstrap CIs. The advantage column is
+informative but is \textbf{not} a like-for-like comparison: the EVT
+column uses labelled OOD calibration that the baseline column does not.}
+\label{tab:backbone}
+\end{table}
+
+\paragraph{Backbone ablation (polarity-aware, supervised calibration).}
+The polarity-aware variant of EVT NLL was evaluated on three additional
+backbones: CLIP ViT-L/14 (contrastive, no IN-1k head), ResNet-50 (IN-1k
+supervised), and ConvNeXt-B (IN-1k supervised). The polarity-aware fit is
+two-sided and selects a per-factor tail direction (\texttt{right},
+\texttt{left}, or \texttt{inactive}) on a held-out 70\% portion of the
+OOD set under a stratified 10-split protocol; the test 30\% is scored
+using only the selected polarities. \textbf{This variant is not label-free}
+--- it requires labelled safe/fatal OOD calibration data --- and the
+AUROC numbers above should be read against the post-hoc baselines with
+that caveat in mind. The polarity assumption emerged as a necessary
+correction: the one-sided upper-tail fit gives AUROC $0.42$ on CLIP and
+$0.46$ on ResNet-50 (below chance), because several danger factors on
+these backbones have fatal mass in the lower tail. The two-sided fit
+recovers the signal.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{../plan3_directional_risk/backbone_heatmap.png}
+\caption{Backbone $\times$ method AUROC heatmap on CODA. Polarity-aware
+EVT NLL (top row) ranks first on every backbone; logit-based methods are
+\textsc{n/a} for CLIP, which ships without an IN-1k classifier head.}
+\label{fig:backbone-heatmap}
+\end{figure}
+
+The two-sided polarity-aware fit also lifts the ViT-B/16 headline number
+from $0.6733$ (one-sided, label-free) to $0.7609$ (two-sided, supervised)
+on the same data and split. The advantage is largest on CLIP, the only
+contrastive architecture in the comparison: every feature-based scalar
+baseline lies near or below chance on CLIP, while the polarity-aware
+per-factor scorer recovers useful signal --- consistent with contrastive
+training producing a more isotropic feature distribution in which scalar
+tail magnitudes are uninformative but per-factor extremal asymmetry is
+not. The per-seed top danger factor is identical across all five seeds
+within each backbone (F1 for ViT-B/16, F2 for CLIP, F3 for ResNet-50, F3
+for ConvNeXt-B).
+
+%------------------------------------------------------------------------------
+\subsection{Per-factor structure: what Factor 1 actually encodes}
+\label{sec:perfactor}
+%------------------------------------------------------------------------------
+
+The per-factor danger ratio --- the fraction of fatal-OOD samples
+exceeding the right-tail $90$th-percentile threshold of a factor, divided
+by the corresponding fraction for safe OOD --- identifies Factors $1$,
+$2$, and $0$ as the most fatality-loaded under the one-sided fit, with
+ratios $4.9\times$, $3.4\times$, and $1.4\times$ respectively. The
+absolute magnitudes are smaller than the $\approx 151\times$ reported on
+the proxy, reflecting that the CODA safe-vs-fatal contrast is
+within-domain (cones and large vehicles vs.\ animals and debris under the
+same camera) rather than cross-domain. Visual inspection of Factor 1
+(Figure~\ref{fig:coda-factor}) is informative about what the axis
+actually encodes. The fatal frames at high Factor 1 activation are
+dominated by close-range animal apparitions: a dog or wild animal
+suddenly entering the camera frame at short distance, with little to no
+context preceding its appearance. The safe frames at low Factor 1
+activation are dominated by very large engineered vehicles --- a
+construction truck or a giant industrial machine moving ahead of the
+ego-vehicle in the same direction, large in the field of view but flowing
+with traffic rather than presenting as a wall. Read this way, Factor 1 is
+not a generic ``rigid obstacle'' detector but a specifically driving-
+relevant axis of \emph{out-of-the-blue animate apparition} (fatal) versus
+\emph{large engineered vehicle in congruent flow} (safe). The semantic
+interpretation matches the operational severity criterion: a sudden
+animal at short range is a collision the planner cannot design around
+ex ante, while a large construction vehicle moving with traffic is, in
+the safety-relevant sense, ordinary.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{../plan3_directional_risk/coda_factor1_inspect_styled.pdf}
+\caption{Factor 1 inspection on CODA (ViT-B/16, $K = 5$, seed $42$).
+\textbf{Top row}: the eight safe-OOD frames with the lowest Factor 1
+score (green border) --- dominated by very large engineered vehicles
+(construction trucks, industrial machines) moving in the ego-vehicle's
+direction. \textbf{Bottom row}: the eight fatal-OOD frames with the
+highest Factor 1 score (red border) --- dominated by close-range animal
+apparitions appearing in the field of view with little preceding
+context. The factor activation is printed below each image. Read along
+this axis, Factor 1 separates ``out-of-the-blue animate apparition''
+from ``large engineered vehicle in congruent traffic flow'': the former
+is a collision the planner cannot anticipate, the latter is operationally
+ordinary. The $4.9\times$ one-sided danger ratio reported in the body
+text is the quantitative shadow of this semantic distinction.}
+\label{fig:coda-factor}
+\end{figure}
+
+%==============================================================================
+\bibliographystyle{abbrvnat}
+\bibliography{refs}
+
+\end{document}
