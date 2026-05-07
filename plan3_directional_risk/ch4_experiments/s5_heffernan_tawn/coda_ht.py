@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import argparse
 import pickle
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
@@ -40,8 +41,10 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-CACHE_DIR = Path(__file__).parent / "cache"
-OUT_DIR   = Path(__file__).parent
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from plan3_directional_risk.src._paths import CACHE_DIR, FIGURES_DIR
+
+OUT_DIR = FIGURES_DIR
 
 
 # ---------------------------------------------------------------------------

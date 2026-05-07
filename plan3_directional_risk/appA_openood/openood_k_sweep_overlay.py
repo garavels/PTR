@@ -18,22 +18,23 @@ import numpy as np
 from sklearn.decomposition import FactorAnalysis
 from sklearn.metrics import roc_auc_score
 
-sys.path.insert(0, str(Path(__file__).parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from plan3_directional_risk.eval_utils import (
+from plan3_directional_risk.src.eval_utils import (
     fit_per_factor_gpd_two_sided,
     evt_nll_two_sided,
     mahalanobis_diag,
 )
-from plan3_directional_risk.baselines import react_score
-from plan3_directional_risk.openood_data import OPENOOD_SPLITS
+from plan3_directional_risk.src.baselines import react_score
+from plan3_directional_risk.src.openood_data import OPENOOD_SPLITS
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-OUT_DIR = Path(__file__).parent
-CACHE_DIR = OUT_DIR / "cache"
+from plan3_directional_risk.src._paths import CACHE_DIR, FIGURES_DIR
+
+OUT_DIR = FIGURES_DIR
 
 K_VALUES = [5, 10, 15, 25, 50, 100, 200, 400, 768]
 SEED = 42

@@ -15,6 +15,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -23,8 +24,10 @@ import matplotlib.gridspec as gridspec
 from datasets import load_dataset
 from sklearn.decomposition import FactorAnalysis
 
-CACHE_DIR = Path(__file__).parent / "cache"
-OUT_DIR   = Path(__file__).parent
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from plan3_directional_risk.src._paths import CACHE_DIR, FIGURES_DIR
+
+OUT_DIR = FIGURES_DIR
 
 N_ID   = 5000
 N_OOD  = 5000

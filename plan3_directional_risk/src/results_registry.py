@@ -5,7 +5,7 @@ Every experiment saves its config + metrics to a JSON file.
 Figures can re-render from cached results without re-computing.
 
 Usage:
-    from plan3_directional_risk.results_registry import save_result, load_result
+    from plan3_directional_risk.src.results_registry import save_result, load_result
 
     save_result("coda_full_eval", {"seed": 42, "K": 5}, {"auroc": 0.67, ...})
     result = load_result("coda_full_eval")  # latest
@@ -18,7 +18,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-RESULTS_DIR = Path(__file__).parent / "results"
+from ._paths import RESULTS_DIR
 
 
 def _serialise(obj: Any) -> Any:

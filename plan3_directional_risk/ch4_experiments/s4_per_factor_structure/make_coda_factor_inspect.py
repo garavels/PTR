@@ -14,16 +14,17 @@ from PIL import Image
 from pathlib import Path
 from sklearn.decomposition import FactorAnalysis
 
-sys.path.insert(0, "/Users/vittoriogaravelli/GitHub/GitHub/tesi")
-from plan3_directional_risk.coda_pipeline import split_coda
-from plan3_directional_risk.eval_utils import load_coda_features
-from plan3_directional_risk.thesis_style import (
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from plan3_directional_risk.src.coda_pipeline import split_coda
+from plan3_directional_risk.src.eval_utils import load_coda_features
+from plan3_directional_risk.src.thesis_style import (
     apply,
     C_FATAL, C_SAFE,
 )
+from plan3_directional_risk.src._paths import FIGURES_DIR, REPO_ROOT
 apply()
 
-CODA_DIR = Path("/Users/vittoriogaravelli/GitHub/GitHub/tesi/data/coda")
+CODA_DIR = REPO_ROOT / "data" / "coda"
 FACTOR_IDX = 1       # Factor 1 is the top danger axis for ViT-B/16
 N_IMAGES   = 8       # images per row
 DANGER_RATIO = 1.89  # from backbone ablation JSON
@@ -176,8 +177,7 @@ for col, (path, score) in enumerate(fatal_selected):
                   labelpad=2, ha="center")
 
 # ── save ─────────────────────────────────────────────────────────────────────
-base = ("/Users/vittoriogaravelli/GitHub/GitHub/tesi/"
-        "plan3_directional_risk/coda_factor1_inspect_styled")
+base = str(FIGURES_DIR / "coda_factor1_inspect_styled")
 fig.savefig(base + ".pdf", dpi=200, bbox_inches="tight")
 fig.savefig(base + ".png", dpi=200, bbox_inches="tight")
 print(f"Saved {base}.pdf and {base}.png")

@@ -6,7 +6,7 @@ Five seeds for multi-seed experiments; set_seeds() configures
 numpy, torch, and CUDA in one call.
 
 Usage:
-    from plan3_directional_risk.seed_registry import SEEDS, set_seeds
+    from plan3_directional_risk.src.seed_registry import SEEDS, set_seeds
     for seed in SEEDS:
         set_seeds(seed)
         # ... run experiment ...

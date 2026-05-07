@@ -4,6 +4,8 @@ distributions for the three CODA tiers (ViT-B/16, K=5, seed 42).
 """
 
 import sys
+from pathlib import Path
+
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy import stats
@@ -11,15 +13,16 @@ from scipy.stats import gaussian_kde
 from sklearn.decomposition import FactorAnalysis
 from sklearn.metrics import roc_auc_score
 
-sys.path.insert(0, "/Users/vittoriogaravelli/GitHub/GitHub/tesi")
-from plan3_directional_risk.eval_utils import (
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from plan3_directional_risk.src._paths import FIGURES_DIR
+from plan3_directional_risk.src.eval_utils import (
     load_coda_features,
     fit_per_factor_gpd,
     evt_nll,
     knn_score,
     mahalanobis_diag,
 )
-from plan3_directional_risk.thesis_style import (
+from plan3_directional_risk.src.thesis_style import (
     apply, style_ax, legend as style_legend,
     C_FATAL, C_SAFE, C_ID,
     ALPHA_FILL,
@@ -122,7 +125,7 @@ plot_kde_panel(ax_maha, id_maha, safe_maha, fatal_maha,
                "Mahalanobis Score Distribution", auroc_maha, show_ylabel=False)
 
 # ── save ─────────────────────────────────────────────────────────────────────
-base = "/Users/vittoriogaravelli/GitHub/GitHub/tesi/plan3_directional_risk/coda_score_distributions"
+base = str(FIGURES_DIR / "coda_score_distributions")
 fig.savefig(base + ".pdf", dpi=300, bbox_inches="tight")
 fig.savefig(base + ".png", dpi=300, bbox_inches="tight")
 print(f"Saved {base}.pdf and {base}.png")

@@ -7,20 +7,23 @@ fig:coda-roc.
 """
 
 import sys
+from pathlib import Path
+
 import numpy as np
 import matplotlib.pyplot as plt
 from sklearn.decomposition import FactorAnalysis
 from sklearn.metrics import roc_curve, roc_auc_score
 
-sys.path.insert(0, "/Users/vittoriogaravelli/GitHub/GitHub/tesi")
-from plan3_directional_risk.eval_utils import (
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from plan3_directional_risk.src._paths import FIGURES_DIR
+from plan3_directional_risk.src.eval_utils import (
     load_coda_features,
     fit_per_factor_gpd,
     evt_nll,
     knn_score,
     mahalanobis_diag,
 )
-from plan3_directional_risk.thesis_style import (
+from plan3_directional_risk.src.thesis_style import (
     apply, style_ax, legend as style_legend,
     C_FATAL, C_SAFE, C_ID,
 )
@@ -82,8 +85,8 @@ ax.set_title("CODA: safe-vs-fatal ROC (ViT-B/16, $K{=}5$)")
 style_ax(ax)
 style_legend(ax, loc="lower right", frameon=False)
 
-out_pdf = "/Users/vittoriogaravelli/GitHub/GitHub/tesi/plan3_directional_risk/coda_roc.pdf"
-out_png = "/Users/vittoriogaravelli/GitHub/GitHub/tesi/plan3_directional_risk/coda_roc.png"
+out_pdf = str(FIGURES_DIR / "coda_roc.pdf")
+out_png = str(FIGURES_DIR / "coda_roc.png")
 plt.tight_layout()
 plt.savefig(out_pdf, bbox_inches="tight")
 plt.savefig(out_png, dpi=200, bbox_inches="tight")

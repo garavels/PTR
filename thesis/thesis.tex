@@ -110,7 +110,15 @@ space a test input is extreme in. The method fits independent Generalised
 Pareto Distributions (GPDs) to each Factor Analysis axis --- a
 \emph{per-factor marginal} construction, not a joint tail model --- and
 aggregates the per-factor negative log-likelihoods into a single anomaly
-score. Two variants are studied: a label-free one-sided marginal scorer,
+score. A scalar score is direction-blind only when its construction is
+direction-equivariant: Mahalanobis squares and sums every coordinate
+symmetrically, so directional information is destroyed before the scalar is
+produced; the per-factor EVT NLL fits a separate GPD per axis and aggregates
+direction-specific tail contributions, so the scalar inherits the directional
+structure of its constituent terms. The relevant distinction is therefore
+not whether the anomaly score is scalar, but whether the operations
+producing it are direction-equivariant or direction-specific. Two variants
+are studied: a label-free one-sided marginal scorer,
 and a polarity-aware two-sided extension that requires labelled safe / fatal
 OOD calibration data. The framework is evaluated on a thesis-authored
 severity split of the CODA driving corpus, with a small-scale proxy
@@ -509,10 +517,10 @@ Factor 3 separates organic textures from engineered structure, lending
 \emph{post-hoc} support to the proxy assumption. This experiment is
 presented as proxy evidence only; the operational claim rests on CODA.
 
-\IfFileExists{../plan3_directional_risk/factor3_inspect.pdf}{%
+\IfFileExists{../plan3_directional_risk/figures/factor3_inspect.pdf}{%
     \begin{figure}[!htbp]
         \centering
-        \includegraphics[width=\textwidth]{../plan3_directional_risk/factor3_inspect.pdf}
+        \includegraphics[width=\textwidth]{../plan3_directional_risk/figures/factor3_inspect.pdf}
         \caption{Proxy Factor 3 inspection (ViT-B/16, $K = 5$). Top
         row: top-activating iNaturalist (safe-OOD proxy) frames; bottom
         row: top-activating OpenImage-O (fatal-OOD proxy) frames. The
@@ -543,7 +551,7 @@ carries annotations from multiple tiers, the highest severity wins.
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{../plan3_directional_risk/coda_dataset_overview.pdf}
+\includegraphics[width=\textwidth]{../plan3_directional_risk/figures/coda_dataset_overview.pdf}
 \caption{CODA severity split (thesis-authored). \textbf{Left}: frame counts
 across the three tiers. \textbf{Right}: tier definitions under the
 operational severity criterion.}
@@ -618,7 +626,7 @@ finite-sample noise in mid-$K$ factors at $n_{\mathrm{ID}} = 548$.
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{../plan3_directional_risk/coda_score_distributions.pdf}
+\includegraphics[width=\textwidth]{../plan3_directional_risk/figures/coda_score_distributions.pdf}
 \caption{CODA score distributions under three scorers (ViT-B/16, $K = 5$,
 seed $42$). Each panel overlays three density estimates: ID frames
 (blue), safe-OOD frames (green), and fatal-OOD frames (red); the
@@ -635,7 +643,7 @@ about ID-vs-OOD but not about which kind of OOD a frame is.}
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.65\textwidth]{../plan3_directional_risk/coda_roc.pdf}
+\includegraphics[width=0.65\textwidth]{../plan3_directional_risk/figures/coda_roc.pdf}
 \caption{Safe-vs-fatal ROC curves on CODA (ViT-B/16, $K = 5$, seed
 $42$). EVT NLL dominates KNN and Mahalanobis across the entire
 operating range, not only at the integrated AUROC. The dashed diagonal
@@ -676,7 +684,7 @@ the safety-relevant sense, ordinary.
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{../plan3_directional_risk/coda_factor1_inspect_styled.pdf}
+\includegraphics[width=\textwidth]{../plan3_directional_risk/figures/coda_factor1_inspect_styled.pdf}
 \caption{Factor 1 inspection on CODA (ViT-B/16, $K = 5$, seed $42$).
 \textbf{Top row}: the eight safe-OOD frames with the lowest Factor 1
 score (green border) --- dominated by very large engineered vehicles
@@ -830,7 +838,7 @@ column uses labelled OOD calibration that the baseline column does not.}
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{../plan3_directional_risk/backbone_heatmap.png}
+\includegraphics[width=\textwidth]{../plan3_directional_risk/figures/backbone_heatmap.png}
 \caption{Backbone $\times$ method AUROC heatmap on CODA. Polarity-aware
 EVT NLL (top row) ranks first on every backbone; logit-based methods are
 \textsc{n/a} for CLIP, which ships without an IN-1k classifier head.}
@@ -1070,10 +1078,10 @@ at $K{\in}[400, 768]$. We adopt $K{=}400$ as the headline configuration
 (at $K{=}768$ roughly 300 factors fail the GPD fit due to insufficient
 tail mass).
 
-\IfFileExists{../plan3_directional_risk/openood_k_sweep_overlay.pdf}{%
+\IfFileExists{../plan3_directional_risk/figures/openood_k_sweep_overlay.pdf}{%
     \begin{figure}[!htbp]
         \centering
-        \includegraphics[width=0.96\textwidth]{../plan3_directional_risk/openood_k_sweep_overlay.pdf}
+        \includegraphics[width=0.96\textwidth]{../plan3_directional_risk/figures/openood_k_sweep_overlay.pdf}
         \caption{Polarity-free EVT NLL AUROC vs.\ FA factor budget $K$,
         across the five OpenOOD splits. Left: absolute AUROC with the
         full-$768$D Mahalanobis reference (dotted). Right: $\Delta$ AUROC
@@ -1138,10 +1146,10 @@ ID-side tail-structure signal shared across OOD distributions) and an
 OOD-distribution-specific component (fit to the particular calibration
 pool); the latter dominates on near-OOD and the former on far-OOD.
 
-\IfFileExists{../plan3_directional_risk/openood_polarity_transfer_K400.pdf}{%
+\IfFileExists{../plan3_directional_risk/figures/openood_polarity_transfer_K400.pdf}{%
     \begin{figure}[!htbp]
         \centering
-        \includegraphics[width=0.78\textwidth]{../plan3_directional_risk/openood_polarity_transfer_K400.pdf}
+        \includegraphics[width=0.78\textwidth]{../plan3_directional_risk/figures/openood_polarity_transfer_K400.pdf}
         \caption{Cross-split polarity-transfer matrix at $K{=}400$. Cell
         $(r, c)$: AUROC scored on column $c$ when polarity is fit on
         row $r$. Bold diagonal: in-domain; off-diagonal: transfer.}
@@ -1335,7 +1343,7 @@ ConvNeXt-B     & right & right & right & right & right & $5.0$       \\
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.95\textwidth]{../plan3_directional_risk/backbone_danger_comparison.png}
+\includegraphics[width=0.95\textwidth]{../plan3_directional_risk/figures/backbone_danger_comparison.png}
 \caption{Per-backbone top-factor danger ratios (fatal-to-safe two-sided
 exceedance ratio per factor). The top danger factor is identical across
 all five FA seeds within each backbone.}

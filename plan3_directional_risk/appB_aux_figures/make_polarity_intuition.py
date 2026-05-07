@@ -4,14 +4,17 @@ Generate publication-quality figure illustrating one-sided vs two-sided
 """
 
 import sys
+from pathlib import Path
+
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
 from scipy import stats
 from scipy.stats import genpareto
 
-sys.path.insert(0, '/Users/vittoriogaravelli/GitHub/GitHub/tesi')
-from plan3_directional_risk.thesis_style import (
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from plan3_directional_risk.src._paths import FIGURES_DIR
+from plan3_directional_risk.src.thesis_style import (
     apply, style_ax, legend as style_legend,
     C_FATAL, C_SAFE, C_ID, C_THRESH, C_MISSED, C_TEXT,
     ALPHA_FILL, ALPHA_HIST,
@@ -181,7 +184,7 @@ draw_panel(axes[1], two_sided=True,
 fig.supxlabel("Factor score", fontsize=10, y=-0.01)
 
 # ── save ─────────────────────────────────────────────────────────────────────
-base = "/Users/vittoriogaravelli/GitHub/GitHub/tesi/plan3_directional_risk/polarity_intuition"
+base = str(FIGURES_DIR / "polarity_intuition")
 fig.savefig(base + ".pdf", dpi=300, bbox_inches="tight")
 fig.savefig(base + ".png", dpi=300, bbox_inches="tight")
 print(f"Saved {base}.pdf and {base}.png")

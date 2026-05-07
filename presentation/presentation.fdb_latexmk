@@ -1,18 +1,17 @@
 # Fdb version 4
-["bibtex presentation"] 1777950293.96322 "presentation.aux" "presentation.bbl" "presentation" 1777950294.80106 0
+["bibtex presentation"] 1778183954.91248 "presentation.aux" "presentation.bbl" "presentation" 1778183955.89942 0
   "./refs.bib" 1777947904.01549 14718 401ce4c41047c5cf230386d6aa9fb2b1 ""
   "/usr/local/texlive/2024/texmf-dist/bibtex/bst/natbib/abbrvnat.bst" 1233624470 26532 66bed5cc59495faaa3f9ae9af9fa5e42 ""
-  "presentation.aux" 1777950294.58445 11820 566e8a9a9b4aef5640ea6dbff82b2c02 "pdflatex"
+  "presentation.aux" 1778183955.61377 11820 e746431e8dc1a8263c9e20e86ad8b344 "pdflatex"
   (generated)
   "presentation.bbl"
   "presentation.blg"
   (rewritten before read)
-["pdflatex"] 1777950294.03135 "/Users/vittoriogaravelli/GitHub/GitHub/tesi/presentation/presentation.tex" "presentation.pdf" "presentation" 1777950294.80118 0
-  "../plan3_directional_risk/backbone_heatmap.png" 1776640598.77139 133610 0d74d6d3c167ab93e87ca2b514196416 ""
-  "../plan3_directional_risk/coda_factor1_inspect_styled.pdf" 1776982688.26525 1365469 fcec1bdcb54c544834beda07a1ae138a ""
-  "../plan3_directional_risk/coda_roc.pdf" 1777510786.86323 263785 1b1cd920655d60311d949851f61fee10 ""
-  "../plan3_directional_risk/coda_score_distributions.pdf" 1776982679.59891 221505 a717fd4f3fc39bd2e8435d1b775f1945 ""
-  "/Users/vittoriogaravelli/GitHub/GitHub/tesi/presentation/presentation.tex" 1777950292.6247 29427 ae19ac6630a5f9877396025e51f6e2fb ""
+["pdflatex"] 1778183955.01213 "presentation.tex" "presentation.pdf" "presentation" 1778183955.89955 0
+  "../plan3_directional_risk/figures/backbone_heatmap.png" 1776640598.77139 133610 0d74d6d3c167ab93e87ca2b514196416 ""
+  "../plan3_directional_risk/figures/coda_factor1_inspect_styled.pdf" 1778183909.87624 1365469 5fd825f866656ada2ac95abb7e69c0e0 ""
+  "../plan3_directional_risk/figures/coda_roc.pdf" 1778183908.89978 263785 cffb9d82cdee68d4ab582b417c771ebe ""
+  "../plan3_directional_risk/figures/coda_score_distributions.pdf" 1778183909.27515 221505 f27b031667fcad4e6e3f375ce5b2ad3a ""
   "/usr/local/texlive/2024/texmf-dist/fonts/enc/dvips/lm/lm-ec.enc" 1254269338 2375 baa924870cfb487815765f9094cf3728 ""
   "/usr/local/texlive/2024/texmf-dist/fonts/enc/dvips/lm/lm-mathex.enc" 1202520719 3486 c7eadf5dcc57b3b2d11736679f6636ba ""
   "/usr/local/texlive/2024/texmf-dist/fonts/enc/dvips/lm/lm-mathit.enc" 1202520719 2405 5dcf2c1b967ee25cc46c58cd52244aed ""
@@ -176,10 +175,10 @@
   "/usr/local/texlive/2024/texmf-var/fonts/map/pdftex/updmap/pdftex.map" 1735409156.8561 5467645 128b85b7cde5f5edc5cb7f1dd7ff8736 ""
   "/usr/local/texlive/2024/texmf-var/web2c/pdftex/pdflatex.fmt" 1735409138 8221434 a6d7070ccb558e6873a3ed5fd3838b1b ""
   "/usr/local/texlive/2024/texmf.cnf" 1710266656 577 e590dabc9e28c5b61546e15f63eebcdf ""
-  "presentation.aux" 1777950294.58445 11820 566e8a9a9b4aef5640ea6dbff82b2c02 "pdflatex"
-  "presentation.bbl" 1777950294.02941 1379 e8519e2d917533e42b084c91fa37572e "bibtex presentation"
-  "presentation.out" 1777950294.58565 2437 268110a8896fdf685300eca3a3d215f7 "pdflatex"
-  "presentation.tex" 1777950292.6247 29427 ae19ac6630a5f9877396025e51f6e2fb ""
+  "presentation.aux" 1778183955.61377 11820 e746431e8dc1a8263c9e20e86ad8b344 "pdflatex"
+  "presentation.bbl" 1778183955.00998 1391 4d2f25158e01883255403228760e0add "bibtex presentation"
+  "presentation.out" 1778183955.61495 2437 268110a8896fdf685300eca3a3d215f7 "pdflatex"
+  "presentation.tex" 1778183664.02445 30043 3dbbf0223ffe99ddb5e7d89aeb324ce7 ""
   (generated)
   "presentation.aux"
   "presentation.log"

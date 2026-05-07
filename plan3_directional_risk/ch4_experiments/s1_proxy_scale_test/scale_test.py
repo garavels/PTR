@@ -24,6 +24,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -39,10 +40,12 @@ from scipy import stats
 import matplotlib.pyplot as plt
 import matplotlib.ticker as mticker
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from plan3_directional_risk.src._paths import CACHE_DIR, FIGURES_DIR
+
 IMAGENET_MEAN = (0.485, 0.456, 0.406)
 IMAGENET_STD  = (0.229, 0.224, 0.225)
-CACHE_DIR = Path(__file__).parent / "cache"
-OUT_DIR   = Path(__file__).parent
+OUT_DIR = FIGURES_DIR
 
 
 # ---------------------------------------------------------------------------

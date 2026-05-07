@@ -30,7 +30,7 @@ Feature loading:
     load_coda_features     — load cached CODA ViT-Base features
 
 Usage:
-    from plan3_directional_risk.eval_utils import (
+    from plan3_directional_risk.src.eval_utils import (
         fit_per_factor_gpd, evt_nll, mahalanobis_diag, knn_score,
         bootstrap_auroc_ci, delong_test, fpr_at_tpr,
         compute_aupr, compute_aurc,
@@ -39,14 +39,12 @@ Usage:
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import numpy as np
 from scipy import stats
 from sklearn.metrics import roc_auc_score, roc_curve, precision_recall_curve, auc
 from sklearn.neighbors import NearestNeighbors
 
-CACHE_DIR = Path(__file__).parent / "cache"
+from ._paths import CACHE_DIR
 
 
 # ---------------------------------------------------------------------------

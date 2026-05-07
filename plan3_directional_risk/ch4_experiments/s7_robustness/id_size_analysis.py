@@ -36,23 +36,25 @@ import numpy as np
 from sklearn.decomposition import FactorAnalysis
 from sklearn.metrics import roc_auc_score
 
-sys.path.insert(0, str(Path(__file__).parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
-from plan3_directional_risk.eval_utils import (
+from plan3_directional_risk.src.eval_utils import (
     load_coda_features,
     fit_per_factor_gpd,
     evt_nll,
     mahalanobis_diag,
     fpr_at_tpr,
 )
-from plan3_directional_risk.seed_registry import set_seeds
-from plan3_directional_risk.results_registry import save_result
+from plan3_directional_risk.src.seed_registry import set_seeds
+from plan3_directional_risk.src.results_registry import save_result
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-OUT_DIR = Path(__file__).parent
+from plan3_directional_risk.src._paths import FIGURES_DIR
+
+OUT_DIR = FIGURES_DIR
 
 
 def _save(fig, stem: str):

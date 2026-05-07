@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -24,9 +25,10 @@ import matplotlib.gridspec as gridspec
 from PIL import Image
 from sklearn.decomposition import FactorAnalysis
 
-REPO_ROOT = Path(__file__).parent.parent
-CACHE_DIR = Path(__file__).parent / "cache"
-OUT_DIR   = Path(__file__).parent
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from plan3_directional_risk.src._paths import CACHE_DIR, FIGURES_DIR, REPO_ROOT
+
+OUT_DIR = FIGURES_DIR
 
 NORMAL = {1,2,3,4,5,6,7,8,9,10,25,26}
 SAFE   = {11,12,13,14,15,16,19,20,23,24}

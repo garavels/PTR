@@ -4,11 +4,14 @@ Two sub-panels: bar chart of split sizes (left) + semantic tier definitions (rig
 """
 
 import sys
+from pathlib import Path
+
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
 
-sys.path.insert(0, '/Users/vittoriogaravelli/GitHub/GitHub/tesi')
-from plan3_directional_risk.thesis_style import (
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from plan3_directional_risk.src._paths import FIGURES_DIR
+from plan3_directional_risk.src.thesis_style import (
     apply, style_ax,
     C_FATAL, C_SAFE, C_ID,
 )
@@ -90,7 +93,7 @@ for (color, label, desc), y in zip(bullet_data, row_y):
     )
 
 # ── save ─────────────────────────────────────────────────────────────────────
-base = "/Users/vittoriogaravelli/GitHub/GitHub/tesi/plan3_directional_risk/coda_dataset_overview"
+base = str(FIGURES_DIR / "coda_dataset_overview")
 fig.savefig(base + ".pdf", dpi=300, bbox_inches="tight")
 fig.savefig(base + ".png", dpi=300, bbox_inches="tight")
 print(f"Saved {base}.pdf and {base}.png")

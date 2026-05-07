@@ -43,7 +43,7 @@ from PIL import Image
 from scipy.ndimage import gaussian_filter, uniform_filter
 
 # ── paths ────────────────────────────────────────────────────────────────────
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parents[2]
 NUSCENES_ROOT = REPO_ROOT / "data" / "nuscenes"
 CORRUPTED_ROOT = REPO_ROOT / "data" / "nuscenes_corrupted"
 MANIFEST_DIR = REPO_ROOT / "plan3_directional_risk" / "cache" / "manifests"

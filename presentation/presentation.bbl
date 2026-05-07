@@ -5,18 +5,24 @@
   \providecommand{\doi}[1]{doi: #1}\else
   \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
 
-\bibitem[Bitterwolf et~al.(2023)Bitterwolf, M{\"u}ller, and Hein]{bitterwolf2023ninco}
+\bibitem[Bitterwolf et~al.(2023)Bitterwolf, M{\"u}ller, and
+  Hein]{bitterwolf2023ninco}
 J.~Bitterwolf, M.~M{\"u}ller, and M.~Hein.
-\newblock In or out? fixing {ImageNet} out-of-distribution detection evaluation.
+\newblock In or out? fixing {ImageNet} out-of-distribution detection
+  evaluation.
 \newblock In \emph{ICML}, 2023.
 
-\bibitem[Yang et~al.(2022)Yang, Wang, Zou, Zhou, Ding, Peng, Wang, Chen, Li, Sun, Du, Zhou, Zhang, Hendrycks, Li, and Liu]{yang2022openood}
-J.~Yang, P.~Wang, D.~Zou, Z.~Zhou, K.~Ding, W.~Peng, H.~Wang, G.~Chen, B.~Li, Y.~Sun, X.~Du, K.~Zhou, W.~Zhang, D.~Hendrycks, Y.~Li, and Z.~Liu.
+\bibitem[Yang et~al.(2022)Yang, Wang, Zou, Zhou, Ding, Peng, Wang, Chen, Li,
+  Sun, Du, Zhou, Zhang, Hendrycks, Li, and Liu]{yang2022openood}
+J.~Yang, P.~Wang, D.~Zou, Z.~Zhou, K.~Ding, W.~Peng, H.~Wang, G.~Chen, B.~Li,
+  Y.~Sun, X.~Du, K.~Zhou, W.~Zhang, D.~Hendrycks, Y.~Li, and Z.~Liu.
 \newblock {OpenOOD}: Benchmarking generalized out-of-distribution detection.
 \newblock In \emph{NeurIPS Datasets \& Benchmarks}, 2022.
 
-\bibitem[Zhang et~al.(2024)Zhang, Yang, Wang, Wang, Lin, Zhang, Sun, Du, Zhou, Zhang, Li, Liu, and Chen]{zhang2023openoodv15}
-J.~Zhang, J.~Yang, P.~Wang, H.~Wang, Y.~Lin, H.~Zhang, Y.~Sun, X.~Du, K.~Zhou, W.~Zhang, Y.~Li, Z.~Liu, and Y.~Chen.
+\bibitem[Zhang et~al.(2024)Zhang, Yang, Wang, Wang, Lin, Zhang, Sun, Du, Zhou,
+  Zhang, Li, Liu, and Chen]{zhang2023openoodv15}
+J.~Zhang, J.~Yang, P.~Wang, H.~Wang, Y.~Lin, H.~Zhang, Y.~Sun, X.~Du, K.~Zhou,
+  W.~Zhang, Y.~Li, Z.~Liu, and Y.~Chen.
 \newblock {OpenOOD} v1.5: Enhanced benchmark for out-of-distribution detection.
 \newblock \emph{Journal of Data-centric Machine Learning Research}, 2024.
 \newblock Earlier technical report 2023.

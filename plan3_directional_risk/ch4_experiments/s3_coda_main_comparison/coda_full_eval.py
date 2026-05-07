@@ -31,9 +31,9 @@ from sklearn.decomposition import FactorAnalysis
 from torch.utils.data import DataLoader, Dataset
 from torchvision import transforms
 
-sys.path.insert(0, str(Path(__file__).parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
-from plan3_directional_risk.eval_utils import (
+from plan3_directional_risk.src.eval_utils import (
     load_coda_features,
     fit_per_factor_gpd,
     evt_nll,
@@ -45,7 +45,7 @@ from plan3_directional_risk.eval_utils import (
     bootstrap_auroc_ci,
     delong_test,
 )
-from plan3_directional_risk.baselines import (
+from plan3_directional_risk.src.baselines import (
     vim_score,
     relative_mahalanobis,
     knn_plus_score,
@@ -56,16 +56,15 @@ from plan3_directional_risk.baselines import (
     ash_score,
     kl_matching_score,
 )
-from plan3_directional_risk.seed_registry import SEEDS, set_seeds
-from plan3_directional_risk.results_registry import save_result
+from plan3_directional_risk.src.seed_registry import SEEDS, set_seeds
+from plan3_directional_risk.src.results_registry import save_result
+from plan3_directional_risk.src._paths import CACHE_DIR, FIGURES_DIR, REPO_ROOT
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-REPO_ROOT = Path(__file__).parent.parent
-OUT_DIR   = Path(__file__).parent
-CACHE_DIR = OUT_DIR / "cache"
+OUT_DIR = FIGURES_DIR
 
 IMAGENET_MEAN = (0.485, 0.456, 0.406)
 IMAGENET_STD  = (0.229, 0.224, 0.225)

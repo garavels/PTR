@@ -79,7 +79,16 @@ scene) or a fatal one (e.g., the sudden appearance of a physical obstacle with
 no precedent in the training distribution). The foundational assumption of
 this work is that \textbf{direction in latent space is causally relevant to
 safety}, and therefore that any detection procedure which discards directional
-information is structurally incomplete for safety-critical deployment.
+information is structurally incomplete for safety-critical deployment. A
+scalar score is direction-blind only when its construction is
+direction-equivariant: Mahalanobis squares and sums every coordinate
+symmetrically, so directional information is destroyed before the scalar is
+produced; the per-factor EVT NLL developed below fits a separate GPD per
+axis and aggregates direction-specific tail contributions, so the scalar
+inherits the directional structure of its constituent terms. The relevant
+distinction is therefore not whether the anomaly score is scalar, but
+whether the operations producing it are direction-equivariant or
+direction-specific.
 
 The second assumption concerns the structure of latent representations
 produced by large pretrained vision transformers. The $768$-dimensional
@@ -378,7 +387,7 @@ full PR surface.
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{../plan3_directional_risk/coda_score_distributions.pdf}
+\includegraphics[width=\textwidth]{../plan3_directional_risk/figures/coda_score_distributions.pdf}
 \caption{CODA score distributions under three scorers (ViT-B/16, $K = 5$,
 seed $42$). Each panel overlays three density estimates: ID frames
 (blue), safe-OOD frames (green), and fatal-OOD frames (red); the
@@ -395,7 +404,7 @@ about ID-vs-OOD but not about which kind of OOD a frame is.}
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.65\textwidth]{../plan3_directional_risk/coda_roc.pdf}
+\includegraphics[width=0.65\textwidth]{../plan3_directional_risk/figures/coda_roc.pdf}
 \caption{Safe-vs-fatal ROC curves on CODA (ViT-B/16, $K = 5$, seed
 $42$). EVT NLL dominates KNN and Mahalanobis across the entire
 operating range, not only at the integrated AUROC. The dashed diagonal
@@ -481,7 +490,7 @@ recovers the signal.
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{../plan3_directional_risk/backbone_heatmap.png}
+\includegraphics[width=\textwidth]{../plan3_directional_risk/figures/backbone_heatmap.png}
 \caption{Backbone $\times$ method AUROC heatmap on CODA. Polarity-aware
 EVT NLL (top row) ranks first on every backbone; logit-based methods are
 \textsc{n/a} for CLIP, which ships without an IN-1k classifier head.}
@@ -533,7 +542,7 @@ the safety-relevant sense, ordinary.
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{../plan3_directional_risk/coda_factor1_inspect_styled.pdf}
+\includegraphics[width=\textwidth]{../plan3_directional_risk/figures/coda_factor1_inspect_styled.pdf}
 \caption{Factor 1 inspection on CODA (ViT-B/16, $K = 5$, seed $42$).
 \textbf{Top row}: the eight safe-OOD frames with the lowest Factor 1
 score (green border) --- dominated by very large engineered vehicles

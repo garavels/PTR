@@ -1,6 +1,7 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2024) (preloaded format=pdflatex 2024.12.28)  29 APR 2026 18:01
+This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2024) (preloaded format=pdflatex 2024.12.28)  7 MAY 2026 12:59
 entering extended mode
  restricted \write18 enabled.
+ file:line:error style messages enabled.
  %&-line parsing enabled.
 **thesis.tex
 (./thesis.tex
@@ -625,15 +626,15 @@ Chapter 1.
 [1
 
 
-]
+] [2]
 Chapter 2.
-[2
+[3
 
 {/usr/local/texlive/2024/texmf-dist/fonts/enc/dvips/lm/lm-mathex.enc}]
-[3] [4] [5] [6] [7]
+[4] [5] [6] [7] [8]
 Chapter 3.
 LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 4
-01.
+09.
 (/usr/local/texlive/2024/texmf-dist/tex/latex/lm/t1lmtt.fd
 File: t1lmtt.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
@@ -641,129 +642,132 @@ Package microtype Info: Loading generic protrusion settings for font family
 (microtype)             `lmtt' (encoding: T1).
 (microtype)             For optimal results, create family-specific settings.
 (microtype)             See the microtype manual for details.
- [8
+ [9
 
-] [9]
+] [10]
 Chapter 4.
 LaTeX Font Info:    Trying to load font information for TS1+lmr on input line 4
-63.
+71.
 (/usr/local/texlive/2024/texmf-dist/tex/latex/lm/ts1lmr.fd
 File: ts1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
-) [10
+) [11
 
-{/usr/local/texlive/2024/texmf-dist/fonts/enc/dvips/lm/lm-ts1.enc}] [11]
-<../plan3_directional_risk/coda_dataset_overview.pdf, id=435, 514.32103pt x 261
-.376pt>
-File: ../plan3_directional_risk/coda_dataset_overview.pdf Graphic file (type pd
-f)
-<use ../plan3_directional_risk/coda_dataset_overview.pdf>
-Package pdftex.def Info: ../plan3_directional_risk/coda_dataset_overview.pdf  u
-sed on input line 546.
+{/usr/local/texlive/2024/texmf-dist/fonts/enc/dvips/lm/lm-ts1.enc}] [12]
+<../plan3_directional_risk/figures/coda_dataset_overview.pdf, id=439, 514.32103
+pt x 261.376pt>
+File: ../plan3_directional_risk/figures/coda_dataset_overview.pdf Graphic file 
+(type pdf)
+<use ../plan3_directional_risk/figures/coda_dataset_overview.pdf>
+Package pdftex.def Info: ../plan3_directional_risk/figures/coda_dataset_overvie
+w.pdf  used on input line 554.
 (pdftex.def)             Requested size: 455.24411pt x 231.35562pt.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <10.95> on input line 576.
- [12 <../plan3_directional_risk/coda_dataset_overview.pdf>]
-<../plan3_directional_risk/coda_score_distributions.pdf, id=459, 875.67104pt x 
-261.376pt>
-File: ../plan3_directional_risk/coda_score_distributions.pdf Graphic file (type
- pdf)
-<use ../plan3_directional_risk/coda_score_distributions.pdf>
-Package pdftex.def Info: ../plan3_directional_risk/coda_score_distributions.pdf
-  used on input line 621.
+(Font)              <10.95> on input line 584.
+ [13 <../plan3_directional_risk/figures/coda_dataset_overview.pdf>]
+<../plan3_directional_risk/figures/coda_score_distributions.pdf, id=464, 875.67
+104pt x 261.376pt>
+File: ../plan3_directional_risk/figures/coda_score_distributions.pdf Graphic fi
+le (type pdf)
+<use ../plan3_directional_risk/figures/coda_score_distributions.pdf>
+Package pdftex.def Info: ../plan3_directional_risk/figures/coda_score_distribut
+ions.pdf  used on input line 629.
 (pdftex.def)             Requested size: 455.24411pt x 135.88438pt.
-<../plan3_directional_risk/coda_roc.pdf, id=460, 397.485pt x 354.12299pt>
-File: ../plan3_directional_risk/coda_roc.pdf Graphic file (type pdf)
-<use ../plan3_directional_risk/coda_roc.pdf>
-Package pdftex.def Info: ../plan3_directional_risk/coda_roc.pdf  used on input 
-line 638.
+<../plan3_directional_risk/figures/coda_roc.pdf, id=465, 397.485pt x 354.12299p
+t>
+File: ../plan3_directional_risk/figures/coda_roc.pdf Graphic file (type pdf)
+<use ../plan3_directional_risk/figures/coda_roc.pdf>
+Package pdftex.def Info: ../plan3_directional_risk/figures/coda_roc.pdf  used o
+n input line 646.
 (pdftex.def)             Requested size: 295.90588pt x 263.63011pt.
- [13 <../plan3_directional_risk/coda_score_distributions.pdf>] [14 <../plan3_di
-rectional_risk/coda_roc.pdf>]
-<../plan3_directional_risk/coda_factor1_inspect_styled.pdf, id=530, 931.56032pt
- x 320.51746pt>
-File: ../plan3_directional_risk/coda_factor1_inspect_styled.pdf Graphic file (t
-ype pdf)
-<use ../plan3_directional_risk/coda_factor1_inspect_styled.pdf>
-Package pdftex.def Info: ../plan3_directional_risk/coda_factor1_inspect_styled.
-pdf  used on input line 679.
+ [14 <../plan3_directional_risk/figures/coda_score_distributions.pdf>] [15 <../
+plan3_directional_risk/figures/coda_roc.pdf>]
+<../plan3_directional_risk/figures/coda_factor1_inspect_styled.pdf, id=535, 931
+.56032pt x 320.51746pt>
+File: ../plan3_directional_risk/figures/coda_factor1_inspect_styled.pdf Graphic
+ file (type pdf)
+<use ../plan3_directional_risk/figures/coda_factor1_inspect_styled.pdf>
+Package pdftex.def Info: ../plan3_directional_risk/figures/coda_factor1_inspect
+_styled.pdf  used on input line 687.
 (pdftex.def)             Requested size: 455.24411pt x 156.63432pt.
- [15 <../plan3_directional_risk/coda_factor1_inspect_styled.pdf>] [16]
-Overfull \hbox (77.77394pt too wide) in paragraph at lines 813--827
+ [16 <../plan3_directional_risk/figures/coda_factor1_inspect_styled.pdf>] [17]
+Overfull \hbox (77.77394pt too wide) in paragraph at lines 821--835
  [][] 
  []
 
-<../plan3_directional_risk/backbone_heatmap.png, id=596, 1042.1334pt x 315.0972
-pt>
-File: ../plan3_directional_risk/backbone_heatmap.png Graphic file (type png)
-<use ../plan3_directional_risk/backbone_heatmap.png>
-Package pdftex.def Info: ../plan3_directional_risk/backbone_heatmap.png  used o
-n input line 833.
+<../plan3_directional_risk/figures/backbone_heatmap.png, id=600, 1042.1334pt x 
+315.0972pt>
+File: ../plan3_directional_risk/figures/backbone_heatmap.png Graphic file (type
+ png)
+<use ../plan3_directional_risk/figures/backbone_heatmap.png>
+Package pdftex.def Info: ../plan3_directional_risk/figures/backbone_heatmap.png
+  used on input line 841.
 (pdftex.def)             Requested size: 455.24411pt x 137.64313pt.
 Package microtype Info: Character `029' is missing
 (microtype)             in font `T1/lmr/m/sc/12'.
 (microtype)             Ignoring protrusion settings for this character.
-[17] [18 <../plan3_directional_risk/backbone_heatmap.png>]
+[18] [19 <../plan3_directional_risk/figures/backbone_heatmap.png>]
 Chapter 5.
-[19
+[20
 
-] [20] [21]
+] [21] [22]
 Chapter 6.
-[22
+[23
 
-] [23]
+] [24]
 Appendix A.
-[24
+[25
 
 ]
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <17.28> on input line 1058.
+(Font)              <17.28> on input line 1066.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 1058.
+(hyperref)                removing `math shift' on input line 1066.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 1058.
+(hyperref)                removing `math shift' on input line 1066.
 
-<../plan3_directional_risk/openood_k_sweep_overlay.pdf, id=658, 1004.5191pt x 3
-90.1521pt>
-File: ../plan3_directional_risk/openood_k_sweep_overlay.pdf Graphic file (type 
-pdf)
-<use ../plan3_directional_risk/openood_k_sweep_overlay.pdf>
-Package pdftex.def Info: ../plan3_directional_risk/openood_k_sweep_overlay.pdf 
- used on input line 1084.
+<../plan3_directional_risk/figures/openood_k_sweep_overlay.pdf, id=662, 1004.51
+91pt x 390.1521pt>
+File: ../plan3_directional_risk/figures/openood_k_sweep_overlay.pdf Graphic fil
+e (type pdf)
+<use ../plan3_directional_risk/figures/openood_k_sweep_overlay.pdf>
+Package pdftex.def Info: ../plan3_directional_risk/figures/openood_k_sweep_over
+lay.pdf  used on input line 1092.
 (pdftex.def)             Requested size: 437.0374pt x 169.74455pt.
-[25 <../plan3_directional_risk/openood_k_sweep_overlay.pdf>]
-<../plan3_directional_risk/openood_polarity_transfer_K400.pdf, id=772, 559.7551
-1pt x 425.5957pt>
-File: ../plan3_directional_risk/openood_polarity_transfer_K400.pdf Graphic file
- (type pdf)
-<use ../plan3_directional_risk/openood_polarity_transfer_K400.pdf>
-Package pdftex.def Info: ../plan3_directional_risk/openood_polarity_transfer_K4
-00.pdf  used on input line 1150.
+[26 <../plan3_directional_risk/figures/openood_k_sweep_overlay.pdf>]
+<../plan3_directional_risk/figures/openood_polarity_transfer_K400.pdf, id=776, 
+559.75511pt x 425.5957pt>
+File: ../plan3_directional_risk/figures/openood_polarity_transfer_K400.pdf Grap
+hic file (type pdf)
+<use ../plan3_directional_risk/figures/openood_polarity_transfer_K400.pdf>
+Package pdftex.def Info: ../plan3_directional_risk/figures/openood_polarity_tra
+nsfer_K400.pdf  used on input line 1158.
 (pdftex.def)             Requested size: 355.08984pt x 269.98401pt.
- [26] [27 <../plan3_directional_risk/openood_polarity_transfer_K400.pdf>]
+ [27]
+[28 <../plan3_directional_risk/figures/openood_polarity_transfer_K400.pdf>]
 Appendix B.
-[28
+[29
 
 ]
 Package microtype Info: Character `029' is missing
 (microtype)             in font `T1/lmr/m/sc/10.95'.
 (microtype)             Ignoring protrusion settings for this character.
-<../plan3_directional_risk/backbone_danger_comparison.png, id=880, 1293.633pt x
- 356.532pt>
-File: ../plan3_directional_risk/backbone_danger_comparison.png Graphic file (ty
-pe png)
-<use ../plan3_directional_risk/backbone_danger_comparison.png>
-Package pdftex.def Info: ../plan3_directional_risk/backbone_danger_comparison.p
-ng  used on input line 1338.
+<../plan3_directional_risk/figures/backbone_danger_comparison.png, id=884, 1293
+.633pt x 356.532pt>
+File: ../plan3_directional_risk/figures/backbone_danger_comparison.png Graphic 
+file (type png)
+<use ../plan3_directional_risk/figures/backbone_danger_comparison.png>
+Package pdftex.def Info: ../plan3_directional_risk/figures/backbone_danger_comp
+arison.png  used on input line 1346.
 (pdftex.def)             Requested size: 432.48051pt x 119.19006pt.
- [29] [30 <../plan3_directional_risk/backbone_danger_comparison.png>]
-(./thesis.bbl [31
+ [30] [31 <../plan3_directional_risk/figures/backbone_danger_comparison.png>] (
+./thesis.bbl [32
 
 
-] [32] [33]) [34] (./thesis.aux)
+] [33] [34]) [35] (./thesis.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-02-20>
@@ -772,8 +776,8 @@ Package rerunfilecheck Info: File `thesis.out' has not changed.
 (rerunfilecheck)             Checksum: CA0E8754FC492E6051779A0DB74FDD33;8397.
  ) 
 Here is how much of TeX's memory you used:
- 14882 strings out of 474116
- 237650 string characters out of 5743681
+ 14883 strings out of 474116
+ 238121 string characters out of 5743681
  1948187 words of memory out of 5000000
  36546 multiletter control sequences out of 15000+600000
  676793 words of font info for 259 fonts, out of 8000000 for 9000
@@ -804,10 +808,10 @@ pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmro12.pfb></usr/
 local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmsy10.pfb></usr/local/texl
 ive/2024/texmf-dist/fonts/type1/public/lm/lmsy8.pfb></usr/local/texlive/2024/te
 xmf-dist/fonts/type1/public/lm/lmtt12.pfb>
-Output written on thesis.pdf (38 pages, 2284638 bytes).
+Output written on thesis.pdf (39 pages, 2285291 bytes).
 PDF statistics:
- 1051 PDF objects out of 1200 (max. 8388607)
- 754 compressed objects within 8 object streams
- 159 named destinations out of 1000 (max. 500000)
+ 1055 PDF objects out of 1200 (max. 8388607)
+ 757 compressed objects within 8 object streams
+ 160 named destinations out of 1000 (max. 500000)
  67473 words of extra memory for PDF output out of 74296 (max. 10000000)
 

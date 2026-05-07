@@ -31,7 +31,7 @@ ignored for the OOD task. Relative paths are resolved against
 `data/openood/images/`.
 
 Usage:
-    from plan3_directional_risk.openood_data import (
+    from plan3_directional_risk.src.openood_data import (
         OPENOOD_SPLITS, get_or_extract_split,
     )
 """
@@ -47,8 +47,8 @@ from PIL import Image
 from torch.utils.data import DataLoader, Dataset
 from torchvision import transforms
 
-REPO_ROOT = Path(__file__).parent.parent
-CACHE_DIR = Path(__file__).parent / "cache"
+from ._paths import CACHE_DIR, REPO_ROOT
+
 OPENOOD_DIR = REPO_ROOT / "data" / "openood"
 # Layout produced by OpenOOD's `scripts/download/download.py`:
 #   data/openood/images/benchmark_imglist/imagenet/test_*.txt    (manifests)

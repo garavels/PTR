@@ -43,9 +43,9 @@ from scipy import stats
 import matplotlib.pyplot as plt
 import matplotlib.ticker as mticker
 
-REPO_ROOT = Path(__file__).parent.parent
-OUT_DIR   = Path(__file__).parent
-CACHE_DIR = OUT_DIR / "cache"
+from ._paths import CACHE_DIR, FIGURES_DIR, REPO_ROOT
+
+OUT_DIR = FIGURES_DIR
 
 IMAGENET_MEAN = (0.485, 0.456, 0.406)
 IMAGENET_STD  = (0.229, 0.224, 0.225)

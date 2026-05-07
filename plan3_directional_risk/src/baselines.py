@@ -18,7 +18,7 @@ Logit-based methods (need 1000D logits):
     kl_matching_score      — KL divergence to nearest class centroid softmax
 
 Usage:
-    from plan3_directional_risk.baselines import vim_score, energy_score, ...
+    from plan3_directional_risk.src.baselines import vim_score, energy_score, ...
 """
 
 from __future__ import annotations

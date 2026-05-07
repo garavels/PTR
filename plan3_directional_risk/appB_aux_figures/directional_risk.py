@@ -8,11 +8,17 @@ the norm. The EVT NLL score sums independent GPD log-likelihoods per factor;
 the H-T model further captures cross-factor tail dependence.
 """
 
+import sys
+from pathlib import Path
+
 import numpy as np
 from scipy import stats, optimize
 from scipy.special import expit
 import matplotlib.pyplot as plt
 from matplotlib.patches import Ellipse
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from plan3_directional_risk.src._paths import FIGURES_DIR
 
 np.random.seed(42)
 
@@ -470,9 +476,9 @@ def plot_results():
                 f"p = {risk:.4f}", ha="center", fontsize=11, fontweight="bold")
 
     plt.tight_layout()
-    plt.savefig("plan3_directional_risk/directional_risk_results.png", dpi=150, bbox_inches="tight")
-    plt.savefig("plan3_directional_risk/directional_risk_results.pdf", bbox_inches="tight")
-    print("  Figures saved to plan3_directional_risk/directional_risk_results.{png,pdf}")
+    plt.savefig(FIGURES_DIR / "directional_risk_results.png", dpi=150, bbox_inches="tight")
+    plt.savefig(FIGURES_DIR / "directional_risk_results.pdf", bbox_inches="tight")
+    print(f"  Figures saved to {FIGURES_DIR}/directional_risk_results.{{png,pdf}}")
     plt.close()
 
 

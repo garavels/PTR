@@ -4,11 +4,14 @@ Uses exact values from the backbone ablation (Phase 3b).
 """
 
 import sys
+from pathlib import Path
+
 import numpy as np
 import matplotlib.pyplot as plt
 
-sys.path.insert(0, '/Users/vittoriogaravelli/GitHub/GitHub/tesi')
-from plan3_directional_risk.thesis_style import (
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from plan3_directional_risk.src._paths import FIGURES_DIR
+from plan3_directional_risk.src.thesis_style import (
     apply, style_ax,
     C_FATAL, C_ID, C_THRESH,
 )
@@ -69,7 +72,7 @@ ax.tick_params(left=False)
 style_ax(ax)
 
 # ── save ─────────────────────────────────────────────────────────────────────
-base = "/Users/vittoriogaravelli/GitHub/GitHub/tesi/plan3_directional_risk/coda_danger_ratios"
+base = str(FIGURES_DIR / "coda_danger_ratios")
 fig.savefig(base + ".pdf", dpi=300, bbox_inches="tight")
 fig.savefig(base + ".png", dpi=300, bbox_inches="tight")
 print(f"Saved {base}.pdf and {base}.png")

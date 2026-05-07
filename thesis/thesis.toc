@@ -1,55 +1,55 @@
 \babel@toc {english}{}\relax 
 \contentsline {chapter}{\numberline {1}Introduction}{1}{chapter.1}%
-\contentsline {chapter}{\numberline {2}Related Work}{2}{chapter.2}%
-\contentsline {section}{\numberline {2.1}Out-of-Distribution Detection}{2}{section.2.1}%
-\contentsline {subsection}{\numberline {2.1.1}The foundational scalar-score era}{2}{subsection.2.1.1}%
-\contentsline {subsection}{\numberline {2.1.2}The post-hoc feature-space wave (2021--2023)}{3}{subsection.2.1.2}%
-\contentsline {subsection}{\numberline {2.1.3}Training-time OOD and open-set recognition}{3}{subsection.2.1.3}%
-\contentsline {section}{\numberline {2.2}Extreme Value Theory in Machine Learning}{4}{section.2.2}%
-\contentsline {subsection}{\numberline {2.2.1}Classical foundations}{4}{subsection.2.2.1}%
-\contentsline {subsection}{\numberline {2.2.2}EVT in anomaly and OOD detection}{4}{subsection.2.2.2}%
-\contentsline {paragraph}{Streaming univariate anomaly detection.}{4}{section*.3}%
-\contentsline {paragraph}{Per-class tail modelling for open-set classification.}{5}{section*.4}%
-\contentsline {paragraph}{Multivariate and distance-based GPD detectors.}{5}{section*.5}%
-\contentsline {section}{\numberline {2.3}Safety datasets and CODA}{5}{section.2.3}%
-\contentsline {section}{\numberline {2.4}Factor Analysis and Subspace Structure for OOD}{5}{section.2.4}%
-\contentsline {subsection}{\numberline {2.4.1}Principal-subspace methods}{5}{subsection.2.4.1}%
-\contentsline {subsection}{\numberline {2.4.2}Factor Analysis as a decomposition}{6}{subsection.2.4.2}%
-\contentsline {section}{\numberline {2.5}Direction-Aware and Asymmetric Uncertainty}{6}{section.2.5}%
-\contentsline {section}{\numberline {2.6}Embodied-AI Safety Under Distribution Shift}{6}{section.2.6}%
-\contentsline {section}{\numberline {2.7}Positioning}{7}{section.2.7}%
-\contentsline {chapter}{\numberline {3}Assumptions}{8}{chapter.3}%
-\contentsline {chapter}{\numberline {4}Experiments and Results}{10}{chapter.4}%
-\contentsline {section}{\numberline {4.1}Proxy real-data scale test}{11}{section.4.1}%
-\contentsline {section}{\numberline {4.2}CODA: dataset and severity split}{11}{section.4.2}%
-\contentsline {section}{\numberline {4.3}CODA: main comparison}{12}{section.4.3}%
-\contentsline {section}{\numberline {4.4}CODA: per-factor structure}{14}{section.4.4}%
-\contentsline {section}{\numberline {4.5}Joint-tail extension (Heffernan--Tawn)}{15}{section.4.5}%
-\contentsline {section}{\numberline {4.6}Calibration robustness}{16}{section.4.6}%
-\contentsline {section}{\numberline {4.7}Robustness}{16}{section.4.7}%
-\contentsline {paragraph}{Factor stability and linear probe.}{16}{section*.6}%
-\contentsline {paragraph}{ID-size sensitivity.}{17}{section*.7}%
-\contentsline {paragraph}{Backbone ablation (polarity-aware, supervised calibration).}{17}{section*.8}%
-\contentsline {chapter}{\numberline {5}Discussion}{19}{chapter.5}%
-\contentsline {section}{\numberline {5.1}Relation to Prior Work}{19}{section.5.1}%
-\contentsline {section}{\numberline {5.2}Limitations}{19}{section.5.2}%
-\contentsline {paragraph}{ID set size.}{19}{section*.9}%
-\contentsline {paragraph}{Factor count selection.}{20}{section*.10}%
-\contentsline {paragraph}{Threshold quantile.}{20}{section*.11}%
-\contentsline {section}{\numberline {5.3}Operational Implications}{20}{section.5.3}%
-\contentsline {section}{\numberline {5.4}Future Work}{21}{section.5.4}%
-\contentsline {section}{\numberline {5.5}Data and code availability}{21}{section.5.5}%
-\contentsline {chapter}{\numberline {6}Conclusion}{22}{chapter.6}%
-\contentsline {chapter}{\numberline {A}Generic OOD Benchmarking on OpenOOD}{24}{appendix.A}%
-\contentsline {section}{\numberline {A.1}Setup}{24}{section.A.1}%
-\contentsline {section}{\numberline {A.2}Three EVT NLL protocols}{24}{section.A.2}%
-\contentsline {section}{\numberline {A.3}$K$-sweep diagnostic}{25}{section.A.3}%
-\contentsline {section}{\numberline {A.4}Results}{25}{section.A.4}%
-\contentsline {section}{\numberline {A.5}Cross-split polarity transfer}{26}{section.A.5}%
-\contentsline {section}{\numberline {A.6}Reading}{26}{section.A.6}%
-\contentsline {chapter}{\numberline {B}Auxiliary tables and figures}{28}{appendix.B}%
-\contentsline {section}{\numberline {B.1}Synthetic 2D sanity check}{28}{section.B.1}%
-\contentsline {section}{\numberline {B.2}Calibration-variant details}{28}{section.B.2}%
-\contentsline {section}{\numberline {B.3}Factor stability: full congruence matrix}{29}{section.B.3}%
-\contentsline {section}{\numberline {B.4}ID-size sensitivity: full table}{29}{section.B.4}%
-\contentsline {section}{\numberline {B.5}Backbone ablation: full tables and figures}{29}{section.B.5}%
+\contentsline {chapter}{\numberline {2}Related Work}{3}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Out-of-Distribution Detection}{3}{section.2.1}%
+\contentsline {subsection}{\numberline {2.1.1}The foundational scalar-score era}{3}{subsection.2.1.1}%
+\contentsline {subsection}{\numberline {2.1.2}The post-hoc feature-space wave (2021--2023)}{4}{subsection.2.1.2}%
+\contentsline {subsection}{\numberline {2.1.3}Training-time OOD and open-set recognition}{4}{subsection.2.1.3}%
+\contentsline {section}{\numberline {2.2}Extreme Value Theory in Machine Learning}{5}{section.2.2}%
+\contentsline {subsection}{\numberline {2.2.1}Classical foundations}{5}{subsection.2.2.1}%
+\contentsline {subsection}{\numberline {2.2.2}EVT in anomaly and OOD detection}{5}{subsection.2.2.2}%
+\contentsline {paragraph}{Streaming univariate anomaly detection.}{5}{section*.3}%
+\contentsline {paragraph}{Per-class tail modelling for open-set classification.}{6}{section*.4}%
+\contentsline {paragraph}{Multivariate and distance-based GPD detectors.}{6}{section*.5}%
+\contentsline {section}{\numberline {2.3}Safety datasets and CODA}{6}{section.2.3}%
+\contentsline {section}{\numberline {2.4}Factor Analysis and Subspace Structure for OOD}{6}{section.2.4}%
+\contentsline {subsection}{\numberline {2.4.1}Principal-subspace methods}{6}{subsection.2.4.1}%
+\contentsline {subsection}{\numberline {2.4.2}Factor Analysis as a decomposition}{7}{subsection.2.4.2}%
+\contentsline {section}{\numberline {2.5}Direction-Aware and Asymmetric Uncertainty}{7}{section.2.5}%
+\contentsline {section}{\numberline {2.6}Embodied-AI Safety Under Distribution Shift}{7}{section.2.6}%
+\contentsline {section}{\numberline {2.7}Positioning}{8}{section.2.7}%
+\contentsline {chapter}{\numberline {3}Assumptions}{9}{chapter.3}%
+\contentsline {chapter}{\numberline {4}Experiments and Results}{11}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Proxy real-data scale test}{12}{section.4.1}%
+\contentsline {section}{\numberline {4.2}CODA: dataset and severity split}{12}{section.4.2}%
+\contentsline {section}{\numberline {4.3}CODA: main comparison}{13}{section.4.3}%
+\contentsline {section}{\numberline {4.4}CODA: per-factor structure}{15}{section.4.4}%
+\contentsline {section}{\numberline {4.5}Joint-tail extension (Heffernan--Tawn)}{16}{section.4.5}%
+\contentsline {section}{\numberline {4.6}Calibration robustness}{17}{section.4.6}%
+\contentsline {section}{\numberline {4.7}Robustness}{17}{section.4.7}%
+\contentsline {paragraph}{Factor stability and linear probe.}{17}{section*.6}%
+\contentsline {paragraph}{ID-size sensitivity.}{18}{section*.7}%
+\contentsline {paragraph}{Backbone ablation (polarity-aware, supervised calibration).}{18}{section*.8}%
+\contentsline {chapter}{\numberline {5}Discussion}{20}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Relation to Prior Work}{20}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Limitations}{20}{section.5.2}%
+\contentsline {paragraph}{ID set size.}{20}{section*.9}%
+\contentsline {paragraph}{Factor count selection.}{21}{section*.10}%
+\contentsline {paragraph}{Threshold quantile.}{21}{section*.11}%
+\contentsline {section}{\numberline {5.3}Operational Implications}{21}{section.5.3}%
+\contentsline {section}{\numberline {5.4}Future Work}{22}{section.5.4}%
+\contentsline {section}{\numberline {5.5}Data and code availability}{22}{section.5.5}%
+\contentsline {chapter}{\numberline {6}Conclusion}{23}{chapter.6}%
+\contentsline {chapter}{\numberline {A}Generic OOD Benchmarking on OpenOOD}{25}{appendix.A}%
+\contentsline {section}{\numberline {A.1}Setup}{25}{section.A.1}%
+\contentsline {section}{\numberline {A.2}Three EVT NLL protocols}{25}{section.A.2}%
+\contentsline {section}{\numberline {A.3}$K$-sweep diagnostic}{26}{section.A.3}%
+\contentsline {section}{\numberline {A.4}Results}{26}{section.A.4}%
+\contentsline {section}{\numberline {A.5}Cross-split polarity transfer}{27}{section.A.5}%
+\contentsline {section}{\numberline {A.6}Reading}{27}{section.A.6}%
+\contentsline {chapter}{\numberline {B}Auxiliary tables and figures}{29}{appendix.B}%
+\contentsline {section}{\numberline {B.1}Synthetic 2D sanity check}{29}{section.B.1}%
+\contentsline {section}{\numberline {B.2}Calibration-variant details}{29}{section.B.2}%
+\contentsline {section}{\numberline {B.3}Factor stability: full congruence matrix}{30}{section.B.3}%
+\contentsline {section}{\numberline {B.4}ID-size sensitivity: full table}{30}{section.B.4}%
+\contentsline {section}{\numberline {B.5}Backbone ablation: full tables and figures}{30}{section.B.5}%
