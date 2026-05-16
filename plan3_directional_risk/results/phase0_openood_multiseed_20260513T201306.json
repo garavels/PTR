@@ -1,0 +1,280 @@
+{
+  "experiment": "phase0_openood_multiseed",
+  "timestamp": "20260513T201306",
+  "config": {
+    "K": 200,
+    "tail_q": 0.9,
+    "n_samples": 800,
+    "n_burnin": 400,
+    "seeds": [
+      42,
+      123,
+      456
+    ],
+    "backbones": [
+      "vit",
+      "r50",
+      "convnext"
+    ]
+  },
+  "results": {
+    "vit": {
+      "react_energy": {
+        "per_split": {
+          "ssb_hard": 0.7380425988662132,
+          "ninco": 0.8123029729167848,
+          "inaturalist": 0.92285669,
+          "textures": 0.8500872308354865,
+          "openimage_o": 0.8959647124722555
+        },
+        "near_ood_mean": 0.775172785891499,
+        "far_ood_mean": 0.8896362111025807,
+        "overall_mean": 0.843850841018148
+      },
+      "react_bayes_pol": {
+        "per_seed": [
+          {
+            "seed": 42,
+            "aurocs": {
+              "ssb_hard": 0.6469705229024942,
+              "ninco": 0.7533193097843549,
+              "inaturalist": 0.9670824444444445,
+              "textures": 0.7294143410852714,
+              "openimage_o": 0.9060967378746823
+            },
+            "polarity": {
+              "active": 198,
+              "right": 95,
+              "left": 103,
+              "k": 200
+            }
+          },
+          {
+            "seed": 123,
+            "aurocs": {
+              "ssb_hard": 0.6505861446712019,
+              "ninco": 0.7211199032337321,
+              "inaturalist": 0.9741394311111109,
+              "textures": 0.7752486821705428,
+              "openimage_o": 0.9107004544149669
+            },
+            "polarity": {
+              "active": 196,
+              "right": 109,
+              "left": 87,
+              "k": 200
+            }
+          },
+          {
+            "seed": 456,
+            "aurocs": {
+              "ssb_hard": 0.6210733605442178,
+              "ninco": 0.746681480221504,
+              "inaturalist": 0.9759004533333333,
+              "textures": 0.7829994444444444,
+              "openimage_o": 0.9106628955125646
+            },
+            "polarity": {
+              "active": 199,
+              "right": 85,
+              "left": 114,
+              "k": 200
+            }
+          }
+        ],
+        "aggregate": {
+          "per_split_mean": {
+            "ssb_hard": 0.6395433427059712,
+            "ninco": 0.740373564413197,
+            "inaturalist": 0.9723741096296296,
+            "textures": 0.762554155900086,
+            "openimage_o": 0.9091533626007381
+          },
+          "per_split_std": {
+            "ssb_hard": 0.013143397860655059,
+            "ninco": 0.013881469589266358,
+            "inaturalist": 0.0038102134796592223,
+            "textures": 0.023646057788798507,
+            "openimage_o": 0.002161414460446163
+          },
+          "near_ood_mean": 0.6899584535595842,
+          "far_ood_mean": 0.8813605427101513,
+          "overall_mean": 0.8047997070499244
+        }
+      },
+      "react_threshold": 1.6174782514572144
+    },
+    "r50": {
+      "react_energy": {
+        "per_split": {
+          "ssb_hard": 0.7403071058956916,
+          "ninco": 0.8131248927444199,
+          "inaturalist": 0.8921175388888889,
+          "textures": 0.8493807299741603,
+          "openimage_o": 0.8665945330168533
+        },
+        "near_ood_mean": 0.7767159993200557,
+        "far_ood_mean": 0.8693642672933009,
+        "overall_mean": 0.8323049601040028
+      },
+      "react_bayes_pol": {
+        "per_seed": [
+          {
+            "seed": 42,
+            "aurocs": {
+              "ssb_hard": 0.7028449614512471,
+              "ninco": 0.767667328154826,
+              "inaturalist": 0.97343392,
+              "textures": 0.8331669207579672,
+              "openimage_o": 0.9289261243094503
+            },
+            "polarity": {
+              "active": 129,
+              "right": 70,
+              "left": 59,
+              "k": 200
+            }
+          },
+          {
+            "seed": 123,
+            "aurocs": {
+              "ssb_hard": 0.7212389519274376,
+              "ninco": 0.7732177921415205,
+              "inaturalist": 0.979353571111111,
+              "textures": 0.8550990180878553,
+              "openimage_o": 0.9341652236015712
+            },
+            "polarity": {
+              "active": 124,
+              "right": 62,
+              "left": 62,
+              "k": 200
+            }
+          },
+          {
+            "seed": 456,
+            "aurocs": {
+              "ssb_hard": 0.7283920893424036,
+              "ninco": 0.7666411899227005,
+              "inaturalist": 0.9692201888888891,
+              "textures": 0.8242935615848406,
+              "openimage_o": 0.9267151455318196
+            },
+            "polarity": {
+              "active": 127,
+              "right": 68,
+              "left": 59,
+              "k": 200
+            }
+          }
+        ],
+        "aggregate": {
+          "per_split_mean": {
+            "ssb_hard": 0.7174920009070295,
+            "ninco": 0.7691754367396824,
+            "inaturalist": 0.9740025600000001,
+            "textures": 0.8375198334768875,
+            "openimage_o": 0.9299354978142804
+          },
+          "per_split_std": {
+            "ssb_hard": 0.010760844679787933,
+            "ninco": 0.002888911884422382,
+            "inaturalist": 0.004156430552177426,
+            "textures": 0.012947455977750674,
+            "openimage_o": 0.0031241043479732604
+          },
+          "near_ood_mean": 0.743333718823356,
+          "far_ood_mean": 0.913819297097056,
+          "overall_mean": 0.845625065787576
+        }
+      },
+      "react_threshold": 0.1063864678144455
+    },
+    "convnext": {
+      "react_energy": {
+        "per_split": {
+          "ssb_hard": 0.7227638401360545,
+          "ninco": 0.8379519967492581,
+          "inaturalist": 0.9210875166666667,
+          "textures": 0.8818716752799312,
+          "openimage_o": 0.8943837390859888
+        },
+        "near_ood_mean": 0.7803579184426563,
+        "far_ood_mean": 0.8991143103441955,
+        "overall_mean": 0.85161175358358
+      },
+      "react_bayes_pol": {
+        "per_seed": [
+          {
+            "seed": 42,
+            "aurocs": {
+              "ssb_hard": 0.6897847528344672,
+              "ninco": 0.7824917124983463,
+              "inaturalist": 0.9809369088888887,
+              "textures": 0.9054734151593453,
+              "openimage_o": 0.9510236505835977
+            },
+            "polarity": {
+              "active": 200,
+              "right": 110,
+              "left": 90,
+              "k": 200
+            }
+          },
+          {
+            "seed": 123,
+            "aurocs": {
+              "ssb_hard": 0.7079586412698413,
+              "ninco": 0.8292214322163634,
+              "inaturalist": 0.9797135133333332,
+              "textures": 0.9281839793281653,
+              "openimage_o": 0.9563012680208094
+            },
+            "polarity": {
+              "active": 200,
+              "right": 120,
+              "left": 80,
+              "k": 200
+            }
+          },
+          {
+            "seed": 456,
+            "aurocs": {
+              "ssb_hard": 0.7153372317460318,
+              "ninco": 0.805170894520988,
+              "inaturalist": 0.982314968888889,
+              "textures": 0.9076560120585702,
+              "openimage_o": 0.9532954677533417
+            },
+            "polarity": {
+              "active": 200,
+              "right": 106,
+              "left": 94,
+              "k": 200
+            }
+          }
+        ],
+        "aggregate": {
+          "per_split_mean": {
+            "ssb_hard": 0.7043602086167802,
+            "ninco": 0.8056280130785658,
+            "inaturalist": 0.9809884637037035,
+            "textures": 0.9137711355153604,
+            "openimage_o": 0.9535401287859163
+          },
+          "per_split_std": {
+            "ssb_hard": 0.010737592306175282,
+            "ninco": 0.019080066286797336,
+            "inaturalist": 0.0010626652580754937,
+            "textures": 0.010230297564436112,
+            "openimage_o": 0.0021615126985571158
+          },
+          "near_ood_mean": 0.754994110847673,
+          "far_ood_mean": 0.9494332426683267,
+          "overall_mean": 0.8716575899400653
+        }
+      },
+      "react_threshold": 0.19657114148139954
+    }
+  }
+}

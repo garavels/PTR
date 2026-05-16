@@ -65,12 +65,16 @@ IMAGENET_STD  = (0.229, 0.224, 0.225)
 # `image_root_key` selects which top-level image tree the manifest's relative
 # paths resolve under: "largescale" (default) or "classic" (DTD/textures).
 OPENOOD_SPLITS: dict[str, dict] = {
-    "imagenet":     {"role": "id",  "tier": None,   "imglist": "test_imagenet.txt",     "image_root_key": "largescale"},
-    "ssb_hard":     {"role": "ood", "tier": "near", "imglist": "test_ssb_hard.txt",     "image_root_key": "largescale"},
-    "ninco":        {"role": "ood", "tier": "near", "imglist": "test_ninco.txt",        "image_root_key": "largescale"},
-    "inaturalist":  {"role": "ood", "tier": "far",  "imglist": "test_inaturalist.txt",  "image_root_key": "largescale"},
-    "textures":     {"role": "ood", "tier": "far",  "imglist": "test_textures.txt",     "image_root_key": "classic"},
-    "openimage_o":  {"role": "ood", "tier": "far",  "imglist": "test_openimage_o.txt",  "image_root_key": "largescale"},
+    "imagenet":         {"role": "id",     "tier": None,   "imglist": "test_imagenet.txt",     "image_root_key": "largescale"},
+    "ssb_hard":         {"role": "ood",    "tier": "near", "imglist": "test_ssb_hard.txt",     "image_root_key": "largescale"},
+    "ninco":            {"role": "ood",    "tier": "near", "imglist": "test_ninco.txt",        "image_root_key": "largescale"},
+    "inaturalist":      {"role": "ood",    "tier": "far",  "imglist": "test_inaturalist.txt",  "image_root_key": "largescale"},
+    "textures":         {"role": "ood",    "tier": "far",  "imglist": "test_textures.txt",     "image_root_key": "classic"},
+    "openimage_o":      {"role": "ood",    "tier": "far",  "imglist": "test_openimage_o.txt",  "image_root_key": "largescale"},
+    # OpenOOD-v1.5 D_val splits — used for hyperparameter / polarity selection
+    # to keep D_test untouched (paper §3, "Validation data for hyperparameter tuning").
+    "val_imagenet":     {"role": "id_val", "tier": None,   "imglist": "val_imagenet.txt",      "image_root_key": "largescale"},
+    "val_openimage_o":  {"role": "ood_val","tier": None,   "imglist": "val_openimage_o.txt",   "image_root_key": "largescale"},
 }
 
 
