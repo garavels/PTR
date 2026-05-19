@@ -1,9 +1,10 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2024) (preloaded format=pdflatex 2024.12.28)  13 MAY 2026 15:32
+This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2024) (preloaded format=pdflatex 2024.12.28)  18 MAY 2026 17:10
 entering extended mode
- restricted \write18 enabled.
+ \write18 enabled.
+ file:line:error style messages enabled.
  %&-line parsing enabled.
-**thesis.tex
-(./thesis.tex
+**/Users/vittoriogaravelli/GitHub/GitHub/tesi/thesis/thesis.tex
+(/Users/vittoriogaravelli/GitHub/GitHub/tesi/thesis/thesis.tex
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-02-20>
 (/usr/local/texlive/2024/texmf-dist/tex/latex/base/book.cls
@@ -23,18 +24,14 @@ File: bk12.clo 2023/05/17 v1.4n Standard LaTeX file (size option)
 \abovecaptionskip=\skip48
 \belowcaptionskip=\skip49
 \bibindent=\dimen140
-)
-(/usr/local/texlive/2024/texmf-dist/tex/latex/geometry/geometry.sty
+) (/usr/local/texlive/2024/texmf-dist/tex/latex/geometry/geometry.sty
 Package: geometry 2020/01/02 v5.9 Page Geometry
-
-(/usr/local/texlive/2024/texmf-dist/tex/latex/graphics/keyval.sty
+ (/usr/local/texlive/2024/texmf-dist/tex/latex/graphics/keyval.sty
 Package: keyval 2022/05/29 v1.15 key=value parser (DPC)
 \KV@toks@=\toks17
-)
-(/usr/local/texlive/2024/texmf-dist/tex/generic/iftex/ifvtex.sty
+) (/usr/local/texlive/2024/texmf-dist/tex/generic/iftex/ifvtex.sty
 Package: ifvtex 2019/10/25 v1.7 ifvtex legacy package. Use iftex instead.
-
-(/usr/local/texlive/2024/texmf-dist/tex/generic/iftex/iftex.sty
+ (/usr/local/texlive/2024/texmf-dist/tex/generic/iftex/iftex.sty
 Package: iftex 2022/02/03 v1.0f TeX engine tests
 ))
 \Gm@cnth=\count197
@@ -49,16 +46,13 @@ Package: iftex 2022/02/03 v1.0f TeX engine tests
 \Gm@layouthoffset=\dimen147
 \Gm@layoutvoffset=\dimen148
 \Gm@dimlist=\toks18
-)
-(/usr/local/texlive/2024/texmf-dist/tex/latex/base/fontenc.sty
+) (/usr/local/texlive/2024/texmf-dist/tex/latex/base/fontenc.sty
 Package: fontenc 2021/04/29 v2.0v Standard LaTeX package
-)
-(/usr/local/texlive/2024/texmf-dist/tex/latex/base/inputenc.sty
+) (/usr/local/texlive/2024/texmf-dist/tex/latex/base/inputenc.sty
 Package: inputenc 2021/02/14 v1.3d Input encoding file
 \inpenc@prehook=\toks19
 \inpenc@posthook=\toks20
-)
-(/usr/local/texlive/2024/texmf-dist/tex/latex/lm/lmodern.sty
+) (/usr/local/texlive/2024/texmf-dist/tex/latex/lm/lmodern.sty
 Package: lmodern 2015/05/01 v1.6.1 Latin Modern Fonts
 LaTeX Font Info:    Overwriting symbol font `operators' in version `normal'
 (Font)                  OT1/cmr/m/n --> OT1/lmr/m/n on input line 22.
@@ -92,21 +86,17 @@ LaTeX Font Info:    Overwriting math alphabet `\mathit' in version `bold'
 (Font)                  OT1/cmr/bx/it --> OT1/lmr/bx/it on input line 37.
 LaTeX Font Info:    Overwriting math alphabet `\mathtt' in version `bold'
 (Font)                  OT1/cmtt/m/n --> OT1/lmtt/m/n on input line 38.
-)
-(/usr/local/texlive/2024/texmf-dist/tex/latex/setspace/setspace.sty
+) (/usr/local/texlive/2024/texmf-dist/tex/latex/setspace/setspace.sty
 Package: setspace 2022/12/04 v6.7b set line spacing
-)
-(/usr/local/texlive/2024/texmf-dist/tex/generic/babel/babel.sty
+) (/usr/local/texlive/2024/texmf-dist/tex/generic/babel/babel.sty
 Package: babel 2024/02/07 v24.2 The Babel package
 \babel@savecnt=\count266
 \U@D=\dimen149
 \l@unhyphenated=\language89
-
-(/usr/local/texlive/2024/texmf-dist/tex/generic/babel/txtbabel.def)
+ (/usr/local/texlive/2024/texmf-dist/tex/generic/babel/txtbabel.def)
 \bbl@readstream=\read2
 \bbl@dirlevel=\count267
-
-(/usr/local/texlive/2024/texmf-dist/tex/generic/babel-english/english.ldf
+ (/usr/local/texlive/2024/texmf-dist/tex/generic/babel-english/english.ldf
 Language: english 2017/06/06 v3.3r English support from the babel system
 Package babel Info: Hyphen rules for 'canadian' set to \l@english
 (babel)             (\language0). Reported on input line 102.
@@ -114,15 +104,12 @@ Package babel Info: Hyphen rules for 'australian' set to \l@ukenglish
 (babel)             (\language23). Reported on input line 105.
 Package babel Info: Hyphen rules for 'newzealand' set to \l@ukenglish
 (babel)             (\language23). Reported on input line 108.
-))
-(/usr/local/texlive/2024/texmf-dist/tex/generic/babel/locale/en/babel-english.t
-ex
+)) (/usr/local/texlive/2024/texmf-dist/tex/generic/babel/locale/en/babel-english.tex
 Package babel Info: Importing font and identification data for english
 (babel)             from babel-en.ini. Reported on input line 11.
 ) (/usr/local/texlive/2024/texmf-dist/tex/latex/microtype/microtype.sty
 Package: microtype 2023/03/13 v3.1a Micro-typographical refinements (RS)
-
-(/usr/local/texlive/2024/texmf-dist/tex/latex/etoolbox/etoolbox.sty
+ (/usr/local/texlive/2024/texmf-dist/tex/latex/etoolbox/etoolbox.sty
 Package: etoolbox 2020/10/05 v2.5k e-TeX tools for LaTeX (JAW)
 \etb@tempcnta=\count268
 )
@@ -137,40 +124,38 @@ LaTeX Info: Redefining \textls on input line 1368.
 \MT@outer@kern=\dimen150
 LaTeX Info: Redefining \textmicrotypecontext on input line 1988.
 \MT@listname@count=\count270
-
-(/usr/local/texlive/2024/texmf-dist/tex/latex/microtype/microtype-pdftex.def
+ (/usr/local/texlive/2024/texmf-dist/tex/latex/microtype/microtype-pdftex.def
 File: microtype-pdftex.def 2023/03/13 v3.1a Definitions specific to pdftex (RS)
-
 LaTeX Info: Redefining \lsstyle on input line 902.
 LaTeX Info: Redefining \lslig on input line 902.
 \MT@outer@space=\skip50
 )
 Package microtype Info: Loading configuration file microtype.cfg.
-
-(/usr/local/texlive/2024/texmf-dist/tex/latex/microtype/microtype.cfg
+ (/usr/local/texlive/2024/texmf-dist/tex/latex/microtype/microtype.cfg
 File: microtype.cfg 2023/03/13 v3.1a microtype main configuration file (RS)
-))
-(/usr/local/texlive/2024/texmf-dist/tex/latex/graphics/graphicx.sty
+)) (/usr/local/texlive/2024/texmf-dist/tex/latex/graphics/graphicx.sty
 Package: graphicx 2021/09/16 v1.2d Enhanced LaTeX Graphics (DPC,SPQR)
-
-(/usr/local/texlive/2024/texmf-dist/tex/latex/graphics/graphics.sty
+ (/usr/local/texlive/2024/texmf-dist/tex/latex/graphics/graphics.sty
 Package: graphics 2022/03/10 v1.4e Standard LaTeX Graphics (DPC,SPQR)
-
-(/usr/local/texlive/2024/texmf-dist/tex/latex/graphics/trig.sty
+ (/usr/local/texlive/2024/texmf-dist/tex/latex/graphics/trig.sty
 Package: trig 2021/08/11 v1.11 sin cos tan (DPC)
-)
-(/usr/local/texlive/2024/texmf-dist/tex/latex/graphics-cfg/graphics.cfg
+) (/usr/local/texlive/2024/texmf-dist/tex/latex/graphics-cfg/graphics.cfg
 File: graphics.cfg 2016/06/04 v1.11 sample graphics configuration
 )
 Package graphics Info: Driver file: pdftex.def on input line 107.
-
-(/usr/local/texlive/2024/texmf-dist/tex/latex/graphics-def/pdftex.def
+ (/usr/local/texlive/2024/texmf-dist/tex/latex/graphics-def/pdftex.def
 File: pdftex.def 2022/09/22 v1.2b Graphics/color driver for pdftex
 ))
 \Gin@req@height=\dimen151
 \Gin@req@width=\dimen152
-)
-(/usr/local/texlive/2024/texmf-dist/tex/latex/booktabs/booktabs.sty
+) (/usr/local/texlive/2024/texmf-dist/tex/latex/float/float.sty
+Package: float 2001/11/08 v1.3d Float enhancements (AL)
+\c@float@type=\count271
+\float@exts=\toks23
+\float@box=\box52
+\@float@everytoks=\toks24
+\@floatcapt=\box53
+) (/usr/local/texlive/2024/texmf-dist/tex/latex/booktabs/booktabs.sty
 Package: booktabs 2020/01/12 v1.61803398 Publication quality tables
 \heavyrulewidth=\dimen153
 \lightrulewidth=\dimen154
@@ -182,64 +167,58 @@ Package: booktabs 2020/01/12 v1.61803398 Publication quality tables
 \cmidrulesep=\dimen160
 \cmidrulekern=\dimen161
 \defaultaddspace=\dimen162
-\@cmidla=\count271
-\@cmidlb=\count272
+\@cmidla=\count272
+\@cmidlb=\count273
 \@aboverulesep=\dimen163
 \@belowrulesep=\dimen164
-\@thisruleclass=\count273
-\@lastruleclass=\count274
+\@thisruleclass=\count274
+\@lastruleclass=\count275
 \@thisrulewidth=\dimen165
-)
-(/usr/local/texlive/2024/texmf-dist/tex/latex/tools/array.sty
+) (/usr/local/texlive/2024/texmf-dist/tex/latex/tools/array.sty
 Package: array 2023/10/16 v2.5g Tabular extension package (FMi)
 \col@sep=\dimen166
-\ar@mcellbox=\box52
+\ar@mcellbox=\box54
 \extrarowheight=\dimen167
-\NC@list=\toks23
+\NC@list=\toks25
 \extratabsurround=\skip51
 \backup@length=\skip52
-\ar@cellbox=\box53
-)
-(/usr/local/texlive/2024/texmf-dist/tex/latex/multirow/multirow.sty
+\ar@cellbox=\box55
+) (/usr/local/texlive/2024/texmf-dist/tex/latex/multirow/multirow.sty
 Package: multirow 2021/03/15 v2.8 Span multiple rows of a table
 \multirow@colwidth=\skip53
-\multirow@cntb=\count275
+\multirow@cntb=\count276
 \multirow@dima=\skip54
 \bigstrutjot=\dimen168
-)
-(/usr/local/texlive/2024/texmf-dist/tex/latex/amsmath/amsmath.sty
+) (/usr/local/texlive/2024/texmf-dist/tex/latex/amsmath/amsmath.sty
 Package: amsmath 2023/05/13 v2.17o AMS math features
 \@mathmargin=\skip55
 
 For additional information on amsmath, use the `?' option.
 (/usr/local/texlive/2024/texmf-dist/tex/latex/amsmath/amstext.sty
 Package: amstext 2021/08/26 v2.01 AMS text
-
-(/usr/local/texlive/2024/texmf-dist/tex/latex/amsmath/amsgen.sty
+ (/usr/local/texlive/2024/texmf-dist/tex/latex/amsmath/amsgen.sty
 File: amsgen.sty 1999/11/30 v2.0 generic functions
-\@emptytoks=\toks24
+\@emptytoks=\toks26
 \ex@=\dimen169
-))
-(/usr/local/texlive/2024/texmf-dist/tex/latex/amsmath/amsbsy.sty
+)) (/usr/local/texlive/2024/texmf-dist/tex/latex/amsmath/amsbsy.sty
 Package: amsbsy 1999/11/29 v1.2d Bold Symbols
 \pmbraise@=\dimen170
-)
-(/usr/local/texlive/2024/texmf-dist/tex/latex/amsmath/amsopn.sty
+) (/usr/local/texlive/2024/texmf-dist/tex/latex/amsmath/amsopn.sty
 Package: amsopn 2022/04/08 v2.04 operator names
 )
-\inf@bad=\count276
+\inf@bad=\count277
 LaTeX Info: Redefining \frac on input line 234.
-\uproot@=\count277
-\leftroot@=\count278
+\uproot@=\count278
+\leftroot@=\count279
 LaTeX Info: Redefining \overline on input line 399.
 LaTeX Info: Redefining \colon on input line 410.
-\classnum@=\count279
-\DOTSCASE@=\count280
+\classnum@=\count280
+\DOTSCASE@=\count281
 LaTeX Info: Redefining \ldots on input line 496.
 LaTeX Info: Redefining \dots on input line 499.
 LaTeX Info: Redefining \cdots on input line 620.
-\Mathstrutbox@=\box54
-\strutbox@=\box55
+\Mathstrutbox@=\box56
+\strutbox@=\box57
 LaTeX Info: Redefining \big on input line 722.
 LaTeX Info: Redefining \Big on input line 723.
 LaTeX Info: Redefining \bigg on input line 724.
@@ -247,116 +226,95 @@ LaTeX Info: Redefining \Bigg on input line 725.
 \big@size=\dimen171
 LaTeX Font Info:    Redeclaring font encoding OML on input line 743.
 LaTeX Font Info:    Redeclaring font encoding OMS on input line 744.
-\macc@depth=\count281
+\macc@depth=\count282
 LaTeX Info: Redefining \bmod on input line 905.
 LaTeX Info: Redefining \pmod on input line 910.
 LaTeX Info: Redefining \smash on input line 940.
 LaTeX Info: Redefining \relbar on input line 970.
 LaTeX Info: Redefining \Relbar on input line 971.
-\c@MaxMatrixCols=\count282
+\c@MaxMatrixCols=\count283
 \dotsspace@=\muskip16
-\c@parentequation=\count283
-\dspbrk@lvl=\count284
-\tag@help=\toks25
-\row@=\count285
-\column@=\count286
-\maxfields@=\count287
-\andhelp@=\toks26
+\c@parentequation=\count284
+\dspbrk@lvl=\count285
+\tag@help=\toks27
+\row@=\count286
+\column@=\count287
+\maxfields@=\count288
+\andhelp@=\toks28
 \eqnshift@=\dimen172
 \alignsep@=\dimen173
 \tagshift@=\dimen174
 \tagwidth@=\dimen175
 \totwidth@=\dimen176
 \lineht@=\dimen177
-\@envbody=\toks27
+\@envbody=\toks29
 \multlinegap=\skip56
 \multlinetaggap=\skip57
-\mathdisplay@stack=\toks28
+\mathdisplay@stack=\toks30
 LaTeX Info: Redefining \[ on input line 2953.
 LaTeX Info: Redefining \] on input line 2954.
-)
-(/usr/local/texlive/2024/texmf-dist/tex/latex/amsfonts/amssymb.sty
+) (/usr/local/texlive/2024/texmf-dist/tex/latex/amsfonts/amssymb.sty
 Package: amssymb 2013/01/14 v3.01 AMS font symbols
-
-(/usr/local/texlive/2024/texmf-dist/tex/latex/amsfonts/amsfonts.sty
+ (/usr/local/texlive/2024/texmf-dist/tex/latex/amsfonts/amsfonts.sty
 Package: amsfonts 2013/01/14 v3.01 Basic AMSFonts support
 \symAMSa=\mathgroup4
 \symAMSb=\mathgroup5
 LaTeX Font Info:    Redeclaring math symbol \hbar on input line 98.
 LaTeX Font Info:    Overwriting math alphabet `\mathfrak' in version `bold'
 (Font)                  U/euf/m/n --> U/euf/b/n on input line 106.
-))
-(/usr/local/texlive/2024/texmf-dist/tex/latex/base/textcomp.sty
+)) (/usr/local/texlive/2024/texmf-dist/tex/latex/base/textcomp.sty
 Package: textcomp 2020/02/02 v2.0n Standard LaTeX package
-)
-(/usr/local/texlive/2024/texmf-dist/tex/latex/natbib/natbib.sty
+) (/usr/local/texlive/2024/texmf-dist/tex/latex/natbib/natbib.sty
 Package: natbib 2010/09/13 8.31b (PWD, AO)
 \bibhang=\skip58
 \bibsep=\skip59
 LaTeX Info: Redefining \cite on input line 694.
-\c@NAT@ctr=\count288
-)
-(/usr/local/texlive/2024/texmf-dist/tex/latex/hyperref/hyperref.sty
+\c@NAT@ctr=\count289
+) (/usr/local/texlive/2024/texmf-dist/tex/latex/hyperref/hyperref.sty
 Package: hyperref 2024-01-20 v7.01h Hypertext links for LaTeX
-
-(/usr/local/texlive/2024/texmf-dist/tex/latex/kvsetkeys/kvsetkeys.sty
+ (/usr/local/texlive/2024/texmf-dist/tex/latex/kvsetkeys/kvsetkeys.sty
 Package: kvsetkeys 2022-10-05 v1.19 Key value parser (HO)
-)
-(/usr/local/texlive/2024/texmf-dist/tex/generic/kvdefinekeys/kvdefinekeys.sty
+) (/usr/local/texlive/2024/texmf-dist/tex/generic/kvdefinekeys/kvdefinekeys.sty
 Package: kvdefinekeys 2019-12-19 v1.6 Define keys (HO)
-)
-(/usr/local/texlive/2024/texmf-dist/tex/generic/pdfescape/pdfescape.sty
+) (/usr/local/texlive/2024/texmf-dist/tex/generic/pdfescape/pdfescape.sty
 Package: pdfescape 2019/12/09 v1.15 Implements pdfTeX's escape features (HO)
-
-(/usr/local/texlive/2024/texmf-dist/tex/generic/ltxcmds/ltxcmds.sty
+ (/usr/local/texlive/2024/texmf-dist/tex/generic/ltxcmds/ltxcmds.sty
 Package: ltxcmds 2023-12-04 v1.26 LaTeX kernel commands for general use (HO)
-)
-(/usr/local/texlive/2024/texmf-dist/tex/generic/pdftexcmds/pdftexcmds.sty
-Package: pdftexcmds 2020-06-27 v0.33 Utility functions of pdfTeX for LuaTeX (HO
-)
-
-(/usr/local/texlive/2024/texmf-dist/tex/generic/infwarerr/infwarerr.sty
+) (/usr/local/texlive/2024/texmf-dist/tex/generic/pdftexcmds/pdftexcmds.sty
+Package: pdftexcmds 2020-06-27 v0.33 Utility functions of pdfTeX for LuaTeX (HO)
+ (/usr/local/texlive/2024/texmf-dist/tex/generic/infwarerr/infwarerr.sty
 Package: infwarerr 2019/12/03 v1.5 Providing info/warning/error messages (HO)
 )
 Package pdftexcmds Info: \pdf@primitive is available.
 Package pdftexcmds Info: \pdf@ifprimitive is available.
 Package pdftexcmds Info: \pdfdraftmode found.
-))
-(/usr/local/texlive/2024/texmf-dist/tex/latex/hycolor/hycolor.sty
+)) (/usr/local/texlive/2024/texmf-dist/tex/latex/hycolor/hycolor.sty
 Package: hycolor 2020-01-27 v1.10 Color options for hyperref/bookmark (HO)
-)
-(/usr/local/texlive/2024/texmf-dist/tex/latex/auxhook/auxhook.sty
+) (/usr/local/texlive/2024/texmf-dist/tex/latex/auxhook/auxhook.sty
 Package: auxhook 2019-12-17 v1.6 Hooks for auxiliary files (HO)
-)
-(/usr/local/texlive/2024/texmf-dist/tex/latex/hyperref/nameref.sty
+) (/usr/local/texlive/2024/texmf-dist/tex/latex/hyperref/nameref.sty
 Package: nameref 2023-11-26 v2.56 Cross-referencing by name of section
-
-(/usr/local/texlive/2024/texmf-dist/tex/latex/refcount/refcount.sty
+ (/usr/local/texlive/2024/texmf-dist/tex/latex/refcount/refcount.sty
 Package: refcount 2019/12/15 v3.6 Data extraction from label references (HO)
-)
-(/usr/local/texlive/2024/texmf-dist/tex/generic/gettitlestring/gettitlestring.s
-ty
+) (/usr/local/texlive/2024/texmf-dist/tex/generic/gettitlestring/gettitlestring.sty
 Package: gettitlestring 2019/12/15 v1.6 Cleanup title references (HO)
  (/usr/local/texlive/2024/texmf-dist/tex/latex/kvoptions/kvoptions.sty
 Package: kvoptions 2022-06-15 v3.15 Key value format for package options (HO)
 ))
-\c@section@level=\count289
+\c@section@level=\count290
 )
 \@linkdim=\dimen178
-\Hy@linkcounter=\count290
-\Hy@pagecounter=\count291
-
-(/usr/local/texlive/2024/texmf-dist/tex/latex/hyperref/pd1enc.def
+\Hy@linkcounter=\count291
+\Hy@pagecounter=\count292
+ (/usr/local/texlive/2024/texmf-dist/tex/latex/hyperref/pd1enc.def
 File: pd1enc.def 2024-01-20 v7.01h Hyperref: PDFDocEncoding definition (HO)
 Now handling font encoding PD1 ...
 ... no UTF-8 mapping file for font encoding PD1
-)
-(/usr/local/texlive/2024/texmf-dist/tex/generic/intcalc/intcalc.sty
+) (/usr/local/texlive/2024/texmf-dist/tex/generic/intcalc/intcalc.sty
 Package: intcalc 2019/12/15 v1.3 Expandable calculations with integers (HO)
 )
-\Hy@SavedSpaceFactor=\count292
-
-(/usr/local/texlive/2024/texmf-dist/tex/latex/hyperref/puenc.def
+\Hy@SavedSpaceFactor=\count293
+ (/usr/local/texlive/2024/texmf-dist/tex/latex/hyperref/puenc.def
 File: puenc.def 2024-01-20 v7.01h Hyperref: PDF Unicode definition (HO)
 Now handling font encoding PU ...
 ... no UTF-8 mapping file for font encoding PU
@@ -368,23 +326,19 @@ Package hyperref Info: Plain pages OFF on input line 4194.
 Package hyperref Info: Backreferencing OFF on input line 4199.
 Package hyperref Info: Implicit mode ON; LaTeX internals redefined.
 Package hyperref Info: Bookmarks ON on input line 4446.
-\c@Hy@tempcnt=\count293
-
-(/usr/local/texlive/2024/texmf-dist/tex/latex/url/url.sty
+\c@Hy@tempcnt=\count294
+ (/usr/local/texlive/2024/texmf-dist/tex/latex/url/url.sty
 \Urlmuskip=\muskip17
 Package: url 2013/09/16  ver 3.4  Verb mode for urls, etc.
 )
 LaTeX Info: Redefining \url on input line 4784.
 \XeTeXLinkMargin=\dimen179
-
-(/usr/local/texlive/2024/texmf-dist/tex/generic/bitset/bitset.sty
+ (/usr/local/texlive/2024/texmf-dist/tex/generic/bitset/bitset.sty
 Package: bitset 2019/12/09 v1.3 Handle bit-vector datatype (HO)
-
-(/usr/local/texlive/2024/texmf-dist/tex/generic/bigintcalc/bigintcalc.sty
-Package: bigintcalc 2019/12/15 v1.5 Expandable calculations on big integers (HO
-)
+ (/usr/local/texlive/2024/texmf-dist/tex/generic/bigintcalc/bigintcalc.sty
+Package: bigintcalc 2019/12/15 v1.5 Expandable calculations on big integers (HO)
 ))
-\Fld@menulength=\count294
+\Fld@menulength=\count295
 \Field@Width=\dimen180
 \Fld@charsize=\dimen181
 Package hyperref Info: Hyper figures OFF on input line 6063.
@@ -394,71 +348,61 @@ Package hyperref Info: backreferencing OFF on input line 6078.
 Package hyperref Info: Link coloring OFF on input line 6083.
 Package hyperref Info: Link coloring with OCG OFF on input line 6088.
 Package hyperref Info: PDF/A mode OFF on input line 6093.
-
-(/usr/local/texlive/2024/texmf-dist/tex/latex/base/atbegshi-ltx.sty
+ (/usr/local/texlive/2024/texmf-dist/tex/latex/base/atbegshi-ltx.sty
 Package: atbegshi-ltx 2021/01/10 v1.0c Emulation of the original atbegshi
 package with kernel methods
 )
-\Hy@abspage=\count295
-\c@Item=\count296
-\c@Hfootnote=\count297
+\Hy@abspage=\count296
+\c@Item=\count297
+\c@Hfootnote=\count298
 )
 Package hyperref Info: Driver (autodetected): hpdftex.
-
-(/usr/local/texlive/2024/texmf-dist/tex/latex/hyperref/hpdftex.def
+ (/usr/local/texlive/2024/texmf-dist/tex/latex/hyperref/hpdftex.def
 File: hpdftex.def 2024-01-20 v7.01h Hyperref driver for pdfTeX
-
-(/usr/local/texlive/2024/texmf-dist/tex/latex/base/atveryend-ltx.sty
-Package: atveryend-ltx 2020/08/19 v1.0a Emulation of the original atveryend pac
-kage
+ (/usr/local/texlive/2024/texmf-dist/tex/latex/base/atveryend-ltx.sty
+Package: atveryend-ltx 2020/08/19 v1.0a Emulation of the original atveryend package
 with kernel methods
 )
-\Fld@listcount=\count298
-\c@bookmark@seq@number=\count299
-
-(/usr/local/texlive/2024/texmf-dist/tex/latex/rerunfilecheck/rerunfilecheck.sty
+\Fld@listcount=\count299
+\c@bookmark@seq@number=\count300
+ (/usr/local/texlive/2024/texmf-dist/tex/latex/rerunfilecheck/rerunfilecheck.sty
 Package: rerunfilecheck 2022-07-10 v1.10 Rerun checks for auxiliary files (HO)
-
-(/usr/local/texlive/2024/texmf-dist/tex/generic/uniquecounter/uniquecounter.sty
+ (/usr/local/texlive/2024/texmf-dist/tex/generic/uniquecounter/uniquecounter.sty
 Package: uniquecounter 2019/12/15 v1.4 Provide unlimited unique counter (HO)
 )
-Package uniquecounter Info: New unique counter `rerunfilecheck' on input line 2
-85.
+Package uniquecounter Info: New unique counter `rerunfilecheck' on input line 285.
 )
 \Hy@SectionHShift=\skip60
 )
-Package hyperref Info: Option `colorlinks' set `true' on input line 42.
-LaTeX Font Info:    Trying to load font information for T1+lmr on input line 48
-.
+Package hyperref Info: Option `colorlinks' set `true' on input line 43.
+LaTeX Font Info:    Trying to load font information for T1+lmr on input line 49.
  (/usr/local/texlive/2024/texmf-dist/tex/latex/lm/t1lmr.fd
 File: t1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
-)
-(/usr/local/texlive/2024/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def
+) (/usr/local/texlive/2024/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def
 File: l3backend-pdftex.def 2024-02-20 L3 backend support: PDF output (pdfTeX)
-\l__color_backend_stack_int=\count300
-\l__pdf_internal_box=\box56
-)
-(./thesis.aux)
+\l__color_backend_stack_int=\count301
+\l__pdf_internal_box=\box58
+) (./thesis.aux)
 \openout1 = `thesis.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 48.
-LaTeX Font Info:    ... okay on input line 48.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 48.
-LaTeX Font Info:    ... okay on input line 48.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 48.
-LaTeX Font Info:    ... okay on input line 48.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 48.
-LaTeX Font Info:    ... okay on input line 48.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 48.
-LaTeX Font Info:    ... okay on input line 48.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 48.
-LaTeX Font Info:    ... okay on input line 48.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 48.
-LaTeX Font Info:    ... okay on input line 48.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 48.
-LaTeX Font Info:    ... okay on input line 48.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 48.
-LaTeX Font Info:    ... okay on input line 48.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 49.
+LaTeX Font Info:    ... okay on input line 49.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 49.
+LaTeX Font Info:    ... okay on input line 49.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 49.
+LaTeX Font Info:    ... okay on input line 49.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 49.
+LaTeX Font Info:    ... okay on input line 49.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 49.
+LaTeX Font Info:    ... okay on input line 49.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 49.
+LaTeX Font Info:    ... okay on input line 49.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 49.
+LaTeX Font Info:    ... okay on input line 49.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 49.
+LaTeX Font Info:    ... okay on input line 49.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 49.
+LaTeX Font Info:    ... okay on input line 49.
 
 *geometry* driver: auto-detecting
 *geometry* detected driver: pdftex
@@ -494,157 +438,118 @@ LaTeX Font Info:    ... okay on input line 48.
 * \@reversemarginfalse
 * (1in=72.27pt=25.4mm, 1cm=28.453pt)
 
-LaTeX Info: Redefining \microtypecontext on input line 48.
-Package microtype Info: Applying patch `item' on input line 48.
-Package microtype Info: Applying patch `toc' on input line 48.
-Package microtype Info: Applying patch `eqnum' on input line 48.
-Package microtype Info: Applying patch `footnote' on input line 48.
-Package microtype Info: Applying patch `verbatim' on input line 48.
+LaTeX Info: Redefining \microtypecontext on input line 49.
+Package microtype Info: Applying patch `item' on input line 49.
+Package microtype Info: Applying patch `toc' on input line 49.
+Package microtype Info: Applying patch `eqnum' on input line 49.
+Package microtype Info: Applying patch `footnote' on input line 49.
+Package microtype Info: Applying patch `verbatim' on input line 49.
 Package microtype Info: Generating PDF output.
 Package microtype Info: Character protrusion enabled (level 2).
 Package microtype Info: Using default protrusion set `alltext'.
 Package microtype Info: Automatic font expansion enabled (level 2),
 (microtype)             stretch: 20, shrink: 20, step: 1, non-selected.
 Package microtype Info: Using default expansion set `alltext-nott'.
-LaTeX Info: Redefining \showhyphens on input line 48.
+LaTeX Info: Redefining \showhyphens on input line 49.
 Package microtype Info: No adjustment of tracking.
 Package microtype Info: No adjustment of interword spacing.
 Package microtype Info: No adjustment of character kerning.
 (/usr/local/texlive/2024/texmf-dist/tex/latex/microtype/mt-cmr.cfg
-File: mt-cmr.cfg 2013/05/19 v2.2 microtype config. file: Computer Modern Roman 
-(RS)
-)
-(/usr/local/texlive/2024/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
+File: mt-cmr.cfg 2013/05/19 v2.2 microtype config. file: Computer Modern Roman (RS)
+) (/usr/local/texlive/2024/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
 [Loading MPS to PDF converter (version 2006.09.02).]
-\scratchcounter=\count301
+\scratchcounter=\count302
 \scratchdimen=\dimen182
-\scratchbox=\box57
-\nofMPsegments=\count302
-\nofMParguments=\count303
-\everyMPshowfont=\toks29
-\MPscratchCnt=\count304
+\scratchbox=\box59
+\nofMPsegments=\count303
+\nofMParguments=\count304
+\everyMPshowfont=\toks31
+\MPscratchCnt=\count305
 \MPscratchDim=\dimen183
-\MPnumerator=\count305
-\makeMPintoPDFobject=\count306
-\everyMPtoPDFconversion=\toks30
+\MPnumerator=\count306
+\makeMPintoPDFobject=\count307
+\everyMPtoPDFconversion=\toks32
 ) (/usr/local/texlive/2024/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty
 Package: epstopdf-base 2020-01-24 v2.11 Base part for package epstopdf
-Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
-85.
-
-(/usr/local/texlive/2024/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg
-File: epstopdf-sys.cfg 2010/07/13 v1.3 Configuration of (r)epstopdf for TeX Liv
-e
-))
-(/usr/local/texlive/2024/texmf-dist/tex/latex/graphics/color.sty
+Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 485.
+ (/usr/local/texlive/2024/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg
+File: epstopdf-sys.cfg 2010/07/13 v1.3 Configuration of (r)epstopdf for TeX Live
+)) (/usr/local/texlive/2024/texmf-dist/tex/latex/graphics/color.sty
 Package: color 2022/01/06 v1.3d Standard LaTeX Color (DPC)
-
-(/usr/local/texlive/2024/texmf-dist/tex/latex/graphics-cfg/color.cfg
+ (/usr/local/texlive/2024/texmf-dist/tex/latex/graphics-cfg/color.cfg
 File: color.cfg 2016/01/02 v1.6 sample color configuration
 )
 Package color Info: Driver file: pdftex.def on input line 149.
-
-(/usr/local/texlive/2024/texmf-dist/tex/latex/graphics/mathcolor.ltx))
-Package hyperref Info: Link coloring ON on input line 48.
-
-(./thesis.out) (./thesis.out)
+ (/usr/local/texlive/2024/texmf-dist/tex/latex/graphics/mathcolor.ltx))
+Package hyperref Info: Link coloring ON on input line 49.
+ (./thesis.out) (./thesis.out)
 \@outlinefile=\write3
 \openout3 = `thesis.out'.
 
-LaTeX Font Info:    Trying to load font information for OT1+lmr on input line 5
-2.
+ [1
 
-(/usr/local/texlive/2024/texmf-dist/tex/latex/lm/ot1lmr.fd
+
+] [2
+
+]
+LaTeX Font Info:    Trying to load font information for OT1+lmr on input line 75.
+ (/usr/local/texlive/2024/texmf-dist/tex/latex/lm/ot1lmr.fd
 File: ot1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
-LaTeX Font Info:    Trying to load font information for OML+lmm on input line 5
-2.
-
-(/usr/local/texlive/2024/texmf-dist/tex/latex/lm/omllmm.fd
+LaTeX Font Info:    Trying to load font information for OML+lmm on input line 75.
+ (/usr/local/texlive/2024/texmf-dist/tex/latex/lm/omllmm.fd
 File: omllmm.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
-LaTeX Font Info:    Trying to load font information for OMS+lmsy on input line 
-52.
-
-(/usr/local/texlive/2024/texmf-dist/tex/latex/lm/omslmsy.fd
+LaTeX Font Info:    Trying to load font information for OMS+lmsy on input line 75.
+ (/usr/local/texlive/2024/texmf-dist/tex/latex/lm/omslmsy.fd
 File: omslmsy.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
-LaTeX Font Info:    Trying to load font information for OMX+lmex on input line 
-52.
-
-(/usr/local/texlive/2024/texmf-dist/tex/latex/lm/omxlmex.fd
+LaTeX Font Info:    Trying to load font information for OMX+lmex on input line 75.
+ (/usr/local/texlive/2024/texmf-dist/tex/latex/lm/omxlmex.fd
 File: omxlmex.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
-LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <14.4> on input line 52.
-LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <10> on input line 52.
-LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <7> on input line 52.
-LaTeX Font Info:    Trying to load font information for U+msa on input line 52.
-
-
-(/usr/local/texlive/2024/texmf-dist/tex/latex/amsfonts/umsa.fd
-File: umsa.fd 2013/01/14 v3.01 AMS symbols A
-)
-(/usr/local/texlive/2024/texmf-dist/tex/latex/microtype/mt-msa.cfg
-File: mt-msa.cfg 2006/02/04 v1.1 microtype config. file: AMS symbols (a) (RS)
-)
-LaTeX Font Info:    Trying to load font information for U+msb on input line 52.
-
-
-(/usr/local/texlive/2024/texmf-dist/tex/latex/amsfonts/umsb.fd
-File: umsb.fd 2013/01/14 v3.01 AMS symbols B
-)
-(/usr/local/texlive/2024/texmf-dist/tex/latex/microtype/mt-msb.cfg
-File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
-) [1
-
-
-
-{/usr/local/texlive/2024/texmf-var/fonts/map/pdftex/updmap/pdftex.map}{/usr/loc
-al/texlive/2024/texmf-dist/fonts/enc/dvips/lm/lm-ec.enc}]
 LaTeX Font Info:    External font `lmex10' loaded for size
 (Font)              <12> on input line 75.
 LaTeX Font Info:    External font `lmex10' loaded for size
 (Font)              <8> on input line 75.
 LaTeX Font Info:    External font `lmex10' loaded for size
 (Font)              <6> on input line 75.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 75.
+ (/usr/local/texlive/2024/texmf-dist/tex/latex/amsfonts/umsa.fd
+File: umsa.fd 2013/01/14 v3.01 AMS symbols A
+) (/usr/local/texlive/2024/texmf-dist/tex/latex/microtype/mt-msa.cfg
+File: mt-msa.cfg 2006/02/04 v1.1 microtype config. file: AMS symbols (a) (RS)
+)
+LaTeX Font Info:    Trying to load font information for U+msb on input line 75.
+ (/usr/local/texlive/2024/texmf-dist/tex/latex/amsfonts/umsb.fd
+File: umsb.fd 2013/01/14 v3.01 AMS symbols B
+) (/usr/local/texlive/2024/texmf-dist/tex/latex/microtype/mt-msb.cfg
+File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
+) [3
 
-pdfTeX warning (ext4): destination with the same identifier (name{page.i}) has 
-been already used, duplicate ignored
-<to be read again> 
-                   \relax 
-l.96 
-      [1
+{/usr/local/texlive/2024/texmf-var/fonts/map/pdftex/updmap/pdftex.map}{/usr/local/texlive/2024/texmf-dist/fonts/enc/dvips/lm/lm-ec.enc}] [4
 
-{/usr/local/texlive/2024/texmf-dist/fonts/enc/dvips/lm/lm-rm.enc}{/usr/local/te
-xlive/2024/texmf-dist/fonts/enc/dvips/lm/lm-mathit.enc}{/usr/local/texlive/2024
-/texmf-dist/fonts/enc/dvips/lm/lm-mathsy.enc}] [2] (./thesis.toc
-[3
+] [5
 
-] [4])
+
+{/usr/local/texlive/2024/texmf-dist/fonts/enc/dvips/lm/lm-mathsy.enc}{/usr/local/texlive/2024/texmf-dist/fonts/enc/dvips/lm/lm-rm.enc}{/usr/local/texlive/2024/texmf-dist/fonts/enc/dvips/lm/lm-mathit.enc}] (./thesis.toc [6
+
+])
 \tf@toc=\write4
 \openout4 = `thesis.toc'.
 
- [5]
+ [7]
 Chapter 1.
-
-Package natbib Warning: Citation `mcneilfreyembrechts2015qrm' on page 1 undefin
-ed on input line 131.
-
 [1
 
 
-] [2] [3] [4]
+] [2] [3]
 Chapter 2.
-[5
+[4
 
-{/usr/local/texlive/2024/texmf-dist/fonts/enc/dvips/lm/lm-mathex.enc}]
-[6] [7] [8] [9] [10]
+{/usr/local/texlive/2024/texmf-dist/fonts/enc/dvips/lm/lm-mathex.enc}] [5] [6] [7] [8]
 Chapter 3.
-LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 5
-39.
+LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 459.
 (/usr/local/texlive/2024/texmf-dist/tex/latex/lm/t1lmtt.fd
 File: t1lmtt.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
@@ -652,379 +557,176 @@ Package microtype Info: Loading generic protrusion settings for font family
 (microtype)             `lmtt' (encoding: T1).
 (microtype)             For optimal results, create family-specific settings.
 (microtype)             See the microtype manual for details.
- [11
+ [9
 
-] [12] [13]
-[14]
-LaTeX Font Info:    Trying to load font information for TS1+lmr on input line 7
-34.
+] [10] [11]
+LaTeX Font Info:    Trying to load font information for TS1+lmr on input line 636.
  (/usr/local/texlive/2024/texmf-dist/tex/latex/lm/ts1lmr.fd
 File: ts1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
-)
-Overfull \hbox (75.74092pt too wide) in paragraph at lines 742--748
-[]\T1/lmr/bx/n/12 (-20) Polarity-aware (label-aware). \T1/lmr/m/n/12 (-20) Each
- fac-tor re-ceives a po-lar-ity la-bel $\OML/lmm/m/it/12 ^^Y[] \OMS/lmsy/m/n/12
- 2 f[]\OML/lmm/m/it/12 ; []; []\OMS/lmsy/m/n/12 g$
- []
-
-[15{/usr/local/texlive/2024/texmf-dist/fonts/enc/dvips/lm/lm-ts1.enc}] [16]
-[17] [18] [19]
+) [12{/usr/local/texlive/2024/texmf-dist/fonts/enc/dvips/lm/lm-ts1.enc}] [13] [14]
 Chapter 4.
-[20
-
-] [21]
-LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <17.28> on input line 1020.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 1020.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 1020.
-
-<../plan3_directional_risk/figures/openood_k_sweep_overlay.pdf, id=681, 1004.51
-91pt x 390.1521pt>
-File: ../plan3_directional_risk/figures/openood_k_sweep_overlay.pdf Graphic fil
-e (type pdf)
-<use ../plan3_directional_risk/figures/openood_k_sweep_overlay.pdf>
-Package pdftex.def Info: ../plan3_directional_risk/figures/openood_k_sweep_over
-lay.pdf  used on input line 1050.
-(pdftex.def)             Requested size: 437.0374pt x 169.74455pt.
-[22 <../plan3_directional_risk/figures/openood_k_sweep_overlay.pdf>]
-LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <10.95> on input line 1068.
-
-Overfull \hbox (80.577pt too wide) in paragraph at lines 1068--1088
- [][] 
- []
-
-
-Overfull \hbox (35.35248pt too wide) in paragraph at lines 1104--1123
- [][] 
- []
-
-[23]
-LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <5> on input line 1150.
- [24] [25]
-<../plan3_directional_risk/figures/openood_polarity_transfer_K400.pdf, id=826, 
-559.75511pt x 425.5957pt>
-File: ../plan3_directional_risk/figures/openood_polarity_transfer_K400.pdf Grap
-hic file (type pdf)
-<use ../plan3_directional_risk/figures/openood_polarity_transfer_K400.pdf>
-Package pdftex.def Info: ../plan3_directional_risk/figures/openood_polarity_tra
-nsfer_K400.pdf  used on input line 1242.
-(pdftex.def)             Requested size: 355.08984pt x 269.98401pt.
- [26 <../plan3_directional_risk/figures/openood_polarity_transfer_K400.pdf>] [2
-7]
-Chapter 5.
-[28
+[15
 
 ]
-Overfull \hbox (0.98705pt too wide) has occurred while \output is active
-\T1/lmr/m/sl/12 CHAPTER 5.  CODA: DIRECTIONAL TAIL RISK ON SAFETY-STRATIFIED OO
-D \T1/lmr/m/n/12 29
- []
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <17.28> on input line 779.
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <10> on input line 779.
 
-[29]
-<../plan3_directional_risk/figures/coda_dataset_overview.pdf, id=954, 514.32103
-pt x 261.376pt>
-File: ../plan3_directional_risk/figures/coda_dataset_overview.pdf Graphic file 
-(type pdf)
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 779.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 779.
+
+<../plan3_directional_risk/figures/openood_k_sweep_overlay.pdf, id=546, 1004.5191pt x 390.1521pt>
+File: ../plan3_directional_risk/figures/openood_k_sweep_overlay.pdf Graphic file (type pdf)
+<use ../plan3_directional_risk/figures/openood_k_sweep_overlay.pdf>
+Package pdftex.def Info: ../plan3_directional_risk/figures/openood_k_sweep_overlay.pdf  used on input line 816.
+(pdftex.def)             Requested size: 386.96027pt x 150.29533pt.
+[16 <../plan3_directional_risk/figures/openood_k_sweep_overlay.pdf>]
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <10.95> on input line 850.
+ [17]
+Chapter 5.
+[18
+
+]
+<../plan3_directional_risk/figures/coda_dataset_overview.pdf, id=678, 514.32103pt x 261.376pt>
+File: ../plan3_directional_risk/figures/coda_dataset_overview.pdf Graphic file (type pdf)
 <use ../plan3_directional_risk/figures/coda_dataset_overview.pdf>
-Package pdftex.def Info: ../plan3_directional_risk/figures/coda_dataset_overvie
-w.pdf  used on input line 1410.
+Package pdftex.def Info: ../plan3_directional_risk/figures/coda_dataset_overview.pdf  used on input line 932.
 (pdftex.def)             Requested size: 455.24411pt x 231.35562pt.
 
 Overfull \hbox (0.98705pt too wide) has occurred while \output is active
-\T1/lmr/m/sl/12 CHAPTER 5.  CODA: DIRECTIONAL TAIL RISK ON SAFETY-STRATIFIED OO
-D \T1/lmr/m/n/12 30
+\T1/lmr/m/sl/12 CHAPTER 5.  CODA: DIRECTIONAL TAIL RISK ON SAFETY-STRATIFIED OOD \T1/lmr/m/n/12 19
  []
 
-[30 <../plan3_directional_risk/figures/coda_dataset_overview.pdf>]
-Overfull \hbox (0.98705pt too wide) has occurred while \output is active
-\T1/lmr/m/sl/12 CHAPTER 5.  CODA: DIRECTIONAL TAIL RISK ON SAFETY-STRATIFIED OO
-D \T1/lmr/m/n/12 31
- []
-
-[31]
-<../plan3_directional_risk/figures/coda_score_distributions.pdf, id=985, 875.67
-104pt x 261.376pt>
-File: ../plan3_directional_risk/figures/coda_score_distributions.pdf Graphic fi
-le (type pdf)
+[19 <../plan3_directional_risk/figures/coda_dataset_overview.pdf>]
+<../plan3_directional_risk/figures/coda_score_distributions.pdf, id=704, 875.67104pt x 261.376pt>
+File: ../plan3_directional_risk/figures/coda_score_distributions.pdf Graphic file (type pdf)
 <use ../plan3_directional_risk/figures/coda_score_distributions.pdf>
-Package pdftex.def Info: ../plan3_directional_risk/figures/coda_score_distribut
-ions.pdf  used on input line 1489.
+Package pdftex.def Info: ../plan3_directional_risk/figures/coda_score_distributions.pdf  used on input line 1004.
 (pdftex.def)             Requested size: 455.24411pt x 135.88438pt.
-<../plan3_directional_risk/figures/coda_roc.pdf, id=986, 397.485pt x 354.12299p
-t>
+<../plan3_directional_risk/figures/coda_roc.pdf, id=705, 397.485pt x 354.12299pt>
 File: ../plan3_directional_risk/figures/coda_roc.pdf Graphic file (type pdf)
 <use ../plan3_directional_risk/figures/coda_roc.pdf>
-Package pdftex.def Info: ../plan3_directional_risk/figures/coda_roc.pdf  used o
-n input line 1506.
+Package pdftex.def Info: ../plan3_directional_risk/figures/coda_roc.pdf  used on input line 1021.
 (pdftex.def)             Requested size: 295.90588pt x 263.63011pt.
 
 Overfull \hbox (0.98705pt too wide) has occurred while \output is active
-\T1/lmr/m/sl/12 CHAPTER 5.  CODA: DIRECTIONAL TAIL RISK ON SAFETY-STRATIFIED OO
-D \T1/lmr/m/n/12 32
+\T1/lmr/m/sl/12 CHAPTER 5.  CODA: DIRECTIONAL TAIL RISK ON SAFETY-STRATIFIED OOD \T1/lmr/m/n/12 20
  []
 
-[32 <../plan3_directional_risk/figures/coda_score_distributions.pdf>]
-Overfull \hbox (12.4241pt too wide) in paragraph at lines 1540--1559
+[20 <../plan3_directional_risk/figures/coda_score_distributions.pdf>]
+Overfull \hbox (12.4241pt too wide) in paragraph at lines 1055--1074
  [][] 
  []
 
 
 Overfull \hbox (0.98705pt too wide) has occurred while \output is active
-\T1/lmr/m/sl/12 CHAPTER 5.  CODA: DIRECTIONAL TAIL RISK ON SAFETY-STRATIFIED OO
-D \T1/lmr/m/n/12 33
+\T1/lmr/m/sl/12 CHAPTER 5.  CODA: DIRECTIONAL TAIL RISK ON SAFETY-STRATIFIED OOD \T1/lmr/m/n/12 21
  []
 
-[33 <../plan3_directional_risk/figures/coda_roc.pdf>]
+[21 <../plan3_directional_risk/figures/coda_roc.pdf>]
 Overfull \hbox (0.98705pt too wide) has occurred while \output is active
-\T1/lmr/m/sl/12 CHAPTER 5.  CODA: DIRECTIONAL TAIL RISK ON SAFETY-STRATIFIED OO
-D \T1/lmr/m/n/12 34
+\T1/lmr/m/sl/12 CHAPTER 5.  CODA: DIRECTIONAL TAIL RISK ON SAFETY-STRATIFIED OOD \T1/lmr/m/n/12 22
  []
 
-[34]
-<../plan3_directional_risk/figures/coda_factor1_inspect_styled.pdf, id=1065, 93
-1.56032pt x 320.51746pt>
-File: ../plan3_directional_risk/figures/coda_factor1_inspect_styled.pdf Graphic
- file (type pdf)
+[22]
+<../plan3_directional_risk/figures/coda_factor1_inspect_styled.pdf, id=784, 931.56032pt x 320.51746pt>
+File: ../plan3_directional_risk/figures/coda_factor1_inspect_styled.pdf Graphic file (type pdf)
 <use ../plan3_directional_risk/figures/coda_factor1_inspect_styled.pdf>
-Package pdftex.def Info: ../plan3_directional_risk/figures/coda_factor1_inspect
-_styled.pdf  used on input line 1635.
+Package pdftex.def Info: ../plan3_directional_risk/figures/coda_factor1_inspect_styled.pdf  used on input line 1133.
 (pdftex.def)             Requested size: 455.24411pt x 156.63432pt.
 
 Overfull \hbox (0.98705pt too wide) has occurred while \output is active
-\T1/lmr/m/sl/12 CHAPTER 5.  CODA: DIRECTIONAL TAIL RISK ON SAFETY-STRATIFIED OO
-D \T1/lmr/m/n/12 35
+\T1/lmr/m/sl/12 CHAPTER 5.  CODA: DIRECTIONAL TAIL RISK ON SAFETY-STRATIFIED OOD \T1/lmr/m/n/12 23
  []
 
-[35 <../plan3_directional_risk/figures/coda_factor1_inspect_styled.pdf>]
+[23 <../plan3_directional_risk/figures/coda_factor1_inspect_styled.pdf>]
 Overfull \hbox (0.98705pt too wide) has occurred while \output is active
-\T1/lmr/m/sl/12 CHAPTER 5.  CODA: DIRECTIONAL TAIL RISK ON SAFETY-STRATIFIED OO
-D \T1/lmr/m/n/12 36
+\T1/lmr/m/sl/12 CHAPTER 5.  CODA: DIRECTIONAL TAIL RISK ON SAFETY-STRATIFIED OOD \T1/lmr/m/n/12 24
  []
 
-[36]
-Overfull \hbox (77.77394pt too wide) in paragraph at lines 1769--1791
- [][] 
- []
-
-<../plan3_directional_risk/figures/backbone_heatmap.png, id=1129, 1042.1334pt x
- 315.0972pt>
-File: ../plan3_directional_risk/figures/backbone_heatmap.png Graphic file (type
- png)
-<use ../plan3_directional_risk/figures/backbone_heatmap.png>
-Package pdftex.def Info: ../plan3_directional_risk/figures/backbone_heatmap.png
-  used on input line 1797.
-(pdftex.def)             Requested size: 455.24411pt x 137.64313pt.
-Package microtype Info: Character `029' is missing
-(microtype)             in font `T1/lmr/m/sc/12'.
-(microtype)             Ignoring protrusion settings for this character.
-
-Overfull \hbox (0.98705pt too wide) has occurred while \output is active
-\T1/lmr/m/sl/12 CHAPTER 5.  CODA: DIRECTIONAL TAIL RISK ON SAFETY-STRATIFIED OO
-D \T1/lmr/m/n/12 37
- []
-
-[37]
-Overfull \hbox (0.98705pt too wide) has occurred while \output is active
-\T1/lmr/m/sl/12 CHAPTER 5.  CODA: DIRECTIONAL TAIL RISK ON SAFETY-STRATIFIED OO
-D \T1/lmr/m/n/12 38
- []
-
-[38 <../plan3_directional_risk/figures/backbone_heatmap.png>]
-Overfull \hbox (0.98705pt too wide) has occurred while \output is active
-\T1/lmr/m/sl/12 CHAPTER 5.  CODA: DIRECTIONAL TAIL RISK ON SAFETY-STRATIFIED OO
-D \T1/lmr/m/n/12 39
- []
-
-[39]
+[24]
 Chapter 6.
-[40
+[25
+
+] [26] [27]
+Chapter 7.
+[28
 
 ]
-Overfull \hbox (40.92699pt too wide) in paragraph at lines 1902--1913
-\T1/lmr/m/n/12 (-20) Rizzelli [[]] Corol-lary 3.4 is asymp-totic in $\OML/lmm/m
-/it/12 n[]$\T1/lmr/m/n/12 (-20) , with an er-ror term of or-der $[]$
- []
-
-[41] [42] [43] [44] [45]
-Chapter 7.
-[46
-
-] [47]
 Appendix A.
-[48
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <7> on input line 1365.
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <5> on input line 1365.
+<../plan3_directional_risk/figures/openood_polarity_transfer_K400.pdf, id=884, 559.75511pt x 425.5957pt>
+File: ../plan3_directional_risk/figures/openood_polarity_transfer_K400.pdf Graphic file (type pdf)
+<use ../plan3_directional_risk/figures/openood_polarity_transfer_K400.pdf>
+Package pdftex.def Info: ../plan3_directional_risk/figures/openood_polarity_transfer_K400.pdf  used on input line 1397.
+(pdftex.def)             Requested size: 341.43307pt x 259.6pt.
+[29
 
-] [49]
+] [30 <../plan3_directional_risk/figures/openood_polarity_transfer_K400.pdf>]
 Appendix B.
-[50
+[31
 
 ]
 Package microtype Info: Character `029' is missing
 (microtype)             in font `T1/lmr/m/sc/10.95'.
 (microtype)             Ignoring protrusion settings for this character.
-<../plan3_directional_risk/figures/backbone_danger_comparison.png, id=1260, 129
-3.633pt x 356.532pt>
-File: ../plan3_directional_risk/figures/backbone_danger_comparison.png Graphic 
-file (type png)
+Package microtype Info: Character `029' is missing
+(microtype)             in font `T1/lmr/m/sc/12'.
+(microtype)             Ignoring protrusion settings for this character.
+ [32] [33]
+<../plan3_directional_risk/figures/backbone_danger_comparison.png, id=1008, 1293.633pt x 356.532pt>
+File: ../plan3_directional_risk/figures/backbone_danger_comparison.png Graphic file (type png)
 <use ../plan3_directional_risk/figures/backbone_danger_comparison.png>
-Package pdftex.def Info: ../plan3_directional_risk/figures/backbone_danger_comp
-arison.png  used on input line 2549.
+Package pdftex.def Info: ../plan3_directional_risk/figures/backbone_danger_comparison.png  used on input line 1737.
 (pdftex.def)             Requested size: 432.48051pt x 119.19006pt.
- [51] [52 <../plan3_directional_risk/figures/backbone_danger_comparison.png>]
+
+Underfull \hbox (badness 1348) in paragraph at lines 1779--1779
+[]\T1/lmr/m/n/12 (+20) Table B.6: []Empirical Hellinger dis-tance $\OML/lmm/m/it/12 H\OT1/lmr/m/n/12 (+20) ([]\OML/lmm/m/it/12 ; h[]\OT1/lmr/m/n/12 (+20) )$ \T1/lmr/m/n/12 (+20) and pos-te-rior Monte Carlo
+ []
+
+[34 <../plan3_directional_risk/figures/backbone_danger_comparison.png>] [35]
 Appendix C.
 
-Overfull \hbox (13.38509pt too wide) in paragraph at lines 2571--2579
-\T1/lmr/m/n/12 (-20) pen-dency out-side the stan-dard sci-en-tific Python stack
- (\T1/lmtt/m/n/12 numpy\T1/lmr/m/n/12 (-20) , \T1/lmtt/m/n/12 scipy.stats\T1/lm
-r/m/n/12 (-20) , \T1/lmtt/m/n/12 scipy.special\T1/lmr/m/n/12 (-20) ).
+Overfull \hbox (18.81781pt too wide) in paragraph at lines 1837--1843
+ []\T1/lmr/bx/n/12 (-20) Safe OOD.[] $\OT1/lmr/m/n/12 (-20) 3[]088$ \T1/lmr/m/n/12 (-20) frames whose flagged corner-case cat-e-gory lies in $\OMS/lmsy/m/n/12 f$\T1/lmr/m/it/12 (-20) traffic-cone\T1/lmr/m/n/12 (-20) , \T1/lmr/m/it/12 (-20) construction-
  []
 
+[36
 
-Overfull \hbox (17.4958pt too wide) in paragraph at lines 2581--2586
-[]\T1/lmtt/m/n/12 fit_per_factor_gpd_bayes(id_scores, q, n_samples, n_burnin, p
-rior, seed)
- []
+] [37] (./thesis.bbl [38
 
 
-Overfull \hbox (6.66731pt too wide) in paragraph at lines 2589--2591
-[]\T1/lmtt/m/n/12 evt_nll_bayes(scores, params, tau_star=1.0) \T1/lmr/m/n/12 (-
-20) com-putes the one-sided posterior-
- []
-
-
-Overfull \hbox (13.85472pt too wide) in paragraph at lines 2591--2593
-[]\T1/lmtt/m/n/12 evt_nll_bayes_two_sided(scores, params, tau_star=1.0) \T1/lmr
-/m/n/12 (-20) com-putes the polarity-
- []
-
-[53
-
-]
-Overfull \hbox (18.98917pt too wide) in paragraph at lines 2593--2596
-[]\T1/lmtt/m/n/12 evt_nll_bayes_with_polarity(test_sc, params, polarity, tau_st
-ar=1.0) \T1/lmr/m/n/12 (-20) com-
- []
-
-
-Overfull \hbox (1.93846pt too wide) in paragraph at lines 2596--2599
-[]\T1/lmtt/m/n/12 posterior_predictive_logdensity(y, posterior_samples, tau_sta
-r=1.0) \T1/lmr/m/n/12 (-20) re-
- []
-
-
-Overfull \hbox (1.93716pt too wide) in paragraph at lines 2599--2602
-[]\T1/lmtt/m/n/12 posterior_predictive_var(posterior_samples, threshold, rate, 
-tau_E) \T1/lmr/m/n/12 (-20) re-
- []
-
-
-Overfull \hbox (7.83008pt too wide) in paragraph at lines 2604--2607
-[]\T1/lmtt/m/n/12 predictive_coverage(held_out_excesses, posterior_samples, alp
-ha) \T1/lmr/m/n/12 (-20) re-turns
- []
-
-
-Overfull \hbox (22.43306pt too wide) in paragraph at lines 2632--2635
-\T1/lmr/m/n/12 (-20) The im-ple-men-ta-tion ships with $\OT1/lmr/m/n/12 (-20) 1
-8$ \T1/lmr/m/n/12 (-20) unit and in-te-gra-tion tests in \T1/lmtt/m/n/12 src/te
-sts/test_evt_bayes.py\T1/lmr/m/n/12 (-20) ,
- []
-
-[54] [55] [56]
-Appendix D.
-
-Overfull \hbox (18.81781pt too wide) in paragraph at lines 2747--2753
- []\T1/lmr/bx/n/12 (-20) Safe OOD.[] $\OT1/lmr/m/n/12 (-20) 3[]088$ \T1/lmr/m/n
-/12 (-20) frames whose flagged corner-case cat-e-gory lies in $\OMS/lmsy/m/n/12
- f$\T1/lmr/m/it/12 (-20) traffic-cone\T1/lmr/m/n/12 (-20) , \T1/lmr/m/it/12 (-2
-0) construction-
- []
-
-[57
-
-]
-Overfull \hbox (131.79536pt too wide) in paragraph at lines 2790--2792
-[]\T1/lmr/bx/n/12 (-20) MLE polarity-aware \T1/lmr/m/n/12 (-20) (his-tor-i-cal 
-ref-er-ence, run as part of \T1/lmtt/m/n/12 permutation_invariance_20260508T010
-114.json\T1/lmr/m/n/12 (-20) ;
- []
-
-
-Overfull \hbox (178.39381pt too wide) in paragraph at lines 2792--2795
-[]\T1/lmr/bx/n/12 (-20) Bayes polarity-aware \T1/lmr/m/n/12 (-20) (cur-rent var
-i-ant, run as part of \T1/lmtt/m/n/12 permutation_invariance_bayes_pol_20260513
-T201946.json\T1/lmr/m/n/12 (-20) ;
- []
-
-
-Overfull \hbox (47.22893pt too wide) in paragraph at lines 2803--2822
- [][] 
- []
-
-[58] [59] (./thesis.bbl [60
-
-
-] [61] [62] [63])
-
-Package natbib Warning: There were undefined citations.
-
-[64] (./thesis.aux)
+] [39] [40] [41]) [42] (./thesis.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-02-20>
  ***********
 Package rerunfilecheck Info: File `thesis.out' has not changed.
-(rerunfilecheck)             Checksum: 99BC5B0FCA4800A5AE3B617ADFD4D13E;13948.
+(rerunfilecheck)             Checksum: 7EFB348715EF9445EA9FCAB19092F56B;11235.
  ) 
 Here is how much of TeX's memory you used:
- 15258 strings out of 474116
- 243546 string characters out of 5743681
- 1948187 words of memory out of 5000000
- 36711 multiletter control sequences out of 15000+600000
- 703911 words of font info for 309 fonts, out of 8000000 for 9000
+ 15162 strings out of 474116
+ 242207 string characters out of 5743681
+ 1943187 words of memory out of 5000000
+ 36717 multiletter control sequences out of 15000+600000
+ 691624 words of font info for 281 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 75i,13n,79p,1046b,681s stack positions out of 10000i,1000n,20000p,200000b,200000s
-</usr/local/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb
-></usr/local/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb>
-</usr/local/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb></
-usr/local/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></us
-r/local/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/
-local/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb></usr/lo
-cal/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></usr/local
-/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/local/te
-xlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb></usr/local/texli
-ve/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/local/texliv
-e/2024/texmf-dist/fonts/type1/public/lm/lmbx10.pfb></usr/local/texlive/2024/tex
-mf-dist/fonts/type1/public/lm/lmbx12.pfb></usr/local/texlive/2024/texmf-dist/fo
-nts/type1/public/lm/lmbx8.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/p
-ublic/lm/lmcsc10.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/
-lmex10.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmmi10.pfb
-></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmmi12.pfb></usr/loc
-al/texlive/2024/texmf-dist/fonts/type1/public/lm/lmmi6.pfb></usr/local/texlive/
-2024/texmf-dist/fonts/type1/public/lm/lmmi8.pfb></usr/local/texlive/2024/texmf-
-dist/fonts/type1/public/lm/lmr10.pfb></usr/local/texlive/2024/texmf-dist/fonts/
-type1/public/lm/lmr12.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/publi
-c/lm/lmr17.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmr6.p
-fb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmr7.pfb></usr/loc
-al/texlive/2024/texmf-dist/fonts/type1/public/lm/lmr8.pfb></usr/local/texlive/2
-024/texmf-dist/fonts/type1/public/lm/lmri10.pfb></usr/local/texlive/2024/texmf-
-dist/fonts/type1/public/lm/lmri12.pfb></usr/local/texlive/2024/texmf-dist/fonts
-/type1/public/lm/lmro12.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/pub
-lic/lm/lmsy10.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lms
-y8.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmtt10.pfb></u
-sr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmtt12.pfb></usr/local/t
-exlive/2024/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
-Output written on thesis.pdf (70 pages, 2521007 bytes).
+ 75i,13n,79p,1097b,679s stack positions out of 10000i,1000n,20000p,200000b,200000s
+</usr/local/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmbx10.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmbx12.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmbx8.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmcsc10.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmex10.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmmi10.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmmi12.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmmi6.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmmi7.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmmi8.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmr10.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmr12.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmr6.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmr7.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmr8.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmri10.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmri12.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmro12.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmsy10.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmsy7.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmsy8.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmtt12.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
+Output written on thesis.pdf (49 pages, 2276175 bytes).
 PDF statistics:
- 1535 PDF objects out of 1728 (max. 8388607)
- 1187 compressed objects within 12 object streams
- 278 named destinations out of 1000 (max. 500000)
- 82497 words of extra memory for PDF output out of 89155 (max. 10000000)
+ 1241 PDF objects out of 1440 (max. 8388607)
+ 919 compressed objects within 10 object streams
+ 213 named destinations out of 1000 (max. 500000)
+ 75716 words of extra memory for PDF output out of 89155 (max. 10000000)
 

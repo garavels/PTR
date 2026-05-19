@@ -1,0 +1,134 @@
+% =============================================================================
+% Bayesian POT Scoring Head --- Implementation Reference
+%
+% Companion document to the thesis. Documents the Python implementation of the
+% Bayesian POT scoring head and supporting MCMC diagnostics. Originally
+% Appendix C of the thesis; relocated here to keep the main document focused on
+% the empirical and methodological contributions. The finite-sample Hellinger
+% trend table (originally C.4) is retained in the thesis appendix.
+% =============================================================================
+
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{natbib}
+
+\title{Bayesian POT Scoring Head:\\ Implementation Reference}
+\author{Vittorio Garavelli}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Module layout and public API}
+\label{sec:api}
+
+The implementation is a single Python module
+\texttt{src/evt\_bayes.py} (~700 lines) with no dependency outside
+the standard scientific Python stack
+(\texttt{numpy}, \texttt{scipy.stats}, \texttt{scipy.special}). MCMC is
+adaptive Metropolis in pure NumPy; no \texttt{pymc}, \texttt{numpyro}, or
+Stan are required. The public API mirrors the maximum-likelihood
+counterpart in \texttt{src/eval\_utils.py} so it drops into the existing
+pipeline:
+
+\begin{itemize}
+\item \texttt{fit\_per\_factor\_gpd\_bayes(id\_scores, q, n\_samples, n\_burnin, prior, seed)}
+returns a list of length $K$, each entry a dict containing
+\texttt{posterior\_samples} (shape $(S, 2)$ with columns $(\gamma, \sigma)$),
+posterior summary statistics, the threshold and exceedance rate, and the
+sorted ID factor scores for the bulk-region ECDF fallback.
+\item \texttt{fit\_per\_factor\_gpd\_bayes\_two\_sided(...)} fits posteriors
+on both upper and lower tails simultaneously; the returned dict has
+\texttt{"right"} and \texttt{"left"} keys, each with the same structure.
+\item \texttt{evt\_nll\_bayes(scores, params, tau\_star=1.0)} computes the
+one-sided posterior-predictive NLL score.
+\item \texttt{evt\_nll\_bayes\_two\_sided(scores, params, tau\_star=1.0)}
+computes the polarity-free two-sided NLL.
+\item \texttt{evt\_nll\_bayes\_with\_polarity(test\_sc, params, polarity, tau\_star=1.0)}
+computes the polarity-aware NLL with a polarity vector
+$\pi \in \{\texttt{right}, \texttt{left}, \texttt{inactive}\}^K$.
+\item \texttt{posterior\_predictive\_logdensity(y, posterior\_samples, tau\_star=1.0)}
+returns $\log \widehat h(y)$ via \texttt{logsumexp} over posterior samples,
+with optional threshold-stability extension to deeper quantiles.
+\item \texttt{posterior\_predictive\_var(posterior\_samples, threshold, rate, tau\_E)}
+returns the consistent estimator of extreme Value-at-Risk from
+Padoan and Rizzelli (2025) Proposition 3.6.
+\item \texttt{posterior\_predictive\_es(posterior\_samples, threshold, rate, tau\_E)}
+returns the consistent Expected Shortfall estimator from Proposition 3.7.
+\item \texttt{predictive\_coverage(held\_out\_excesses, posterior\_samples, alpha)}
+returns the empirical coverage of the highest-density predictive region
+at confidence level $1 - \alpha$.
+\end{itemize}
+
+\paragraph{Priors.}
+Three priors are supported and selectable via a string argument:
+\texttt{"jeffreys"} (default, $\pi_{\text{sh}}$ uniform on $(-1/2, \infty)$,
+$\pi_{\text{sc}}(\sigma) \propto 1/\sigma$), \texttt{"uniform\_gamma"}
+(proper bounded $\gamma \in (-1/2, 5)$, $1/\sigma$ scale), and
+\texttt{"weakly\_informative"} (Normal-truncated on $\gamma$, Half-Cauchy
+on $\sigma$). All headline results use the default Jeffreys prior.
+
+\paragraph{Sampler.}
+Adaptive Metropolis on the reparametrised $(\gamma, \log \sigma)$
+coordinates, with diagonal proposal scale tuned during burn-in to target
+the Roberts--Rosenthal acceptance rate of $0.234$. The Jacobian of the
+$\sigma \to \log \sigma$ reparametrisation is included in the
+Metropolis-Hastings ratio. The chain is initialised at the MLE
+$(\hat\gamma_{\text{MLE}}, \hat\sigma_{\text{MLE}})$ for fast warm-up,
+with method-of-moments as a fallback when MLE diverges.
+
+\section{Test suite}
+\label{sec:tests}
+
+The implementation ships with $18$ unit and integration tests in
+\texttt{src/tests/test\_evt\_bayes.py}, all passing in under $2$~s on
+CPU. The tests cover:
+
+\begin{itemize}
+\item \textbf{GP log-density numerical correctness} against \texttt{scipy.stats.genpareto.logpdf}
+on the three shape regimes $\gamma \in \{+0.3, 0.0, -0.2\}$ with $50$-point
+support sweeps; relative tolerance $10^{-10}$.
+\item \textbf{Posterior concentration on synthetic GPD samples} for three
+parameter regimes $\{(\gamma{=}0.2, \sigma{=}1.0), (\gamma{=}{-}0.15, \sigma{=}1.5),
+(\gamma{=}0.0, \sigma{=}2.0)\}$ at $n = 200$ excesses. The posterior mean
+of $\gamma$ is within $0.15$ of truth in every case; the posterior mean
+of $\sigma$ is within $25\%$ relative.
+\item \textbf{Posterior-predictive integration to unity}: numerical
+$\int_0^\infty \widehat h(y) \, dy \in [0.95, 1.05]$ on $n = 300$
+synthetic excesses from $\text{GPD}(0.1, 1.0)$.
+\item \textbf{Shape and monotonicity of} \texttt{evt\_nll\_bayes}:
+extreme test points score higher than typical points; \texttt{None}
+factors (insufficient exceedances) contribute zero.
+\item \textbf{VaR recovery against synthetic truth}: on a controlled
+distribution whose top $10\%$ follows $\text{GPD}(0.15, 1.0)$,
+$\widehat Q_n(\tau_E = 0.99)$ recovers the true quantile within $30\%$
+relative.
+\item \textbf{ES $\ge$ VaR by construction}: validated on synthetic GPD
+samples.
+\item \textbf{Predictive coverage calibration}: on $n_{\text{train}} = 500$
+synthetic GPD excesses with held-out $n_{\text{test}} = 1{,}000$ from the
+same distribution, the empirical coverage of the highest-density
+$(1 - \alpha)$ predictive region is within $5$~pp of nominal at
+$\alpha = 0.10$.
+\end{itemize}
+
+\section{MCMC diagnostics on the headline runs}
+\label{sec:diagnostics}
+
+On the CODA ViT-B/16 $K = 5$ headline run (with $n_{\text{samples}} = 1{,}500$,
+$n_{\text{burnin}} = 750$), per-factor acceptance rates lie in
+$[0.20, 0.28]$ (target $0.234$). Posterior standard deviations are
+$\sigma_\gamma \in [0.12, 0.20]$ and $\sigma_\sigma \in [0.06, 0.12]$,
+consistent with the Bernstein--von~Mises contraction rate at
+$n_{\text{exc}} \approx 55$. Across the five Factor Analysis seeds, the
+posterior summary statistics agree to within their seed-level $\sigma$.
+
+On the OpenOOD ConvNeXt-B $K = 200$ headline run, fits succeed on all
+$200$ factors per side. Acceptance rates range $[0.18, 0.31]$ across
+factors; no factor's chain requires manual intervention.
+
+\end{document}
