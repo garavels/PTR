@@ -38,7 +38,7 @@ pipeline:
 \begin{itemize}
 \item \texttt{fit\_per\_factor\_gpd\_bayes(id\_scores, q, n\_samples, n\_burnin, prior, seed)}
 returns a list of length $K$, each entry a dict containing
-\texttt{posterior\_samples} (shape $(S, 2)$ with columns $(\gamma, \sigma)$),
+\texttt{posterior\_samples} (shape $(S, 2)$ with columns $(\xi, \sigma)$),
 posterior summary statistics, the threshold and exceedance rate, and the
 sorted ID factor scores for the bulk-region ECDF fallback.
 \item \texttt{fit\_per\_factor\_gpd\_bayes\_two\_sided(...)} fits posteriors
@@ -68,17 +68,18 @@ at confidence level $1 - \alpha$.
 Three priors are supported and selectable via a string argument:
 \texttt{"jeffreys"} (default, $\pi_{\text{sh}}$ uniform on $(-1/2, \infty)$,
 $\pi_{\text{sc}}(\sigma) \propto 1/\sigma$), \texttt{"uniform\_gamma"}
-(proper bounded $\gamma \in (-1/2, 5)$, $1/\sigma$ scale), and
-\texttt{"weakly\_informative"} (Normal-truncated on $\gamma$, Half-Cauchy
+(proper bounded $\xi \in (-1/2, 5)$, $1/\sigma$ scale; the code identifier
+retains the legacy \texttt{gamma} name for the shape argument), and
+\texttt{"weakly\_informative"} (Normal-truncated on $\xi$, Half-Cauchy
 on $\sigma$). All headline results use the default Jeffreys prior.
 
 \paragraph{Sampler.}
-Adaptive Metropolis on the reparametrised $(\gamma, \log \sigma)$
+Adaptive Metropolis on the reparametrised $(\xi, \log \sigma)$
 coordinates, with diagonal proposal scale tuned during burn-in to target
 the Roberts--Rosenthal acceptance rate of $0.234$. The Jacobian of the
 $\sigma \to \log \sigma$ reparametrisation is included in the
 Metropolis-Hastings ratio. The chain is initialised at the MLE
-$(\hat\gamma_{\text{MLE}}, \hat\sigma_{\text{MLE}})$ for fast warm-up,
+$(\hat\xi_{\text{MLE}}, \hat\sigma_{\text{MLE}})$ for fast warm-up,
 with method-of-moments as a fallback when MLE diverges.
 
 \section{Test suite}
@@ -90,12 +91,12 @@ CPU. The tests cover:
 
 \begin{itemize}
 \item \textbf{GP log-density numerical correctness} against \texttt{scipy.stats.genpareto.logpdf}
-on the three shape regimes $\gamma \in \{+0.3, 0.0, -0.2\}$ with $50$-point
+on the three shape regimes $\xi \in \{+0.3, 0.0, -0.2\}$ with $50$-point
 support sweeps; relative tolerance $10^{-10}$.
 \item \textbf{Posterior concentration on synthetic GPD samples} for three
-parameter regimes $\{(\gamma{=}0.2, \sigma{=}1.0), (\gamma{=}{-}0.15, \sigma{=}1.5),
-(\gamma{=}0.0, \sigma{=}2.0)\}$ at $n = 200$ excesses. The posterior mean
-of $\gamma$ is within $0.15$ of truth in every case; the posterior mean
+parameter regimes $\{(\xi{=}0.2, \sigma{=}1.0), (\xi{=}{-}0.15, \sigma{=}1.5),
+(\xi{=}0.0, \sigma{=}2.0)\}$ at $n = 200$ excesses. The posterior mean
+of $\xi$ is within $0.15$ of truth in every case; the posterior mean
 of $\sigma$ is within $25\%$ relative.
 \item \textbf{Posterior-predictive integration to unity}: numerical
 $\int_0^\infty \widehat h(y) \, dy \in [0.95, 1.05]$ on $n = 300$
@@ -122,7 +123,7 @@ $\alpha = 0.10$.
 On the CODA ViT-B/16 $K = 5$ headline run (with $n_{\text{samples}} = 1{,}500$,
 $n_{\text{burnin}} = 750$), per-factor acceptance rates lie in
 $[0.20, 0.28]$ (target $0.234$). Posterior standard deviations are
-$\sigma_\gamma \in [0.12, 0.20]$ and $\sigma_\sigma \in [0.06, 0.12]$,
+$\sigma_\xi \in [0.12, 0.20]$ and $\sigma_\sigma \in [0.06, 0.12]$,
 consistent with the Bernstein--von~Mises contraction rate at
 $n_{\text{exc}} \approx 55$. Across the five Factor Analysis seeds, the
 posterior summary statistics agree to within their seed-level $\sigma$.

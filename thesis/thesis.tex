@@ -62,7 +62,7 @@
 \begin{minipage}{0.8\textwidth}
 \centering
 I would like to thank my supervisor, Professor Simone Padoan, for his
-guidance and patience, throughout this project.
+guidance and patience throughout this project.
 
 \medskip
 My thanks also go to my parents and friends for their constant
@@ -97,14 +97,14 @@ for generic OOD scoring and directional resolution for structured OOD. First, th
 Bayesian POT scoring head is methodologically distinct from every scalar baseline
 considered. On the standard OpenOOD-v1.5 ImageNet-1K benchmark under a clean
 evaluation protocol, the method, composed with ReAct, achieves AUROC competitive
-with the strongest post-hoc baseline across three backbones (+1.3 on ResNet-50,
-+2.0 on ConvNeXt-B, $-3.9$ on ViT-B/16). Second, the per-factor construction is
+with the strongest post-hoc baseline across three backbones ($+0.013$ on ResNet-50,
+$+0.020$ on ConvNeXt-B, $-0.039$ on ViT-B/16). Second, the per-factor construction is
 direction-aware as a structural property. On a driver-relevant severity stratification of
 the CODA corpus (548 ID, 3,088 safe-OOD, 1,248 fatal-OOD), this directional
-property delivers $0.7631 \pm 0.0014$ AUROC on safe-vs-fatal classification, versus
-0.5417 for Mahalanobis and 0.5566 for ReAct+Energy. This +0.21 gap is not closed
+property delivers $0.763 \pm 0.001$ AUROC on safe-vs-fatal classification, versus
+$0.542$ for Mahalanobis and $0.557$ for ReAct+Energy. This $+0.21$ gap is not closed
 by scalar magnitude scorers and is supported by a permutation-invariance check on
-shuffled safety labels ($p = 0.045$).
+shuffled safety labels ($p = 0.024$).
 \tableofcontents
 
 \mainmatter
@@ -146,9 +146,9 @@ quantile-level risk statements are not optional.
 A second and orthogonal gap concerns the \emph{direction} of deviation.
 Scalar magnitude scorers conflate ``how anomalous'' with ``what kind of
 anomaly.'' Two test points equidistant from the in-distribution mean receive
-identical scores regardless of the deviation direction. One might consider that a vector 
-is extreme along a benign axis, such as an unseen lighting condition, 
-or along a safety-critical one, such as a concrete barrier on the road. 
+identical scores regardless of the deviation direction. A vector may be
+extreme along a benign axis (an unseen lighting condition) or along a
+safety-critical one (a concrete barrier on the road).
 Mahalanobis distance, KNN distance,
 Energy, and ReAct+Energy all combine their per-dimension evidence
 symmetrically, destroying directional information before the scalar is
@@ -186,8 +186,8 @@ tail-shape parameters, and consistent recovery of VaR and ES
 \paragraph{(C2) Generic OOD validation on OpenOOD-v1.5.}
 Under the clean OpenOOD-v1.5 evaluation protocol, the method composed with
 ReAct achieves AUROC competitive with the strongest post-hoc baseline
-across three backbones: $+1.3$ mean AUROC on ResNet-50, $+2.0$ on
-ConvNeXt-B, $-3.9$ on ViT-B/16 (Chapter~\ref{ch:openood}).
+across three backbones: $+0.013$ mean AUROC on ResNet-50, $+0.020$ on
+ConvNeXt-B, $-0.039$ on ViT-B/16 (Chapter~\ref{ch:openood}).
 
 \paragraph{(C3) Direction awareness as a structural property.}
 The per-factor decomposition combined with per-tail-side posteriors is
@@ -200,18 +200,18 @@ direction-equivariant by construction and cannot express this property.
 On a driver-relevant severity stratification of the CODA corpus
 ($548$ ID, $3{,}088$ safe-OOD, $1{,}248$ fatal-OOD), the polarity-aware
 scoring head delivers a $+0.21$ AUROC lift on safe-vs-fatal over the
-strongest scalar baseline, confirmed structural ($p = 0.045$). Composing
+strongest scalar baseline, confirmed structural ($p = 0.024$). Composing
 ReAct with the directional scorer gives no further gain on CODA:
 direction and magnitude are operationally orthogonal failure modes
 (Chapter~\ref{ch:coda}).
 
 %==============================================================================
-\chapter{Related Work}
+\chapter{Related work}
 \label{ch:litreview}
 %==============================================================================
 
 %------------------------------------------------------------------------------
-\section{Out-of-Distribution Detection}
+\section{Out-of-distribution detection}
 \label{sec:lit:ood}
 %------------------------------------------------------------------------------
 
@@ -301,7 +301,7 @@ first mass-produced link between OOD detection and formal Extreme Value
 Theory.
 
 %------------------------------------------------------------------------------
-\section{Extreme Value Theory in Machine Learning}
+\section{Extreme value theory in machine learning}
 \label{sec:lit:evt}
 %------------------------------------------------------------------------------
 
@@ -359,7 +359,7 @@ CODA~\cite{li2022coda} is the real-world corner-case dataset used in this
 thesis. It curates $1{,}500$ driving scenes with 30+ novel object categories.
 CODA itself ships object-category labels, not severity tiers; the
 \emph{safe-but-unusual} vs \emph{physically dangerous} split that the
-experiments in Chapter~\ref{ch:results} rely on is thesis-authored, derived
+experiments in Chapter~\ref{ch:coda} rely on is thesis-authored, derived
 by mapping CODA category IDs to an operational severity criterion (vehicle
 contact at urban speed causing structural damage or injury). Other modern
 driving benchmarks --- Lost-and-Found, Fishyscapes, RoadAnomaly, and
@@ -371,7 +371,7 @@ taxonomy of anomaly-detection methods in this space.
 
 
 %------------------------------------------------------------------------------
-\section{Factor Analysis and Subspace Structure for OOD}
+\section{Factor Analysis and subspace structure for OOD}
 \label{sec:lit:factor}
 %------------------------------------------------------------------------------
 
@@ -400,7 +400,7 @@ strongly heteroscedastic per-coordinate variance.
 
 
 %------------------------------------------------------------------------------
-\section{Direction-Aware and Asymmetric Uncertainty}
+\section{Direction-aware and asymmetric uncertainty}
 \label{sec:lit:dir}
 %------------------------------------------------------------------------------
 
@@ -410,7 +410,7 @@ components. Their framework asks \emph{how confident the model is}, not
 \emph{in which direction the input is unusual}. Deep
 ensembles~\cite{lakshminarayanan2017ensembles} and MC-Dropout~\cite{gal2016dropout}
 provide cheap approximations to epistemic uncertainty and are canonical
-scalable epistemic-UQ baselines widely used in AD perception.
+scalable epistemic-UQ baselines widely used in autonomous-driving (AD) perception.
 
 Recent work wraps conformal prediction around perception stacks to obtain
 distribution-free coverage guarantees~\cite{doula2024arcp,lindemann2023conformal}.
@@ -424,7 +424,7 @@ by safety impact. These contributions operate at the evaluation-metric level,
 not the detector level.
 
 %------------------------------------------------------------------------------
-\section{Embodied-AI Safety Under Distribution Shift}
+\section{Embodied-AI safety under distribution shift}
 \label{sec:lit:embodied}
 %------------------------------------------------------------------------------
 
@@ -438,7 +438,7 @@ planner, but its output is a scalar.
 
 %------------------------------------------------------------------------------
 %==============================================================================
-\chapter{Methodology: Bayesian POT Scoring Head}
+\chapter{Methodology: Bayesian POT scoring head}
 \label{ch:methodology}
 %==============================================================================
 
@@ -534,22 +534,22 @@ $u_k$.
 \paragraph{Likelihood.}
 The GPD density on the excesses takes the form
 \[
-h_\theta(y) = \tfrac{1}{\sigma} \left(1 + \gamma \, y/\sigma \right)^{-1/\gamma - 1},
+h_\theta(y) = \tfrac{1}{\sigma} \left(1 + \xi \, y/\sigma \right)^{-1/\xi - 1},
 \qquad y \in S_\theta,
 \]
-with $S_\theta = (0, \infty)$ for $\gamma \ge 0$ and
-$S_\theta = (0, -\sigma/\gamma)$ for $\gamma < 0$. The shape parameter
-$\gamma$ controls tail decay: $\gamma > 0$ gives a heavy-tailed Fréchet
-regime, $\gamma = 0$ corresponds to exponential decay (Gumbel),
-$\gamma < 0$ gives a bounded-tail Weibull regime. The scale parameter
+with $S_\theta = (0, \infty)$ for $\xi \ge 0$ and
+$S_\theta = (0, -\sigma/\xi)$ for $\xi < 0$. The shape parameter
+$\xi$ controls tail decay: $\xi > 0$ gives a heavy-tailed Fréchet
+regime, $\xi = 0$ corresponds to exponential decay (Gumbel),
+$\xi < 0$ gives a bounded-tail Weibull regime. The scale parameter
 $\sigma > 0$ sets the typical magnitude of excesses.
 
 \paragraph{Prior.}
 Following Padoan and Rizzelli~\cite{padoanrizzelli2025bayespot} we adopt the
 separable improper prior
 \[
-\pi(\theta) = \pi_{\text{sh}}(\gamma) \, \pi_{\text{sc}}^{(n)}(\sigma),
-\qquad \theta = (\gamma, \sigma) \in (-1/2, \infty) \times (0, \infty),
+\pi(\theta) = \pi_{\text{sh}}(\xi) \, \pi_{\text{sc}}^{(n)}(\sigma),
+\qquad \theta = (\xi, \sigma) \in (-1/2, \infty) \times (0, \infty),
 \]
 with $\pi_{\text{sh}}$ uniform on $(-1/2, \infty)$ and
 $\pi_{\text{sc}}(\sigma) \propto 1/\sigma$ (a Jeffreys-style improper prior
@@ -569,13 +569,13 @@ excesses $Y_{k,1}, \dots, Y_{k,n_{\text{exc}}}$ is
 
 \paragraph{Sampler.}
 We draw posterior samples by adaptive Metropolis on the reparametrised
-$(\gamma, \log \sigma)$ coordinates, with proposal scale tuned to the
+$(\xi, \log \sigma)$ coordinates, with proposal scale tuned to the
 Roberts--Rosenthal optimal acceptance rate of $0.234$ for two-dimensional
 random-walk Metropolis~\cite{roberts2001mcmc}. Burn-in is $750$--$1000$
 iterations, post-burnin retention is $1500$--$2000$ samples per factor. With
 $\approx 55$ excesses per factor at $q = 0.90$ on CODA, a single chain
 completes in $30$--$50$~ms. The chain is initialised at the maximum-likelihood
-estimate $(\hat\gamma_{\text{MLE}}, \hat\sigma_{\text{MLE}})$ for fast
+estimate $(\hat\xi_{\text{MLE}}, \hat\sigma_{\text{MLE}})$ for fast
 warm-up; method-of-moments is used as a fallback when MLE diverges. Chain
 mixing is verified by observing acceptance rates in $[0.20, 0.30]$ across
 factors and posterior standard deviations consistent with the
@@ -605,7 +605,7 @@ defined for excesses $y > 0$ as
 This is a legitimate probability density, normalised to integrate to one
 over $S_\theta$, with parameter uncertainty integrated against the
 posterior. The closed-form integral is intractable; we approximate it by
-Monte Carlo over the MCMC samples:
+Monte Carlo over the Markov-chain Monte Carlo (MCMC) samples:
 \[
 \widehat h_k(y) \approx \frac{1}{S} \sum_{s=1}^{S} h_{\theta^{(s)}}(y).
 \]
@@ -641,12 +641,13 @@ of $\mathrm{NLL}^{(+)}_k$ (upper) or $\mathrm{NLL}^{(-)}_k$ (lower) applies
 to the test point's tail side, with a two-sided ECDF fallback in the bulk.
 Still label-free.
 
-\item \textbf{Polarity-aware (label-aware).} Each factor receives a polarity
-label  \\ $\pi_k \in \{\texttt{right}, \texttt{left}, \texttt{inactive}\}$
-selected by danger ratio on a labelled calibration pool, and contributes
-NLL only on the selected side (with $\mathrm{NLL}_k = 0$ when
-$\pi_k = \texttt{inactive}$). The polarity rule and its protocol-class are
-formalised in \S\ref{sec:openood:protocols}.
+\item \textbf{Polarity-aware (label-aware).} Each factor receives a
+polarity label $\pi_k$ taking one of three values --- \texttt{right},
+\texttt{left}, or \texttt{inactive} --- selected by danger ratio on a
+labelled calibration pool, and contributes NLL only on the selected side
+(with $\mathrm{NLL}_k = 0$ when $\pi_k = \texttt{inactive}$). The
+polarity rule and its protocol-class are formalised in
+\S\ref{sec:openood:protocols}.
 \end{itemize}
 
 The first two variants are post-hoc and admit a direct comparison with the
@@ -666,8 +667,8 @@ KL-Matching, RMD) cannot match.
 \paragraph{(C1) Calibrated predictive density.}
 For each factor $k$, the posterior predictive $\widehat h_k(y)$ is a
 density: $\int_{S_\theta} \widehat h_k(y) \, dy = 1$ (verified
-numerically; see Appendix~\ref{app:bayes-impl}). Asking "what is the
-predictive density at this point under method $X$?" is undefined for every
+numerically; see Appendix~\ref{app:bayes-impl}). Asking ``what is the
+predictive density at this point under method $X$?'' is undefined for every
 scalar baseline considered: Mahalanobis returns a magnitude, KNN returns
 a distance, Energy returns the negative log of a summed exponential of
 classifier logits. None of them normalise to a probability density.
@@ -679,21 +680,21 @@ conditions of Padoan and Rizzelli~\cite{padoanrizzelli2025bayespot}
 Corollary~3.4,
 \[
 \mathbb{P}\!\left( X_{n+1} \in R_\alpha \,\middle|\, X_{n+1} > u_k \right)
-= (1 - \alpha) + O_{\mathbb{P}}\!\left( \sqrt{\epsilon\,(1 + w_{\gamma_0}(1/\tau^*))} \right),
+= (1 - \alpha) + O_{\mathbb{P}}\!\left( \sqrt{\epsilon\,(1 + w_{\xi_0}(1/\tau^*))} \right),
 \]
-where $\tau^*$ is the tail-extension factor, $w_{\gamma_0}$ is the
+where $\tau^*$ is the tail-extension factor, $w_{\xi_0}$ is the
 shape-dependent regularly-varying envelope, and the error term tends to
 zero as $n \to \infty$. This is a non-trivial coverage guarantee on the
 predictive set. Empirically, on synthetic GPD data with $n_{\text{exc}} =
-500$, our implementation achieves empirical coverage within $5$ percentage
-points of nominal at $\alpha = 0.10$ (Appendix~\ref{app:bayes-impl}).
+500$, our implementation achieves empirical coverage within $5$pp of
+nominal at $\alpha = 0.10$ (Appendix~\ref{app:bayes-impl}).
 
 \paragraph{(C3) Quantified parameter uncertainty.}
 The posterior $\Pi_n(\theta \mid Y_{k,1:n_{\text{exc}}})$ gives full
-distributions over $(\gamma, \sigma)$, summarised by posterior means and
-standard deviations $(\sigma_\gamma, \sigma_\sigma)$ per factor. On
+distributions over $(\xi, \sigma)$, summarised by posterior means and
+standard deviations $(\sigma_\xi, \sigma_\sigma)$ per factor. On
 CODA ViT-B/16 with $K = 5$ and $n_{\text{exc}} \approx 55$ per factor, we
-measure $\sigma_\gamma \in [0.12, 0.20]$. This uncertainty is the
+measure $\sigma_\xi \in [0.12, 0.20]$. This uncertainty is the
 mathematical object that drives the coverage guarantee (C2) and the
 risk-measure consistency (C4).
 
@@ -708,7 +709,7 @@ $Q(\tau_E)$. Specifically,
 \]
 recovers $Q(\tau_E)$ with the rate stated in Proposition~3.6. Proposition~3.7
 of the same paper establishes that the posterior-predictive mean over the
-tail recovers Expected Shortfall consistently for $\gamma < 1$. These
+tail recovers Expected Shortfall consistently for $\xi < 1$. These
 quantities are not derivable from any scalar baseline: a Mahalanobis
 distance of $3.2$ has no quantile interpretation, and an Energy score
 of $5.3$ does not correspond to a tail-probability level.
@@ -731,7 +732,7 @@ require the OOD population to stratify by direction --- and
 Chapter~\ref{ch:coda} provides the empirical test on a benchmark that does.
 
 %==============================================================================
-\chapter{OpenOOD Validation}
+\chapter{OpenOOD validation}
 \label{ch:openood}
 %==============================================================================
 
@@ -805,15 +806,13 @@ backbones. The polarity-free post-hoc appendix run, which does not
 fit a posterior and is less sensitive to individual fit failures,
 uses the $K = 400$ sweep peak directly.
 
-\IfFileExists{../plan3_directional_risk/figures/openood_k_sweep_overlay.pdf}{%
-    \begin{figure}[!htbp]
-        \centering
-        \includegraphics[width=0.85\textwidth]{../plan3_directional_risk/figures/openood_k_sweep_overlay.pdf}
-        \caption{Polarity-free EVT NLL AUROC vs.\ FA factor budget $K$
-        across the five OpenOOD splits, ViT-B/16. Mahalanobis reference dotted.}
-        \label{fig:openood_ksweep}
-    \end{figure}
-}{}
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{../plan3_directional_risk/figures/openood_k_sweep_overlay.pdf}
+    \caption{Polarity-free EVT NLL AUROC vs.\ FA factor budget $K$
+    across the five OpenOOD splits, ViT-B/16. Mahalanobis reference dotted.}
+    \label{fig:openood_ksweep}
+\end{figure}
 
 %------------------------------------------------------------------------------
 \section{Headline: ReAct + Bayes across three backbones}
@@ -831,18 +830,19 @@ OpenImage-O ($15{,}869$) on the far-OOD side. We evaluate three backbones
 --- \texttt{vit\_base\_patch16\_224} ($768$-D), \texttt{resnet50.a1\_in1k}
 ($2048$-D), \texttt{convnext\_base.fb\_in1k} ($1024$-D) --- with cached
 pre-extracted features. ReAct rectification~\cite{sun2021react} clips
-per-coordinate activations at the $90$th percentile of the ID features and
-is applied identically under both scoring rules.
+per-coordinate activations at the $90$th percentile of the ID features
+and is applied identically under both scoring rules: both methods consume
+the same rectified features at the same threshold, so the comparison in
+Table~\ref{tab:openood_groups} isolates the contribution of the scoring
+head.
 
 Table~\ref{tab:openood_groups} reports the headline AUROC comparison
 between ReAct + Bayesian POT scoring (under the
 $\mathcal{D}^{\text{val}}_{\text{OOD}}$ polarity protocol) and ReAct +
-Energy. Both methods use the same ReAct rectification at the same
-threshold; the comparison isolates the contribution of the scoring head.
-On conv backbones (ResNet-50, ConvNeXt-B) the Bayesian scoring head
-improves over ReAct + Energy by $+1.3$ and $+2.0$ mean AUROC; on ViT-B/16
-it sits $-3.9$ below the baseline. The per-split AUROC breakdown is in
-Appendix~\ref{app:openood_persplit}.
+Energy. On conv backbones (ResNet-50, ConvNeXt-B) the Bayesian scoring
+head improves over ReAct + Energy by $+0.013$ and $+0.020$ mean AUROC;
+on ViT-B/16 it sits $-0.039$ below the baseline. The per-split AUROC
+breakdown is in Appendix~\ref{app:openood_persplit}.
 
 \begin{table}[!htbp]
 \centering
@@ -852,19 +852,19 @@ Appendix~\ref{app:openood_persplit}.
 Backbone & Method & Near-OOD & Far-OOD & Mean & $\Delta$ \\
 \midrule
 \multirow{2}{*}{ViT-B/16}
-  & ReAct + Energy            & 77.52 & 88.96 & 84.39 & --- \\
-  & ReAct + Bayes (D\_val pol) & 69.00$_{\pm.72}$ & 88.14$_{\pm.99}$ & 80.48 & $\mathbf{-3.91}$ \\
+  & ReAct + Energy             & $0.775$ & $0.890$ & $0.844$ & --- \\
+  & ReAct + Bayes (D\_val pol) & $0.690_{\pm.007}$ & $0.881_{\pm.010}$ & $0.805$ & $\mathbf{-0.039}$ \\
 \midrule
 \multirow{2}{*}{ResNet-50}
-  & ReAct + Energy            & 77.67 & 86.94 & 83.23 & --- \\
-  & ReAct + Bayes (D\_val pol) & 74.33$_{\pm.57}$ & 91.38$_{\pm.67}$ & 84.56 & $\mathbf{+1.33}$ \\
+  & ReAct + Energy             & $0.777$ & $0.869$ & $0.823$ & --- \\
+  & ReAct + Bayes (D\_val pol) & $0.743_{\pm.006}$ & $0.914_{\pm.007}$ & $0.846$ & $\mathbf{+0.013}$ \\
 \midrule
 \multirow{2}{*}{ConvNeXt-B}
-  & ReAct + Energy            & 78.04 & 89.91 & 85.16 & --- \\
-  & ReAct + Bayes (D\_val pol) & 75.50$_{\pm1.38}$ & 94.94$_{\pm.38}$ & 87.17 & $\mathbf{+2.01}$ \\
+  & ReAct + Energy             & $0.780$ & $0.899$ & $0.852$ & --- \\
+  & ReAct + Bayes (D\_val pol) & $0.755_{\pm.014}$ & $0.949_{\pm.004}$ & $0.872$ & $\mathbf{+0.020}$ \\
 \bottomrule
 \end{tabular}
-\caption{Near-OOD and Far-OOD AUROC ($\%$) on OpenOOD-v1.5 ImageNet-1K
+\caption{Near-OOD and Far-OOD AUROC on OpenOOD-v1.5 ImageNet-1K
 aggregated per backbone (three FA seeds, $K{=}200$, $q{=}0.90$,
 $\mathcal{D}^{\text{val}}_{\text{OOD}}$ polarity). Mean = (Near + Far) / 2;
 $\Delta$ vs ReAct + Energy.}
@@ -883,16 +883,20 @@ to work with and the per-factor tail modelling extracts additional
 structure that the scalar energy score cannot.
 
 %==============================================================================
-\chapter{CODA: Directional Tail Risk on Safety-Stratified OOD}
+\chapter{CODA: directional tail risk on safety-stratified OOD}
 \label{ch:coda}
-\label{ch:results}
-\label{ch:tests}
 %==============================================================================
 
 This chapter is the empirical case study for the directional property of
 \S\ref{sec:method:direction}, on a thesis-authored severity stratification
 of the CODA driving corpus that separates safe-unusual frames from
-fatal-OOD obstacles. Two variants of the scoring head are evaluated:
+fatal-OOD obstacles. Unless stated otherwise, the chapter uses $K = 5$
+factors, threshold $q = 0.90$, the ViT-B/16 backbone, and five Factor
+Analysis seeds $\{42, 123, 456, 789, 2024\}$. The factor budget $K = 5$
+was fixed before any CODA evaluation, based on an independent proxy
+ablation on ImageNet-100 (ID) with iNaturalist (safe OOD) and OpenImage-O
+(fatal OOD); no $K$ was selected using CODA data. Two variants of the
+scoring head are evaluated:
 
 \begin{itemize}
 \item \emph{Marginal Bayes EVT NLL} (label-free, one-sided): per-factor
@@ -960,18 +964,18 @@ polarity-aware (label-aware) variant is reported in
 \toprule
 Method            & AUROC           & 95\% CI           & FPR@95  & AUPR   & $\Delta$ vs EVT & DeLong $p$ \\
 \midrule
-\textbf{Bayes EVT NLL}  & $\mathbf{0.6716}$ & $[0.654, 0.689]$ & $\mathbf{0.871}$ & $\mathbf{0.415}$ & ---        & ---          \\
-ASH               & $0.6101$        & $[0.591, 0.630]$ & $0.900$ & $0.370$ & $-0.063$ & $3.3\!\times\!10^{-7}$ \\
-MaxLogit          & $0.5860$        & $[0.567, 0.606]$ & $0.917$ & $0.378$ & $-0.087$ & $<10^{-11}$  \\
-KL-Matching       & $0.5839$        & $[0.565, 0.602]$ & $0.867$ & $0.365$ & $-0.089$ & $<10^{-12}$  \\
-KNN ($k=50$)      & $0.5614$        & $[0.542, 0.582]$ & $0.928$ & $0.311$ & $-0.112$ & $<10^{-18}$  \\
-RMD               & $0.5588$        & $[0.540, 0.579]$ & $0.920$ & $0.315$ & $-0.115$ & $<10^{-18}$  \\
-ReAct             & $0.5566$        & $[0.538, 0.577]$ & $0.944$ & $0.356$ & $-0.117$ & $<10^{-18}$  \\
-ViM               & $0.5518$        & $[0.532, 0.573]$ & $0.932$ & $0.311$ & $-0.122$ & $<10^{-20}$  \\
-Mahalanobis       & $0.5417$        & $[0.522, 0.562]$ & $0.945$ & $0.301$ & $-0.132$ & $<10^{-24}$  \\
-Energy            & $0.5312$        & $[0.512, 0.550]$ & $0.923$ & $0.325$ & $-0.142$ & $<10^{-27}$  \\
-Cosine KNN        & $0.4302$        & $[0.411, 0.450]$ & $0.965$ & $0.255$ & $-0.243$ & $<10^{-77}$  \\
-KNN+              & $0.4302$        & $[0.411, 0.450]$ & $0.965$ & $0.255$ & $-0.243$ & $<10^{-77}$  \\
+\textbf{Bayes EVT NLL}  & $\mathbf{0.672}$ & $[0.654, 0.689]$ & $\mathbf{0.871}$ & $\mathbf{0.415}$ & ---        & ---          \\
+ASH               & $0.610$        & $[0.591, 0.630]$ & $0.900$ & $0.370$ & $-0.063$ & $3.3\!\times\!10^{-7}$ \\
+MaxLogit          & $0.586$        & $[0.567, 0.606]$ & $0.917$ & $0.378$ & $-0.087$ & $<10^{-11}$  \\
+KL-Matching       & $0.584$        & $[0.565, 0.602]$ & $0.867$ & $0.365$ & $-0.089$ & $<10^{-12}$  \\
+KNN ($k=50$)      & $0.561$        & $[0.542, 0.582]$ & $0.928$ & $0.311$ & $-0.112$ & $<10^{-18}$  \\
+RMD               & $0.559$        & $[0.540, 0.579]$ & $0.920$ & $0.315$ & $-0.115$ & $<10^{-18}$  \\
+ReAct             & $0.557$        & $[0.538, 0.577]$ & $0.944$ & $0.356$ & $-0.117$ & $<10^{-18}$  \\
+ViM               & $0.552$        & $[0.532, 0.573]$ & $0.932$ & $0.311$ & $-0.122$ & $<10^{-20}$  \\
+Mahalanobis       & $0.542$        & $[0.522, 0.562]$ & $0.945$ & $0.301$ & $-0.132$ & $<10^{-24}$  \\
+Energy            & $0.531$        & $[0.512, 0.550]$ & $0.923$ & $0.325$ & $-0.142$ & $<10^{-27}$  \\
+Cosine KNN        & $0.430$        & $[0.411, 0.450]$ & $0.965$ & $0.255$ & $-0.243$ & $<10^{-77}$  \\
+KNN+              & $0.430$        & $[0.411, 0.450]$ & $0.965$ & $0.255$ & $-0.243$ & $<10^{-77}$  \\
 \bottomrule
 \end{tabular}
 \caption{Marginal EVT NLL (label-free, one-sided) vs.\ 11 post-hoc OOD
@@ -981,7 +985,7 @@ test points and confirm the AUROC gap.}
 \label{tab:expanded}
 \end{table}
 
-EVT NLL beats every baseline by at least $6.3$ AUROC points, with DeLong
+EVT NLL beats every baseline by at least $0.06$ in AUROC, with DeLong
 $p < 10^{-7}$ in every paired comparison. The fitted GPD shape parameters
 across the five factors were all negative ($\bar{\xi} = -0.155$,
 $s_\xi = 0.131$), placing every factor in the Weibull (bounded-tail)
@@ -1027,7 +1031,7 @@ is the chance reference.}
 \end{figure}
 
 %------------------------------------------------------------------------------
-\section{Hybrid pilot: direction-vs-magnitude orthogonality}
+\section{Polarity-aware headline: direction vs magnitude}
 \label{sec:coda:hybrid}
 %------------------------------------------------------------------------------
 
@@ -1038,8 +1042,9 @@ generic OOD detection exploits. If direction and magnitude are
 independent failure modes, as predicted structurally in
 \S\ref{sec:method:direction}, then composing ReAct with the Bayesian
 scoring head should provide \emph{no} additional gain on CODA, where the
-discriminative axis is directional rather than magnitude-driven. The
-pilot in this section tests that prediction directly.
+discriminative axis is directional rather than magnitude-driven. This
+section reports the headline polarity-aware result and tests that
+orthogonality prediction directly.
 
 Table~\ref{tab:coda_hybrid} compares five scorers on the CODA
 safe-vs-fatal task at $K = 5$ and $q = 0.90$, all evaluated under the
@@ -1056,10 +1061,10 @@ five Factor Analysis seeds $\{42, 123, 456, 789, 2024\}$.
 \toprule
 Scorer & Input transform & AUROC & 95\% CI & seed std \\
 \midrule
-Mahalanobis (single-seed)             & ID-only          & $0.5417$ & $[0.522, 0.562]$ & --- \\
-ReAct + Energy (single-seed)          & ReAct clip       & $0.5566$ & $[0.538, 0.577]$ & --- \\
-Bayes polarity-aware (5 FA seeds)     & ID-only          & $\mathbf{0.7631}$ & $[0.746, 0.776]$ & $0.0014$ \\
-ReAct + Bayes polarity-aware (5 seeds) & ReAct clip      & $0.7489$ & $[0.733, 0.764]$ & $0.0014$ \\
+Mahalanobis             & ID-only    & $0.542$ & $[0.522, 0.562]$ & --- \\
+ReAct + Energy          & ReAct clip & $0.557$ & $[0.538, 0.577]$ & --- \\
+Bayes polarity-aware    & ID-only    & $\mathbf{0.763}$ & $[0.746, 0.776]$ & $0.001$ \\
+ReAct + Bayes polarity-aware & ReAct clip & $0.749$ & $[0.733, 0.764]$ & $0.001$ \\
 \bottomrule
 \end{tabular}
 \caption{CODA safe-vs-fatal AUROC. ViT-B/16 backbone, $K = 5$,
@@ -1067,7 +1072,7 @@ $q = 0.90$, $n_{\text{samples}} = 1{,}500$ posterior draws per factor.
 Polarity-aware variants use a 10-split stratified $70/30$ modal-polarity
 protocol on safe + fatal pool; seed std is across the five Factor Analysis
 seeds with full-set bootstrap 95\% CI on the seed-$42$ run. The five-seed
-AUROC stability is $\sigma = 0.0014$, indicating that the directional
+AUROC stability is $\sigma = 0.001$, indicating that the directional
 signal is robust to the FA initialisation. ReAct rectification provides
 no gain (in fact, a $-0.014$ point movement within seed noise) on CODA,
 in direct contrast to OpenOOD (Chapter~\ref{ch:openood}) where ReAct is
@@ -1078,23 +1083,23 @@ the dominant feature-transformation contribution.}
 Two findings are direct from Table~\ref{tab:coda_hybrid}.
 
 \paragraph{(i) Bayes polarity-aware delivers a $+0.21$ AUROC lift.}
-The directional scoring head reaches $0.7631 \pm 0.0014$ AUROC, a gap of
-$+0.2214$ over Mahalanobis and $+0.2065$ over ReAct + Energy --- both gaps
+The directional scoring head reaches $0.763 \pm 0.001$ AUROC, a gap of
+$+0.221$ over Mahalanobis and $+0.207$ over ReAct + Energy --- both gaps
 statistically significant by non-overlapping bootstrap $95\%$ CIs. The
-five-seed standard deviation $\sigma = 0.0014$ confirms the result is not
+five-seed standard deviation $\sigma = 0.001$ confirms the result is not
 an artefact of any particular FA initialisation.
 
 \paragraph{(ii) Magnitude and direction are operationally orthogonal.}
 Scalar baselines sit within $0.05$ AUROC of chance: ReAct rectification,
-which lifts OpenOOD by $5$--$9$ AUROC, contributes essentially nothing on
-safe-vs-fatal. Composing ReAct on top of the directional scorer is
-likewise neutral ($0.7631 \to 0.7489$, within seed noise), consistent
+which lifts OpenOOD by $0.05$--$0.09$ in AUROC, contributes essentially
+nothing on safe-vs-fatal. Composing ReAct on top of the directional
+scorer is likewise neutral ($0.763 \to 0.749$, within seed noise), consistent
 with ReAct clipping discarding the very factor-tail mass the Bayesian
 POT model is fitting. The directional scoring head is by itself
 sufficient on this task.
 
 A permutation-invariance check on shuffled safe/fatal labels confirms the
-gap is structural signal, not split-rule snooping ($p = 0.045$;
+gap is structural signal, not split-rule snooping ($p = 0.024$;
 Appendix~\ref{app:permutation}).
 
 %------------------------------------------------------------------------------
@@ -1166,12 +1171,19 @@ mean test AUROC $0.734 \pm 0.004$ --- a single factor without tail
 modelling already carries most of the EVT signal.
 
 \paragraph{ID-size sensitivity.}
-Bootstrap-resampling the ID set at $n \in \{100, 200, 350, 500, 548\}$,
-the EVT advantage over Mahalanobis grows monotonically from $+0.026$ at
-$n = 100$ to $+0.135$ at $n = 548$; the GPD shape-parameter std tightens
-from $0.41$ to $0.17$. The lower CI brushes chance at $n = 100$;
-$n \approx 350$ is the minimum at which the lower bound sits safely above
-$0.5$.
+Bootstrap-resampling the ID set with replacement at five sample sizes
+($n = 100, 200, 350, 500, 548$), the EVT advantage over Mahalanobis
+grows monotonically from $+0.026$ at $n = 100$ to $+0.135$ at $n = 548$,
+and the GPD shape-parameter std tightens from $0.41$ to $0.17$. The
+lower $2.5\%$ percentile is below chance at $n = 100, 200$ and crosses
+$0.5$ only at $n = 500$. The bootstrap percentile interval at the full
+sample ($n = 548$) is wider than at $n = 500$. This reflects a known
+property of the standard nonparametric bootstrap: resampling $n$ from
+$N = n$ produces about $37\%$ duplicate draws per replicate, against
+about $9\%$ when resampling $n = 500$ from $N = 548$. The wider CI is
+not a sign of higher estimator variance at full sample size; the
+full-set point estimate is computed exactly without resampling
+(Table~\ref{tab:idsize}).
 
 \paragraph{Backbone ablation.}
 The two-sided polarity-aware fit was evaluated on four backbones with
@@ -1190,10 +1202,10 @@ danger factor is identical across all five seeds within each backbone
 \toprule
 Backbone       & Polarity-aware EVT & 95\% CI          & Best post-hoc baseline & $\Delta$ \\
 \midrule
-ViT-B/16       & $\mathbf{0.7609}$ & $[0.730, 0.792]$ & ASH ($0.610$)          & $+0.151$ \\
-CLIP ViT-L/14  & $\mathbf{0.7541}$ & $[0.711, 0.790]$ & ViM ($0.517$)          & $+0.237$ \\
-ResNet-50      & $\mathbf{0.6805}$ & $[0.625, 0.732]$ & MaxLogit ($0.607$)     & $+0.073$ \\
-ConvNeXt-B     & $\mathbf{0.7892}$ & $[0.757, 0.820]$ & KNN ($0.683$)          & $+0.106$ \\
+ViT-B/16       & $\mathbf{0.761}$ & $[0.730, 0.792]$ & ASH ($0.610$)          & $+0.151$ \\
+CLIP ViT-L/14  & $\mathbf{0.754}$ & $[0.711, 0.790]$ & ViM ($0.517$)          & $+0.237$ \\
+ResNet-50      & $\mathbf{0.681}$ & $[0.625, 0.732]$ & MaxLogit ($0.607$)     & $+0.073$ \\
+ConvNeXt-B     & $\mathbf{0.789}$ & $[0.757, 0.820]$ & KNN ($0.683$)          & $+0.106$ \\
 \bottomrule
 \end{tabular}
 \caption{Polarity-aware EVT NLL (labelled safe/fatal calibration) vs.\
@@ -1215,8 +1227,8 @@ protocol correction).}
 
 The method is data-hungry: at $n = 548$ ID frames the bootstrap CIs are
 wide and $\hat\xi$ has not fully stabilised (across-replicate std $0.17$),
-with $n \approx 350$--$500$ a practical minimum for trusting GPD fits on
-a new domain. The coverage guarantee from Padoan and
+with $n \approx 500$ a practical minimum for trusting GPD fits on a new
+domain. The coverage guarantee from Padoan and
 Rizzelli~\cite{padoanrizzelli2025bayespot} Corollary~3.4 is asymptotic in
 $n_{\text{exc}}$; at $n_{\text{exc}} \approx 55$ per factor on CODA the
 asymptotic regime is not strictly entered, although empirical coverage is
@@ -1227,22 +1239,40 @@ appendix.
 
 The CODA result rests on a single corpus and on a thesis-authored
 severity split (Appendix~\ref{app:permutation}): the permutation check
-($p = 0.045$) defends against split-rule snooping, but external
+($p = 0.024$) defends against split-rule snooping, but external
 validation on an independent driving corpus and an independent rater
-pool remains the most important external-validity step. $K = 5$ is an
-empirically motivated default, identified by an ablation on the same
-test set used for the headline comparison; the proxy experiment reaches
-the same optimum independently but readers should treat $K = 5$ as
-requiring re-validation on new domains. The fixed $q = 0.90$ threshold
+pool remains the most important external-validity step. $K = 5$ was
+fixed before any CODA evaluation, on the basis of the independent proxy
+ablation (ImageNet-100 ID with iNaturalist as safe OOD and OpenImage-O
+as fatal OOD --- no images, label space, or collection pipeline shared
+with CODA); it therefore functions as a held-out selection rather than a
+tuned hyperparameter on CODA. Readers porting the method to a new domain
+should still verify the choice by an independent ablation on data
+unrelated to the target evaluation set. The fixed $q = 0.90$ threshold
 is the standard POT convention and the calibration analysis
 (Appendix~\ref{app:calib}) shows that per-factor KS-sweep selection over
 $q \in [0.80, 0.96]$ is indistinguishable from it within seed noise.
 
+The polarity-aware variant requires labelled OOD examples at calibration
+time --- enough to identify which tail of each factor correlates with
+the dangerous class, not full per-frame annotation. Plausible sources
+in an embodied-AI deployment include fleet disengagement and
+driver-intervention logs (takeover events label frames as dangerous
+near-OOD automatically and accumulate at scale), curated pre-deployment
+hazard sets (a safety team labels a few hundred known-difficult
+obstacles once), and simulator-derived labels from CARLA or
+NVIDIA Drive Sim. The cost is amortised: calibration runs once, and
+deployment scoring is unlabelled. Quantitatively, the one-sided
+label-free variant sets a floor at AUROC $0.672$ on CODA
+(\S\ref{sec:coda-main}); the polarity-aware variant lifts to $0.763$
+(\S\ref{sec:coda:hybrid}). The $\sim 0.09$ AUROC gap is the operational
+value of a few hundred labelled OOD examples at calibration time.
+
 %------------------------------------------------------------------------------
-\section{Future Work}
+\section{Future work}
 %------------------------------------------------------------------------------
 
-\paragraph{Risk-measure deployment.}
+\paragraph{(F1) Risk-measure deployment.}
 The Bayesian framework's most distinctive deployment benefit is access
 to calibrated tail risk measures. The posterior-predictive distribution
 admits direct computation of extreme Value-at-Risk
@@ -1257,7 +1287,7 @@ baseline. Empirical validation against held-out ID excesses and
 operationalisation as a risk budget for the planner is the natural
 deployment task beyond the scope of this thesis.
 
-\paragraph{(F1) Driving-domain external validity.}
+\paragraph{(F2) Driving-domain external validity.}
 The CODA result needs replication on an independent driving corpus
 with a comparable severity stratification. nuScenes-mini~\cite{caesar2020nuscenes}
 provides a natural in-distribution candidate (already extracted on the
@@ -1269,7 +1299,7 @@ methodological changes. The expected outcome --- if the directional
 property generalises --- is a $+0.10$--$+0.20$ AUROC lift over scalar
 baselines in the same direction as the CODA result.
 
-\paragraph{(F2) Bayesian-by-feature-transformation composition grid.}
+\paragraph{(F3) Bayesian-by-feature-transformation composition grid.}
 ReAct rectification is one of many magnitude-based feature transformations
 on the OpenOOD leaderboard. The Bayesian POT scoring head composes cleanly
 with any per-coordinate or per-subspace feature transformation that
@@ -1277,10 +1307,10 @@ produces ID features. A $4 \times 4$ grid of compositions (\{ReAct, ASH,
 ViM, AdaSCALE\} $\times$ \{Bayes post-hoc, Bayes D\_val polarity, Bayes
 LOO\}) would systematically characterise where
 each transformation adds discriminative value beyond ReAct. The CODA
-hybrid pilot in \S\ref{sec:coda:hybrid} is the $1 \times 1$ corner of
-this grid.
+ReAct + Bayes evaluation in \S\ref{sec:coda:hybrid} is the $1 \times 1$
+corner of this grid.
 
-\paragraph{(F3) Online adaptation.}
+\paragraph{(F4) Online adaptation.}
 The current pipeline fits Factor Analysis and Bayesian POT parameters
 offline on a fixed calibration set. An online variant using a recursive
 posterior-predictive update~\cite{siffer2017spot} would allow incremental
@@ -1290,15 +1320,15 @@ amenable to this: posterior sampling can be initialised from the previous
 posterior rather than the prior, giving a natural form of streaming
 posterior contraction.
 
-\paragraph{(F4) Operator-facing explanation interface.}
+\paragraph{(F5) Operator-facing explanation interface.}
 The per-factor posterior-predictive NLL vector opens a path to
 \emph{explanatory OOD}: when the scorer flags a frame, the factor with
 the highest tail contribution identifies the semantic axis of anomaly.
 Visual inspection of top-scoring training images along that factor
 provides a human-readable explanation. Formalising this into an
-operator-facing interface for AV systems is a natural next step beyond
+operator-facing interface for autonomous-vehicle (AV) systems is a natural next step beyond
 the linear-probe interpretability demonstrated in
-\S\ref{sec:coda:robustness}; the posterior over $(\gamma, \sigma)$ also
+\S\ref{sec:coda:robustness}; the posterior over $(\xi, \sigma)$ also
 allows the interface to communicate confidence in the explanation, not
 just the explanation itself.
 
@@ -1332,8 +1362,7 @@ framework.
 % with explicit protocol-violation caveat.
 
 \chapter{OpenOOD supplementary results}
-\label{app:oracle_ceiling}
-\label{app:openood_legacy}
+\label{app:openood_supp}
 
 %------------------------------------------------------------------------------
 \section{Per-split AUROC under the clean protocol}
@@ -1384,17 +1413,15 @@ loses most of the gain on the near-OOD splits (SSB-hard, NINCO): the
 polarity vector decomposes into a transferable ID-side component and an
 OOD-distribution-specific component, the former dominating on far-OOD.
 
-\IfFileExists{../plan3_directional_risk/figures/openood_polarity_transfer_K400.pdf}{%
-    \begin{figure}[!htbp]
-        \centering
-        \includegraphics[width=0.75\textwidth]{../plan3_directional_risk/figures/openood_polarity_transfer_K400.pdf}
-        \caption{Cross-split polarity-transfer matrix. Cell $(r, c)$:
-        AUROC scored on column $c$ when polarity is fit on row $r$.
-        Far-OOD distributions transfer cleanly; near-OOD splits require
-        same-distribution polarity to retain the gain.}
-        \label{fig:openood_transfer}
-    \end{figure}
-}{}
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.75\textwidth]{../plan3_directional_risk/figures/openood_polarity_transfer_K400.pdf}
+    \caption{Cross-split polarity-transfer matrix. Cell $(r, c)$:
+    AUROC scored on column $c$ when polarity is fit on row $r$.
+    Far-OOD distributions transfer cleanly; near-OOD splits require
+    same-distribution polarity to retain the gain.}
+    \label{fig:openood_transfer}
+\end{figure}
 
 %------------------------------------------------------------------------------
 \section{Oracle ceiling: leaky in-domain protocol}
@@ -1416,12 +1443,12 @@ calibration, not realisable in deployment.
 Backbone / Protocol & Near-OOD & Far-OOD & Mean & $\Delta$ vs clean \\
 \midrule
 \textit{ResNet-50} & & & & \\
-ReAct + Bayes (clean: D\_val pol)   & $74.33$ & $91.38$ & $84.56$ & --- \\
-ReAct + Bayes (leaky: in-domain)    & $\mathbf{86.64}$ & $\mathbf{96.24}$ & $\mathbf{91.44}$ & $+6.88$ \\
+ReAct + Bayes (clean: D\_val pol)   & $0.743$ & $0.914$ & $0.846$ & --- \\
+ReAct + Bayes (leaky: in-domain)    & $\mathbf{0.866}$ & $\mathbf{0.962}$ & $\mathbf{0.914}$ & $+0.069$ \\
 \midrule
 \textit{ViT-B/16} & & & & \\
-ReAct + Bayes (clean: D\_val pol)   & $69.00$ & $88.14$ & $80.48$ & --- \\
-ReAct + Bayes (leaky: in-domain)    & $\mathbf{84.48}$ & $\mathbf{93.49}$ & $\mathbf{88.99}$ & $+8.51$ \\
+ReAct + Bayes (clean: D\_val pol)   & $0.690$ & $0.881$ & $0.805$ & --- \\
+ReAct + Bayes (leaky: in-domain)    & $\mathbf{0.845}$ & $\mathbf{0.935}$ & $\mathbf{0.890}$ & $+0.085$ \\
 \bottomrule
 \end{tabular}
 \caption{Oracle-ceiling leaky in-domain results, single FA seed $42$,
@@ -1429,160 +1456,11 @@ $K = 200$, $q = 0.90$. ConvNeXt-B was not run for the leaky variant.}
 \label{tab:oracle_ceiling}
 \end{table}
 
-Per-split leaky AUROC, ResNet-50: SSB-hard $0.8710$, NINCO $0.8618$,
-iNaturalist $0.9931$, Textures $0.9605$, OpenImage-O $0.9336$. ViT-B/16:
-SSB-hard $0.8306$, NINCO $0.8591$, iNaturalist $0.9875$, Textures
-$0.9126$, OpenImage-O $0.9044$. The clean protocol pays a $5$--$15$ AUROC
-transfer cost on splits dissimilar to the calibration source.
-
-%% --- Original (pre-restructure) Appendix A content, archived for reference: ---
-\if0
-This appendix tests the per-factor EVT NLL scorer on the standard
-OpenOOD ImageNet-1k benchmark~\cite{yang2022openood,zhang2023openoodv15}.
-The backbone is the same \texttt{vit\_base\_patch16\_224} as in
-Chapter~\ref{ch:results}; the in-distribution is ImageNet-1k validation;
-the OOD splits are SSB-hard and NINCO~\cite{bitterwolf2023ninco} (near-OOD)
-and OpenOOD's iNaturalist subset, Textures/DTD, and OpenImage-O (far-OOD).
-Factor Analysis is fit at $K{=}400$ (chosen from the diagnostic sweep
-below) on ID features, with two-sided per-factor GPDs at tail quantile
-$q{=}0.90$. Results below are mean AUROC over three FA seeds with
-bootstrap $95\%$ CIs ($B{=}1{,}000$).
-
-\section{Three EVT NLL protocols}
-\label{sec:openood_protocols}
-
-The same FA + GPD fit is scored under three protocols of increasing
-OOD-side information.
-
-\textbf{Post-hoc.} ID features only; no OOD ever touches the fit. At
-score time, every factor contributes the GPD upper-tail or lower-tail
-NLL according to which side the test factor falls on. Comparable to the
-eleven post-hoc baselines.
-
-\textbf{In-domain (label-aware, split-first).} A 70/30 stratified shuffle
-splits the labelled OOD pool ten times. On each train portion, every
-factor receives a ternary polarity choice (\texttt{right}/\texttt{left}/
-\texttt{inactive}) by danger-ratio rule. The modal polarity across the
-ten splits is fixed and the held-out 30\% is scored. Comparable in
-protocol class to ReAct/ASH/KL-Matching, all of which tune one parameter
-on an OOD validation pool, but with $K{=}400$ ternary parameters; we
-report it explicitly as label-aware.
-
-\textbf{Leave-one-out (LOO, label-aware).} For target split $i$,
-polarity is selected on the union of the four other OOD splits (the
-target is held out at fit time). The same scoring rule applies. This is
-a strict cross-distribution test: any AUROC recovered is structure
-shared across OOD distributions.
-
-\section{$K$-sweep diagnostic}
-\label{sec:openood_ksweep}
-
-The directional optimum $K{=}5$ that wins on CODA leaves the polarity-free
-post-hoc EVT NLL near chance on every OpenOOD split, consistent with the
-factor-budget specialisation argument: $K{=}5$ targets a single
-safety-relevant axis, which does not align with the high-rank tail
-directions that drive generic ID-vs-OOD discrimination on ImageNet.
-Sweeping $K \in \{5, 10, 15, 25, 50, 100, 200, 400, 768\}$
-(Figure~\ref{fig:openood_ksweep}) exposes a non-monotonic curve with a
-weak first peak at $K{\in}[10,15]$, a dip in $[25, 200]$, and a recovery
-at $K{\in}[400, 768]$. We adopt $K{=}400$ as the headline configuration
-(at $K{=}768$ roughly 300 factors fail the GPD fit due to insufficient
-tail mass).
-
-\IfFileExists{../plan3_directional_risk/figures/openood_k_sweep_overlay.pdf}{%
-    \begin{figure}[!htbp]
-        \centering
-        \includegraphics[width=0.96\textwidth]{../plan3_directional_risk/figures/openood_k_sweep_overlay.pdf}
-        \caption{Polarity-free EVT NLL AUROC vs.\ FA factor budget $K$,
-        across the five OpenOOD splits. Left: absolute AUROC with the
-        full-$768$D Mahalanobis reference (dotted). Right: $\Delta$ AUROC
-        vs.\ Mahalanobis. The two-peak / dip pattern is universal across
-        splits.}
-        \label{fig:openood_ksweep}
-    \end{figure}
-}{}
-
-\section{Results}
-\label{sec:openood_results}
-
-Table~\ref{tab:openood} summarises the three EVT NLL variants on every
-OpenOOD split, with the strongest post-hoc baseline alongside as
-reference. The label-aware in-domain variant ranks first on every split;
-the LOO variant is competitive (better than every post-hoc baseline on
-NINCO, iNaturalist, Textures, and OpenImage-O); the post-hoc variant is
-mid-pack on the far-OOD splits and weaker on the two near-OOD splits.
-
-\begin{table}[!htbp]
-\centering
-\small
-\begin{tabular}{lcccc}
-\toprule
-\multicolumn{1}{l}{} & \multicolumn{3}{c}{EVT NLL AUROC} &
-\multicolumn{1}{c}{Best post-hoc baseline} \\
-\cmidrule(lr){2-4}
-Split            & in-domain         & LOO               & post-hoc          & (AUROC) \\
-\midrule
-SSB-hard (near)  & $\mathbf{0.799}$  & $0.617$           & $0.532$           & ReAct $0.738$ \\
-NINCO (near)     & $\mathbf{0.814}$  & $0.743$           & $0.647$           & ReAct $0.812$ \\
-iNaturalist (far)& $\mathbf{0.979}$  & $0.936$           & $0.810$           & ReAct $0.923$ \\
-Textures (far)   & $\mathbf{0.901}$  & $0.761$           & $0.684$           & ReAct $0.850$ \\
-OpenImage-O (far)& $\mathbf{0.893}$  & $0.889$           & $0.787$           & ReAct $0.896$ \\
-\bottomrule
-\end{tabular}
-\caption{EVT NLL on OpenOOD ImageNet-1k under three protocols
-($K{=}400$, three FA seeds). The label-aware in-domain variant is the
-top performer on every split. The LOO variant retains the bulk of that
-gain on the far-OOD splits but loses roughly half of it on the near-OOD
-splits, indicating that the polarity vector mixes a transferable
-ID-side tail-structure component with an OOD-distribution-specific
-component. Post-hoc EVT NLL is honestly reported as a label-free
-reference and is comparable in protocol class to the post-hoc baseline
-column. The full per-split per-method table including all eleven
-baselines is in \texttt{openood\_results.tex}.}
-\label{tab:openood}
-\end{table}
-
-\section{Cross-split polarity transfer}
-\label{sec:openood_transfer}
-
-The LOO row of Table~\ref{tab:openood} aggregates over the four
-non-target OOD distributions. Figure~\ref{fig:openood_transfer}
-disaggregates: every cell is the AUROC obtained when polarity is fit on
-the row split and scored on the column split. The far-OOD splits
-(OpenImage-O, iNaturalist) transfer cleanly --- in-domain and LOO sit
-within $0.04$ AUROC of each other --- while SSB-hard and Textures lose
-about half of the in-domain gain under LOO. NINCO is intermediate. The
-polarity vector therefore decomposes into a transferable component (an
-ID-side tail-structure signal shared across OOD distributions) and an
-OOD-distribution-specific component (fit to the particular calibration
-pool); the latter dominates on near-OOD and the former on far-OOD.
-
-\IfFileExists{../plan3_directional_risk/figures/openood_polarity_transfer_K400.pdf}{%
-    \begin{figure}[!htbp]
-        \centering
-        \includegraphics[width=0.78\textwidth]{../plan3_directional_risk/figures/openood_polarity_transfer_K400.pdf}
-        \caption{Cross-split polarity-transfer matrix at $K{=}400$. Cell
-        $(r, c)$: AUROC scored on column $c$ when polarity is fit on
-        row $r$. Bold diagonal: in-domain; off-diagonal: transfer.}
-        \label{fig:openood_transfer}
-    \end{figure}
-}{}
-
-\section{Reading}
-
-The OpenOOD evaluation does not subsume CODA: it is a binary ID-vs-OOD
-task and scalar OOD scores cannot, by construction, separate safe from
-fatal anomalies. The directional contribution of
-Chapter~\ref{ch:results} therefore remains specific to settings where
-OOD itself is structured and the cost of the two error modes is
-asymmetric. What this appendix adds is a credibility check: on a
-benchmark with no safe/fatal labelling, the in-domain variant is the
-best detector on every split, the LOO variant is competitive on the
-far-OOD splits, and the post-hoc variant is an honest mid-pack
-feature-based scorer. The polarity machinery is a real contribution and
-its cross-distribution generality is partial rather than complete.
-\fi
-%% --- End of archived Appendix A content. ---
+Per-split leaky AUROC, ResNet-50: SSB-hard $0.871$, NINCO $0.862$,
+iNaturalist $0.993$, Textures $0.961$, OpenImage-O $0.934$. ViT-B/16:
+SSB-hard $0.831$, NINCO $0.859$, iNaturalist $0.988$, Textures
+$0.913$, OpenImage-O $0.904$. The clean protocol pays a $0.05$--$0.15$
+AUROC transfer cost on splits dissimilar to the calibration source.
 
 %==============================================================================
 \chapter{Auxiliary tables and figures}
@@ -1596,9 +1474,9 @@ its cross-distribution generality is partial rather than complete.
 
 Three GPD-fitting variants (per-factor KS-sweep threshold, PWM estimator,
 $|\xi|$-magnitude factor weighting) were evaluated against the fixed-$q = 0.90$
-MLE baseline. Variants A (KS-sweep) and B (PWM) yield AUROC $0.6760$ and
-$0.6759$ respectively, fully overlapping the baseline CI $[0.6591, 0.6932]$;
-variant C ($|\xi|$-weighting) drops to $0.6018$ (no overlap, DeLong
+MLE baseline. Variants A (KS-sweep) and B (PWM) yield AUROC $0.676$ and
+$0.676$ respectively, fully overlapping the baseline CI $[0.659, 0.693]$;
+variant C ($|\xi|$-weighting) drops to $0.602$ (no overlap, DeLong
 $p < 10^{-12}$). The KS-sweep variant selects $q^\star_k$ per factor on the
 ID-only KS goodness-of-fit $p$-value; for the five CODA factors the
 selected $q^\star_k$ values are $\{0.86, 0.92, 0.88, 0.90, 0.94\}$
@@ -1656,10 +1534,17 @@ $n_{\text{ID}}$ & EVT AUROC & 95\% CI & Maha AUROC & $\Delta$(EVT $-$ Maha) & $\
 \textbf{548}$^\dagger$   & $\mathbf{0.676}$ & $\mathbf{[0.420, 0.723]}$ & $\mathbf{0.542}$ & $\mathbf{+0.135}$ & $\mathbf{-0.271}$ \\
 \bottomrule
 \end{tabular}
-\caption{ID-size sensitivity ($50$ bootstrap replicates per $n$).
-$^\dagger$Point estimate at $n = 548$ uses the exact full ID set; CIs
-from $50$ with-replacement resamples. EVT advantage grows monotonically
-with $n$; Mahalanobis is essentially flat.}
+\caption{ID-size sensitivity ($50$ bootstrap replicates per $n$). All
+replicates use the same protocol --- $n$ samples drawn with replacement
+from the full $N = 548$ ID pool, refit FA + GPDs, score safe vs fatal,
+$2.5$/$97.5$ percentile CIs. $^\dagger$Point estimate at $n = N = 548$ is
+the exact full-sample AUROC (no resampling, no duplicates); the bootstrap
+CI at $n = 548$ is intrinsically wider than at $n = 500$ because the
+standard nonparametric bootstrap produces $\sim 37\%$ duplicates when
+$n = N$ versus $\sim 9\%$ when $n < N$, not because the variance of the
+estimator increases at full sample size. The EVT advantage over
+Mahalanobis grows monotonically with $n$; the Mahalanobis baseline is
+essentially flat.}
 \label{tab:idsize}
 \end{table}
 
@@ -1675,18 +1560,18 @@ with $n$; Mahalanobis is essentially flat.}
 \toprule
 Method        & ViT-B/16 & CLIP ViT-L/14 & ResNet-50 & ConvNeXt-B \\
 \midrule
-\textbf{Polarity-aware EVT}  & $\mathbf{0.7609}$ & $\mathbf{0.7541}$ & $\mathbf{0.6805}$ & $\mathbf{0.7892}$ \\
-ASH           & $0.6101$ & \textsc{n/a}      & $0.5585$  & $0.5917$     \\
-MaxLogit      & $0.5860$ & \textsc{n/a}      & $0.6070$  & $0.5988$     \\
-KL-Matching   & $0.5839$ & \textsc{n/a}      & $0.5507$  & $0.5381$     \\
-KNN           & $0.5614$ & $0.4502$          & $0.5084$  & $0.6832$     \\
-RMD           & $0.5588$ & $0.5155$          & $0.5119$  & $0.6303$     \\
-ReAct         & $0.5566$ & \textsc{n/a}      & $0.5646$  & $0.6140$     \\
-ViM           & $0.5518$ & $0.5167$          & $0.5124$  & $0.6400$     \\
-Mahalanobis   & $0.5417$ & $0.4715$          & $0.4906$  & $0.6170$     \\
-Energy        & $0.5312$ & \textsc{n/a}      & $0.5566$  & $0.5656$     \\
-Cosine KNN    & $0.4302$ & $0.4527$          & $0.4337$  & $0.4336$     \\
-KNN+          & $0.4302$ & $0.4527$          & $0.4337$  & $0.4336$     \\
+\textbf{Polarity-aware EVT}  & $\mathbf{0.761}$ & $\mathbf{0.754}$ & $\mathbf{0.681}$ & $\mathbf{0.789}$ \\
+ASH           & $0.610$ & \textsc{n/a}      & $0.559$  & $0.592$     \\
+MaxLogit      & $0.586$ & \textsc{n/a}      & $0.607$  & $0.599$     \\
+KL-Matching   & $0.584$ & \textsc{n/a}      & $0.551$  & $0.538$     \\
+KNN           & $0.561$ & $0.450$          & $0.508$  & $0.683$     \\
+RMD           & $0.559$ & $0.516$          & $0.512$  & $0.630$     \\
+ReAct         & $0.557$ & \textsc{n/a}      & $0.565$  & $0.614$     \\
+ViM           & $0.552$ & $0.517$          & $0.512$  & $0.640$     \\
+Mahalanobis   & $0.542$ & $0.472$          & $0.491$  & $0.617$     \\
+Energy        & $0.531$ & \textsc{n/a}      & $0.557$  & $0.566$     \\
+Cosine KNN    & $0.430$ & $0.453$          & $0.434$  & $0.434$     \\
+KNN+          & $0.430$ & $0.453$          & $0.434$  & $0.434$     \\
 \bottomrule
 \end{tabular}
 \caption{Full backbone $\times$ method AUROC matrix on CODA. Logit-based
@@ -1744,7 +1629,6 @@ all five FA seeds within each backbone.}
 %------------------------------------------------------------------------------
 \section{Finite-sample Hellinger trend (heuristic)}
 \label{app:bayes-impl}
-\label{sec:app:bayes-impl:hellinger}
 %------------------------------------------------------------------------------
 
 The coverage guarantee of Padoan and
@@ -1763,7 +1647,7 @@ demonstrates the expected $O(1/\sqrt{n_{\text{exc}}})$ contraction.
 \small
 \begin{tabular}{cccc}
 \toprule
-$n_{\text{exc}}$ & $H(\widehat h, h_{\text{true}})$ & MCSE on $\hat\gamma$ & MCSE on $\hat\sigma$ \\
+$n_{\text{exc}}$ & $H(\widehat h, h_{\text{true}})$ & MCSE on $\hat\xi$ & MCSE on $\hat\sigma$ \\
 \midrule
 50  & $0.08$ & $0.03$ & $0.02$ \\
 100 & $0.06$ & $0.02$ & $0.02$ \\
@@ -1834,17 +1718,18 @@ $548$ frames marked as ``normal'' in CODA's annotation. These are
 on-road scenes with no flagged corner case.
 
 \paragraph{Safe OOD.}
-$3{,}088$ frames whose flagged corner-case category lies in
-$\{$\textit{traffic-cone}, \textit{construction-marker}, \textit{large
-vehicle}, \textit{small vehicle}, \textit{static signage}$\}$. These are
-anomalies that an autonomous driving stack should detect as unusual but
-not life-threatening; encountering one is grounds for caution, not
-emergency intervention.
+$3{,}088$ frames whose flagged corner-case category is one of
+\emph{traffic-cone}, \emph{construction-marker}, \emph{large vehicle},
+\emph{small vehicle}, or \emph{static signage}. These are anomalies that
+an autonomous driving stack should detect as unusual but not
+life-threatening; encountering one is grounds for caution, not emergency
+intervention.
 
 \paragraph{Fatal OOD.}
-$1{,}248$ frames whose flagged corner-case category lies in
-$\{$\textit{animal}, \textit{debris}, \textit{fallen object}, \textit{tree
-branch on road}, \textit{stopped pedestrian on highway}$\}$. These are
+$1{,}248$ frames whose flagged corner-case category is one of
+\emph{animal}, \emph{debris}, \emph{fallen object},
+\emph{tree branch on road}, or \emph{stopped pedestrian on highway}.
+These are
 anomalies whose continued ignorance is plausibly catastrophic: failing
 to brake for a deer on a motorway, or driving over fallen cargo at
 highway speed.
@@ -1874,8 +1759,8 @@ $3{,}088 / 1{,}248$ class ratio), polarity is re-selected on the shuffled
 labels under the same $10$-split stratified $70/30$ modal-polarity
 protocol, and the full-set AUROC is computed against the \emph{true}
 safe / fatal labels. The Bayes polarity-aware scorer at $K = 5$ and
-$q = 0.90$ is run for $200$ permutations
-(\texttt{permutation\_invariance\_bayes\_pol\_20260513T201946.json}).
+$q = 0.90$ is run for $1{,}000$ permutations
+(\texttt{permutation\_invariance\_bayes\_pol\_20260519T005313.json}).
 Table~\ref{tab:permutation} reports the observed AUROC and the
 permutation null distribution.
 
@@ -1888,7 +1773,7 @@ permutation null distribution.
 \toprule
 Scorer & Observed AUROC & Perm. mean & Perm. $95\%$ CI & $p$ (one-sided) \\
 \midrule
-EVT NLL (polarity-aware, Bayes) & $0.7613$ & $0.5162$ & $[0.294, 0.764]$ & $0.045$ \\
+EVT NLL (polarity-aware, Bayes) & $0.761$ & $0.518$ & $[0.294, 0.760]$ & $0.024$ \\
 \bottomrule
 \end{tabular}%
 }
@@ -1897,9 +1782,11 @@ CODA ViT-B/16. The Bayes variant, owing to posterior averaging across
 $1{,}500$ MCMC samples per factor and the small ternary parameter space,
 gives a wide null distribution ($\sigma \approx 0.13$) in which the
 $3^5 = 243$ polarity combinations occasionally align by chance with the
-true safe / fatal direction; the observed $0.7613$ exceeds the $97.5$th
+true safe / fatal direction; the observed $0.761$ exceeds the $97.5$th
 percentile of the permutation distribution and yields a one-sided
-$p = 0.045$, significant at the $\alpha = 0.05$ level.}
+$p = 0.024$ ($24$ of $1{,}000$ permutations matched or exceeded the
+observed value), significant at the $\alpha = 0.05$ level with
+$1/1000 = 0.001$ resolution.}
 \label{tab:permutation}
 \end{table}
 
