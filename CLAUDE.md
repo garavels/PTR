@@ -197,7 +197,9 @@ breaking it into smaller focused files. Keep the project navigable.
 
 ### What This Project Is
 PhD/thesis research on **Extreme Value Theory (EVT) for safe Out-of-Distribution
-detection in embodied AI**. Three research directions, each in its own directory.
+detection in embodied AI**. The active line of work lives entirely in
+`plan3_directional_risk/`; two earlier explorations were removed from the repo
+(see *Earlier explorations* below).
 
 ### Environment
 - Python env: `uv` venv at `.venv/` in the repo root. Always run scripts with
@@ -205,16 +207,15 @@ detection in embodied AI**. Three research directions, each in its own directory
   are installed.
 - No type-checker configured — state this explicitly instead of running tsc.
 
-### Plan 1 — `plan1_interpretability/`
-Exploratory interpretability work on transformer failure boundaries. Early
-exploration, not the main focus.
-
-### Plan 2 — `plan2_ood/`
-**EVT-regularised tail shaping for OOD detection.** Fine-tuned ViT-Base on
-ImageNet-100 with a custom EVT loss (chi_only mode: penalises tail dependence).
-**Result: EVT regularisation did NOT improve OOD detection metrics** (AUROC,
-FPR95) over the baseline. The training pipeline is complete and working; the
-hypothesis was falsified.
+### Earlier explorations (removed from repo)
+- **Plan 1 — interpretability**: exploratory transformer failure-boundary work.
+  Not the main focus; removed during cleanup.
+- **Plan 2 — EVT-regularised tail shaping**: fine-tuned ViT-Base on ImageNet-100
+  with a custom EVT loss (`chi_only` mode, penalising tail dependence). Result:
+  EVT regularisation did NOT improve OOD detection metrics (AUROC, FPR95) over
+  the baseline. The hypothesis was falsified; training pipeline + checkpoints
+  removed during cleanup. Keep in mind only as the negative result that
+  motivated Plan 3.
 
 ### Plan 3 — `plan3_directional_risk/` ← ACTIVE
 **Directional tail-risk: distinguishing fatal anomalies from safe outliers.**

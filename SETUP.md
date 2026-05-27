@@ -17,7 +17,7 @@ ViT features, correctly ranks `fatal-OOD >> safe-OOD` while scalar baselines can
 | Role | Dataset | Split used | Status |
 |------|---------|------------|--------|
 | **ID** (in-distribution) | nuScenes v1.0-mini | train scenes | archive at `v1.0-mini.tgz`, extracting to `data/nuscenes/` |
-| **Safe OOD** | nuScenes-mini + weather corruptions | same scenes, corrupted | generated on-the-fly via `3D_Corruptions_AD/` |
+| **Safe OOD** | nuScenes-mini + weather corruptions | same scenes, corrupted | generated via `plan3_directional_risk/future_work/generate_corrupted_nuscenes.py` |
 | **Fatal OOD** | CODA (corner-case obstacles) | val 1500 | archive at `CODA-val-1500.zip`, extracting to `data/coda/` |
 
 Proxy mapping used in the validated `scale_test.py` experiment:
@@ -47,33 +47,20 @@ Proxy mapping used in the validated `scale_test.py` experiment:
   equipment, animals, road debris
 - **Use here:** fatal OOD — the anomalies an embodied agent *must* flag
 
-### 3D_Corruptions_AD — Corruption Pipeline
-- **Source:** Dong et al., CVPR 2023 — *Benchmarking Robustness of 3D Object Detection to
-  Common Corruptions in Autonomous Driving*
-- **Path:** `3D_Corruptions_AD/`
-- **Purpose:** generate safe-OOD (weather-corrupted nuScenes frames) without needing a
-  separate dataset
+### Weather Corruption Pipeline (safe-OOD)
 
-Key modules for camera corruptions:
+Implemented in `plan3_directional_risk/future_work/generate_corrupted_nuscenes.py` using
+pure numpy + scipy. Two corruption families at two severities each:
 
-| Module | Path | Corruptions |
-|--------|------|-------------|
-| Camera corruptions | `Camera_corruptions.py` | fog, rain, snow, brightness, blur, contrast |
-| LiDAR corruptions | `LiDAR_corruptions.py` | fog sim, rain sim, snow sim, Gaussian noise, density decrease |
-| Fog simulation | `utils/fog_sim.py` | physics-based Mie scattering at 905 nm (LiDAR) |
-| Weather assets | `utils/weather/`, `utils/snowfall/`, `utils/wet_ground/` | texture and particle libraries |
+| Corruption | Severities | Notes |
+|------------|------------|-------|
+| Fog        | 2, 3       | physics-inspired transmittance + airlight |
+| Rain       | 2, 3       | streak overlay + global desaturation     |
 
-Severity levels: 1–5 (1 = mild, 5 = severe). For safe-OOD generation, severity 2–3 is the target
-(visually degraded but road scene still semantically intact).
-
-**Example usage (requires mmdet3d + imgaug, not installed):**
-```python
-from Camera_corruptions import fog_corruptions
-corrupted_img = fog_corruptions(img, severity=3)
-```
-
-**Actual usage in this project:** see `plan3_directional_risk/generate_corrupted_nuscenes.py`,
-which re-implements fog and rain without the mmdet3d/imgaug dependency using numpy + scipy.
+Outputs land at `data/nuscenes_corrupted/{fog_2,fog_3,rain_2,rain_3}/` with manifests in
+`plan3_directional_risk/cache/manifests/`. Sensor-noise corruptions (Gaussian / impulse /
+uniform) are intentionally excluded — they model broken sensors, not weather, and would
+pollute the "safe OOD = weather" claim.
 
 ---
 
@@ -134,20 +121,21 @@ data (nuScenes vs. CODA) due to sharper semantic contrast.
 ```
 tesi/
 ├── plan3_directional_risk/    ← ACTIVE
-│   ├── directional_risk.py    — synthetic 2D proof (Heffernan-Tawn conditional extremes)
-│   ├── scale_test.py          — proxy real-data test (ViT features, all 3 methods)
-│   ├── factor_inspect.py      — visual inspection of per-factor danger
-│   ├── cache/                 — cached ViT features (gitignored)
-│   └── requirements.txt
-├── 3D_Corruptions_AD/         — corruption pipeline (CVPR 2023)
-├── data/
-│   ├── nuscenes/              — nuScenes v1.0-mini (extracting from v1.0-mini.tgz)
-│   └── coda/                  — CODA-val-1500 (extracting from CODA-val-1500.zip)
-├── old/
-│   ├── plan1_interpretability/ — transformer failure boundaries (archived)
-│   └── plan2_ood/             — EVT tail-shaping (falsified, archived)
-├── v1.0-mini.tgz              — nuScenes mini archive (3.97 GB)
-└── CODA-val-1500.zip          — CODA validation archive (477 MB)
+│   ├── src/                   — shared library (evt_bayes, eval_utils, baselines, ...)
+│   ├── ch4_experiments/       — Chapter 4 experiments (proxy, CODA, robustness)
+│   ├── appA_openood/          — Appendix A: OpenOOD benchmark
+│   ├── appB_aux_figures/      — Appendix B: synthetic + diagnostic figures
+│   ├── future_work/           — nuScenes-C corruption pipeline (next phase)
+│   ├── figures/               — final figures cited by thesis.tex
+│   ├── results/               — JSON result records per experiment
+│   └── cache/                 — cached ViT features (gitignored, .npy)
+├── thesis/                    — LaTeX thesis (thesis.tex, refs.bib, ...)
+├── presentation/              — LaTeX defense slides
+├── tests/                     — pytest suite (figures, imports, structure)
+└── data/                      — gitignored
+    ├── nuscenes/              — nuScenes v1.0-mini (extracted)
+    ├── coda/                  — CODA-val-1500 (extracted)
+    └── openood/               — OpenOOD imglists + images
 ```
 
 ---
@@ -163,14 +151,10 @@ tesi/
 3. **Write nuScenes feature extractor** — iterate over camera frames (6 cams × N scenes),
    run ViT-Base CLS extraction, save to `plan3_directional_risk/cache/nuscenes_id.npy`.
 
-4. **Generate safe-OOD frames** — run `plan3_directional_risk/generate_corrupted_nuscenes.py`.
+4. **Generate safe-OOD frames** — run `plan3_directional_risk/future_work/generate_corrupted_nuscenes.py`.
    This corrupts the 2,424 key camera frames with fog (severity 2, 3) and rain (severity 2, 3),
    writing to `data/nuscenes_corrupted/{fog_2,fog_3,rain_2,rain_3}/`. Runtime ~35 min.
    Manifests are written to `plan3_directional_risk/cache/manifests/`.
-   Note: `Camera_corruptions.py` from 3D_Corruptions_AD is NOT used directly — it requires
-   `mmdet3d` which is not installed. The generation script reimplements fog/rain with pure
-   numpy + scipy. Gaussian/impulse/uniform noise are intentionally excluded (they model
-   broken sensors, not weather, which would pollute the "safe OOD = weather" claim).
 
 5. **Extract CODA features** — same ViT pipeline on CODA validation frames, save to
    `cache/coda_fatal.npy`.
