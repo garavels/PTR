@@ -5,7 +5,6 @@
 \providecommand\HyField@AuxAddToFields[1]{}
 \providecommand\HyField@AuxAddToCoFields[2]{}
 \babel@aux{english}{}
-\citation{padoanrizzelli2025bayespot}
 \citation{amodei2016concrete}
 \citation{lee2018mahalanobis}
 \citation{liu2020energy}
@@ -24,7 +23,7 @@
 \newlabel{sec:intro:contributions}{{1.2}{2}{Contributions}{section.1.2}{}}
 \@writefile{toc}{\contentsline {paragraph}{(C1) A probabilistic tail risk scoring head.}{2}{section*.3}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{(C2) Generic OOD validation on OpenOOD-v1.5.}{2}{section*.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{(C3) Direction awareness as a structural property.}{2}{section*.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{(C3) Direction awareness as a structural property.}{3}{section*.5}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{(C4) Directional structure on safety-stratified OOD.}{3}{section*.6}\protected@file@percent }
 \citation{hendrycks2017baseline}
 \citation{liang2018odin}
@@ -126,10 +125,10 @@
 \citation{padoanrizzelli2025bayespot}
 \@writefile{toc}{\contentsline {section}{\numberline {3.5}Four probabilistic claims}{13}{section.3.5}\protected@file@percent }
 \newlabel{sec:method:prob-claims}{{3.5}{13}{Four probabilistic claims}{section.3.5}{}}
-\@writefile{toc}{\contentsline {paragraph}{(C1) Calibrated predictive density.}{13}{section*.19}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{(C1) Posterior-predictive tail density.}{13}{section*.19}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{(C2) Predictive intervals with asymptotic coverage.}{13}{section*.20}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{(C3) Quantified parameter uncertainty.}{13}{section*.21}\protected@file@percent }
 \citation{padoanrizzelli2025bayespot}
+\@writefile{toc}{\contentsline {paragraph}{(C3) Quantified parameter uncertainty.}{14}{section*.21}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{(C4) Risk-measure recovery.}{14}{section*.22}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {3.6}Direction awareness as a structural property}{14}{section.3.6}\protected@file@percent }
 \newlabel{sec:method:direction}{{3.6}{14}{Direction awareness as a structural property}{section.3.6}{}}
@@ -173,8 +172,8 @@
 \newlabel{sec:coda:hybrid}{{5.3}{20}{Polarity-aware headline: direction vs magnitude}{section.5.3}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {5.2}{\ignorespaces CODA score distributions under three scorers (ViT-B/16, $K = 5$, seed $42$). Each panel overlays three density estimates: ID frames (blue), safe-OOD frames (green), and fatal-OOD frames (red); the horizontal axis is the scorer's anomaly value (higher = more anomalous). A useful safe-vs-fatal scorer should push the red curve to the right of the green curve; the gap between the two curves is what the AUROC measures. Under EVT NLL (left) the red mass clearly exceeds the green beyond the body of the safe distribution, producing a usable separation. Under KNN ($k = 50$, middle) and Mahalanobis (right) the green and red curves overlap almost entirely: the scalar magnitude carries information about ID-vs-OOD but not about which kind of OOD a frame is.}}{21}{figure.5.2}\protected@file@percent }
 \newlabel{fig:coda-scores}{{5.2}{21}{CODA score distributions under three scorers (ViT-B/16, $K = 5$, seed $42$). Each panel overlays three density estimates: ID frames (blue), safe-OOD frames (green), and fatal-OOD frames (red); the horizontal axis is the scorer's anomaly value (higher = more anomalous). A useful safe-vs-fatal scorer should push the red curve to the right of the green curve; the gap between the two curves is what the AUROC measures. Under EVT NLL (left) the red mass clearly exceeds the green beyond the body of the safe distribution, producing a usable separation. Under KNN ($k = 50$, middle) and Mahalanobis (right) the green and red curves overlap almost entirely: the scalar magnitude carries information about ID-vs-OOD but not about which kind of OOD a frame is}{figure.5.2}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5.3}{\ignorespaces Safe-vs-fatal ROC curves on CODA (ViT-B/16, $K = 5$, seed $42$). EVT NLL dominates KNN and Mahalanobis across the entire operating range, not only at the integrated AUROC. The dashed diagonal is the chance reference.}}{21}{figure.5.3}\protected@file@percent }
-\newlabel{fig:coda-roc}{{5.3}{21}{Safe-vs-fatal ROC curves on CODA (ViT-B/16, $K = 5$, seed $42$). EVT NLL dominates KNN and Mahalanobis across the entire operating range, not only at the integrated AUROC. The dashed diagonal is the chance reference}{figure.5.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.3}{\ignorespaces Safe-vs-fatal ROC curves on CODA (ViT-B/16, $K = 5$, seed $42$). EVT NLL achieves higher true-positive rates than KNN and Mahalanobis across most of the observed false-positive-rate range in this experiment, not only at the integrated AUROC. The dashed diagonal is the chance reference.}}{21}{figure.5.3}\protected@file@percent }
+\newlabel{fig:coda-roc}{{5.3}{21}{Safe-vs-fatal ROC curves on CODA (ViT-B/16, $K = 5$, seed $42$). EVT NLL achieves higher true-positive rates than KNN and Mahalanobis across most of the observed false-positive-rate range in this experiment, not only at the integrated AUROC. The dashed diagonal is the chance reference}{figure.5.3}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {5.2}{\ignorespaces CODA safe-vs-fatal AUROC. ViT-B/16 backbone, $K = 5$, $q = 0.90$, $n_{\text  {samples}} = 1{,}500$ posterior draws per factor. Polarity-aware variants use a 10-split stratified $70/30$ modal-polarity protocol on safe + fatal pool; seed std is across the five Factor Analysis seeds with full-set bootstrap 95\% CI on the seed-$42$ run. The five-seed AUROC stability is $\sigma = 0.001$, indicating that the directional signal is robust to the FA initialisation. ReAct rectification provides no gain (in fact, a $-0.014$ point movement within seed noise) on CODA, in direct contrast to OpenOOD (Chapter~\ref {ch:openood}) where ReAct is the dominant feature-transformation contribution.}}{22}{table.5.2}\protected@file@percent }
 \newlabel{tab:coda_hybrid}{{5.2}{22}{CODA safe-vs-fatal AUROC. ViT-B/16 backbone, $K = 5$, $q = 0.90$, $n_{\text {samples}} = 1{,}500$ posterior draws per factor. Polarity-aware variants use a 10-split stratified $70/30$ modal-polarity protocol on safe + fatal pool; seed std is across the five Factor Analysis seeds with full-set bootstrap 95\% CI on the seed-$42$ run. The five-seed AUROC stability is $\sigma = 0.001$, indicating that the directional signal is robust to the FA initialisation. ReAct rectification provides no gain (in fact, a $-0.014$ point movement within seed noise) on CODA, in direct contrast to OpenOOD (Chapter~\ref {ch:openood}) where ReAct is the dominant feature-transformation contribution}{table.5.2}{}}
 \@writefile{toc}{\contentsline {paragraph}{(i) Bayes polarity-aware delivers a $+0.21$ AUROC lift.}{22}{section*.26}\protected@file@percent }
@@ -183,13 +182,13 @@
 \newlabel{sec:coda-structure}{{5.4}{23}{CODA: per-factor structure}{section.5.4}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {5.5}Robustness}{23}{section.5.5}\protected@file@percent }
 \newlabel{sec:coda:robustness}{{5.5}{23}{Robustness}{section.5.5}{}}
-\@writefile{toc}{\contentsline {paragraph}{Factor stability.}{23}{section*.28}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{ID-size sensitivity.}{23}{section*.29}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {5.4}{\ignorespaces Factor 1 inspection on CODA (ViT-B/16, $K = 5$, seed $42$). \textbf  {Top row}: the eight safe-OOD frames with the lowest Factor 1 score (green border) --- dominated by very large engineered vehicles (construction trucks, industrial machines) moving in the ego-vehicle's direction. \textbf  {Bottom row}: the eight fatal-OOD frames with the highest Factor 1 score (red border) --- dominated by close-range animal apparitions appearing in the field of view with little preceding context. The factor activation is printed below each image. Read along this axis, Factor 1 separates ``out-of-the-blue animate apparition'' from ``large engineered vehicle in congruent traffic flow'': the former is a collision the planner cannot anticipate, the latter is operationally ordinary. The $4.9\times $ one-sided danger ratio reported in the body text is the quantitative shadow of this semantic distinction.}}{24}{figure.5.4}\protected@file@percent }
-\newlabel{fig:coda-factor}{{5.4}{24}{Factor 1 inspection on CODA (ViT-B/16, $K = 5$, seed $42$). \textbf {Top row}: the eight safe-OOD frames with the lowest Factor 1 score (green border) --- dominated by very large engineered vehicles (construction trucks, industrial machines) moving in the ego-vehicle's direction. \textbf {Bottom row}: the eight fatal-OOD frames with the highest Factor 1 score (red border) --- dominated by close-range animal apparitions appearing in the field of view with little preceding context. The factor activation is printed below each image. Read along this axis, Factor 1 separates ``out-of-the-blue animate apparition'' from ``large engineered vehicle in congruent traffic flow'': the former is a collision the planner cannot anticipate, the latter is operationally ordinary. The $4.9\times $ one-sided danger ratio reported in the body text is the quantitative shadow of this semantic distinction}{figure.5.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.4}{\ignorespaces Factor 1 inspection on CODA (ViT-B/16, $K = 5$, seed $42$). \textbf  {Top row}: the eight lowest-scoring safe-OOD frames, dominated by large engineered vehicles moving with traffic. \textbf  {Bottom row}: the eight highest-scoring fatal-OOD frames, dominated by close-range animal apparitions with little preceding context. Factor 1 therefore separates ``out-of-the-blue animate apparition'' from ``large engineered vehicle in congruent traffic flow''; the $4.9\times $ danger ratio is the quantitative shadow of this semantic distinction.}}{24}{figure.5.4}\protected@file@percent }
+\newlabel{fig:coda-factor}{{5.4}{24}{Factor 1 inspection on CODA (ViT-B/16, $K = 5$, seed $42$). \textbf {Top row}: the eight lowest-scoring safe-OOD frames, dominated by large engineered vehicles moving with traffic. \textbf {Bottom row}: the eight highest-scoring fatal-OOD frames, dominated by close-range animal apparitions with little preceding context. Factor 1 therefore separates ``out-of-the-blue animate apparition'' from ``large engineered vehicle in congruent traffic flow''; the $4.9\times $ danger ratio is the quantitative shadow of this semantic distinction}{figure.5.4}{}}
+\@writefile{toc}{\contentsline {paragraph}{Factor stability.}{24}{section*.28}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{ID-size sensitivity.}{24}{section*.29}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Backbone ablation.}{24}{section*.30}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {5.3}{\ignorespaces Polarity-aware EVT NLL (labelled safe/fatal calibration) vs.\ best ID-only post-hoc baseline on CODA across four backbones, five FA seeds with hierarchical bootstrap CIs. The two protocol classes differ ($\Delta $ is a lower bound on the directional contribution under protocol correction).}}{25}{table.5.3}\protected@file@percent }
-\newlabel{tab:backbone}{{5.3}{25}{Polarity-aware EVT NLL (labelled safe/fatal calibration) vs.\^^Mbest ID-only post-hoc baseline on CODA across four backbones, five FA seeds with hierarchical bootstrap CIs. The two protocol classes differ ($\Delta $ is a lower bound on the directional contribution under protocol correction)}{table.5.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {5.3}{\ignorespaces Polarity-aware EVT NLL (labelled safe/fatal calibration) vs.\ the best ID-only post-hoc baseline across four CODA backbones. CIs are hierarchical bootstraps over five FA seeds; $\Delta $ is a lower-bound directional contribution under protocol correction.}}{25}{table.5.3}\protected@file@percent }
+\newlabel{tab:backbone}{{5.3}{25}{Polarity-aware EVT NLL (labelled safe/fatal calibration) vs.\^^Mthe best ID-only post-hoc baseline across four CODA backbones. CIs are hierarchical bootstraps over five FA seeds; $\Delta $ is a lower-bound directional contribution under protocol correction}{table.5.3}{}}
 \citation{padoanrizzelli2025bayespot}
 \@writefile{toc}{\contentsline {chapter}{\numberline {6}Discussion}{26}{chapter.6}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
@@ -197,14 +196,9 @@
 \newlabel{ch:discussion}{{6}{26}{Discussion}{chapter.6}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {6.1}Limitations}{26}{section.6.1}\protected@file@percent }
 \citation{padoanrizzelli2025bayespot}
-\citation{caesar2020nuscenes}
 \@writefile{toc}{\contentsline {section}{\numberline {6.2}Future work}{27}{section.6.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{(F1) Risk-measure deployment.}{27}{section*.31}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{(F2) Driving-domain external validity.}{27}{section*.32}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{(F3) Bayesian-by-feature-transformation composition grid.}{27}{section*.33}\protected@file@percent }
+\citation{caesar2020nuscenes}
 \citation{siffer2017spot}
-\@writefile{toc}{\contentsline {paragraph}{(F4) Online adaptation.}{28}{section*.34}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{(F5) Operator-facing explanation interface.}{28}{section*.35}\protected@file@percent }
 \@writefile{toc}{\contentsline {chapter}{\numberline {7}Conclusion}{29}{chapter.7}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
@@ -252,7 +246,6 @@
 \newlabel{fig:backbone-danger}{{B.1}{35}{Per-backbone top-factor danger ratios (fatal-to-safe two-sided exceedance ratio per factor). The top danger factor is identical across all five FA seeds within each backbone}{figure.B.1}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {B.5}Finite-sample Hellinger trend (heuristic)}{35}{section.B.5}\protected@file@percent }
 \newlabel{app:bayes-impl}{{B.5}{35}{Finite-sample Hellinger trend (heuristic)}{section.B.5}{}}
-\citation{li2022coda,yang2022openood}
 \@writefile{lot}{\contentsline {table}{\numberline {B.6}{\ignorespaces Empirical Hellinger distance $H(\setbox \z@ \hbox {\mathsurround \z@ $\textstyle h$}\mathaccent "0362{h}, h_{\text  {true}})$ and posterior Monte Carlo standard errors on synthetic $\text  {GPD}(0.1, 1.0)$ excesses. Values are means over $20$ replicates per row. The Hellinger distance contracts at the expected $O(1/\sqrt  {n_{\text  {exc}}})$ rate. Full implementation and diagnostics are documented in the companion file \texttt  {code\_documentation/bayesian\_pot\_implementation.tex}.}}{36}{table.B.6}\protected@file@percent }
 \newlabel{tab:hellinger_trend}{{B.6}{36}{Empirical Hellinger distance $H(\widehat h, h_{\text {true}})$ and posterior Monte Carlo standard errors on synthetic $\text {GPD}(0.1, 1.0)$ excesses. Values are means over $20$ replicates per row. The Hellinger distance contracts at the expected $O(1/\sqrt {n_{\text {exc}}})$ rate. Full implementation and diagnostics are documented in the companion file \texttt {code\_documentation/bayesian\_pot\_implementation.tex}}{table.B.6}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {B.6}Data and code availability}{36}{section.B.6}\protected@file@percent }
@@ -263,9 +256,9 @@
 \newlabel{app:permutation}{{C}{37}{CODA severity split and permutation invariance}{appendix.C}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {C.1}Construction of the safe / fatal split}{37}{section.C.1}\protected@file@percent }
 \newlabel{sec:app:permutation:split}{{C.1}{37}{Construction of the safe / fatal split}{section.C.1}{}}
-\@writefile{toc}{\contentsline {paragraph}{ID (in-distribution).}{37}{section*.36}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Safe OOD.}{37}{section*.37}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Fatal OOD.}{37}{section*.38}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{ID (in-distribution).}{37}{section*.31}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Safe OOD.}{37}{section*.32}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Fatal OOD.}{37}{section*.33}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {C.2}Permutation invariance result}{38}{section.C.2}\protected@file@percent }
 \newlabel{sec:app:permutation:result}{{C.2}{38}{Permutation invariance result}{section.C.2}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {C.1}{\ignorespaces Permutation invariance for the Bayes polarity-aware variant on CODA ViT-B/16. The Bayes variant, owing to posterior averaging across $1{,}500$ MCMC samples per factor and the small ternary parameter space, gives a wide null distribution ($\sigma \approx 0.13$) in which the $3^5 = 243$ polarity combinations occasionally align by chance with the true safe / fatal direction; the observed $0.761$ exceeds the $97.5$th percentile of the permutation distribution and yields a one-sided $p = 0.024$ ($24$ of $1{,}000$ permutations matched or exceeded the observed value), significant at the $\alpha = 0.05$ level with $1/1000 = 0.001$ resolution.}}{38}{table.C.1}\protected@file@percent }
@@ -324,4 +317,4 @@
 \bibcite{yang2022openood}{{50}{2022}{{Yang et~al.}}{{Yang, Wang, Zou, Zhou, Ding, Peng, Wang, Chen, Li, Sun, Du, Zhou, Zhang, Hendrycks, Li, and Liu}}}
 \bibcite{yang2024survey}{{51}{2024}{{Yang et~al.}}{{Yang, Zhou, Li, and Liu}}}
 \bibcite{zhang2023openoodv15}{{52}{2024}{{Zhang et~al.}}{{Zhang, Yang, Wang, Wang, Lin, Zhang, Sun, Du, Zhou, Zhang, Li, Liu, and Chen}}}
-\gdef \@abspage@last{51}
+\gdef \@abspage@last{50}
