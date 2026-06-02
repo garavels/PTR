@@ -4,7 +4,7 @@
 \contentsline {section}{\numberline {1.2}Contributions}{2}{section.1.2}%
 \contentsline {paragraph}{(C1) A probabilistic tail risk scoring head.}{2}{section*.3}%
 \contentsline {paragraph}{(C2) Generic OOD validation on OpenOOD-v1.5.}{2}{section*.4}%
-\contentsline {paragraph}{(C3) Direction awareness as a structural property.}{3}{section*.5}%
+\contentsline {paragraph}{(C3) Direction awareness as a structural property.}{2}{section*.5}%
 \contentsline {paragraph}{(C4) Directional structure on safety-stratified OOD.}{3}{section*.6}%
 \contentsline {chapter}{\numberline {2}Related work}{4}{chapter.2}%
 \contentsline {section}{\numberline {2.1}Out-of-distribution detection}{4}{section.2.1}%
@@ -29,11 +29,11 @@
 \contentsline {paragraph}{Generalised Pareto tail.}{10}{section*.11}%
 \contentsline {section}{\numberline {3.2}Factor Analysis projection}{10}{section.3.2}%
 \contentsline {section}{\numberline {3.3}Per-factor Bayesian POT}{10}{section.3.3}%
-\contentsline {paragraph}{Likelihood.}{11}{section*.12}%
-\contentsline {paragraph}{Prior.}{11}{section*.13}%
-\contentsline {paragraph}{Posterior.}{11}{section*.14}%
-\contentsline {paragraph}{Sampler.}{11}{section*.15}%
-\contentsline {paragraph}{Two-sided fit.}{11}{section*.16}%
+\contentsline {paragraph}{Threshold and exceedances.}{10}{section*.12}%
+\contentsline {paragraph}{Likelihood.}{11}{section*.13}%
+\contentsline {paragraph}{Prior.}{11}{section*.14}%
+\contentsline {paragraph}{Posterior.}{11}{section*.15}%
+\contentsline {paragraph}{Computation and two-sided fitting.}{11}{section*.16}%
 \contentsline {section}{\numberline {3.4}Posterior predictive density and scoring}{12}{section.3.4}%
 \contentsline {paragraph}{Per-factor NLL.}{12}{section*.17}%
 \contentsline {paragraph}{Aggregate score and polarity.}{12}{section*.18}%
@@ -51,20 +51,19 @@
 \contentsline {section}{\numberline {4.2}$K$-sweep diagnostic}{16}{section.4.2}%
 \contentsline {section}{\numberline {4.3}Headline: ReAct + Bayes across three backbones}{17}{section.4.3}%
 \contentsline {chapter}{\numberline {5}CODA: directional tail risk on safety-stratified OOD}{18}{chapter.5}%
-\contentsline {section}{\numberline {5.1}CODA: dataset and severity split}{19}{section.5.1}%
+\contentsline {section}{\numberline {5.1}CODA: dataset and severity split}{18}{section.5.1}%
 \contentsline {section}{\numberline {5.2}CODA: main comparison}{19}{section.5.2}%
-\contentsline {section}{\numberline {5.3}Polarity-aware headline: direction vs magnitude}{20}{section.5.3}%
-\contentsline {paragraph}{(i) Bayes polarity-aware delivers a $+0.21$ AUROC lift.}{22}{section*.26}%
+\contentsline {section}{\numberline {5.3}Polarity-aware variant: direction vs magnitude}{21}{section.5.3}%
+\contentsline {paragraph}{(i) Bayes polarity-aware delivers a $+0.21$ AUROC lift.}{21}{section*.26}%
 \contentsline {paragraph}{(ii) Magnitude and direction are operationally orthogonal.}{22}{section*.27}%
-\contentsline {section}{\numberline {5.4}CODA: per-factor structure}{23}{section.5.4}%
+\contentsline {section}{\numberline {5.4}CODA: per-factor structure}{22}{section.5.4}%
 \contentsline {section}{\numberline {5.5}Robustness}{23}{section.5.5}%
-\contentsline {paragraph}{Factor stability.}{24}{section*.28}%
-\contentsline {paragraph}{ID-size sensitivity.}{24}{section*.29}%
-\contentsline {paragraph}{Backbone ablation.}{24}{section*.30}%
-\contentsline {chapter}{\numberline {6}Discussion}{26}{chapter.6}%
+\contentsline {paragraph}{ID-size sensitivity.}{24}{section*.28}%
+\contentsline {paragraph}{Backbone robustness.}{24}{section*.29}%
+\contentsline {chapter}{\numberline {6}Discussion and conclusion}{26}{chapter.6}%
 \contentsline {section}{\numberline {6.1}Limitations}{26}{section.6.1}%
 \contentsline {section}{\numberline {6.2}Future work}{27}{section.6.2}%
-\contentsline {chapter}{\numberline {7}Conclusion}{29}{chapter.7}%
+\contentsline {section}{\numberline {6.3}Conclusion}{29}{section.6.3}%
 \contentsline {chapter}{\numberline {A}OpenOOD supplementary results}{30}{appendix.A}%
 \contentsline {section}{\numberline {A.1}Per-split AUROC under the clean protocol}{30}{section.A.1}%
 \contentsline {section}{\numberline {A.2}Polarity transfer and the LOO variant}{30}{section.A.2}%
@@ -74,11 +73,10 @@
 \contentsline {section}{\numberline {B.2}Factor stability: full congruence matrix}{33}{section.B.2}%
 \contentsline {section}{\numberline {B.3}ID-size sensitivity: full table}{33}{section.B.3}%
 \contentsline {section}{\numberline {B.4}Backbone ablation: full tables and figures}{34}{section.B.4}%
-\contentsline {section}{\numberline {B.5}Finite-sample Hellinger trend (heuristic)}{35}{section.B.5}%
-\contentsline {section}{\numberline {B.6}Data and code availability}{36}{section.B.6}%
-\contentsline {chapter}{\numberline {C}CODA severity split and permutation invariance}{37}{appendix.C}%
-\contentsline {section}{\numberline {C.1}Construction of the safe / fatal split}{37}{section.C.1}%
-\contentsline {paragraph}{ID (in-distribution).}{37}{section*.31}%
-\contentsline {paragraph}{Safe OOD.}{37}{section*.32}%
-\contentsline {paragraph}{Fatal OOD.}{37}{section*.33}%
-\contentsline {section}{\numberline {C.2}Permutation invariance result}{38}{section.C.2}%
+\contentsline {section}{\numberline {B.5}Data and code availability}{35}{section.B.5}%
+\contentsline {chapter}{\numberline {C}CODA severity split and permutation invariance}{36}{appendix.C}%
+\contentsline {section}{\numberline {C.1}Construction of the safe / fatal split}{36}{section.C.1}%
+\contentsline {paragraph}{ID (in-distribution).}{36}{section*.30}%
+\contentsline {paragraph}{Safe OOD.}{36}{section*.31}%
+\contentsline {paragraph}{Fatal OOD.}{36}{section*.32}%
+\contentsline {section}{\numberline {C.2}Permutation invariance result}{37}{section.C.2}%
