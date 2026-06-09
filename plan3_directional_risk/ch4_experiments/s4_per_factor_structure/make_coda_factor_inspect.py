@@ -27,7 +27,7 @@ apply()
 CODA_DIR = REPO_ROOT / "data" / "coda"
 FACTOR_IDX = 1       # Factor 1 is the top danger axis for ViT-B/16
 N_IMAGES   = 8       # images per row
-DANGER_RATIO = 1.89  # from backbone ablation JSON
+DANGER_RATIO = 4.92  # one-sided Factor-1 danger ratio (ViT-B/16, K=5, seed 42)
 
 # ── load features + image paths ───────────────────────────────────────────────
 print("Loading CODA features and image paths...")
@@ -94,9 +94,9 @@ outer = gridspec.GridSpec(
 ax_title = fig.add_subplot(outer[0])
 ax_title.axis("off")
 title_str = (
-    r"Factor 1 --- Danger Ratio $1.89\times$ (ViT-B/16, $K=5$)"
+    rf"Factor 1 --- Danger Ratio ${DANGER_RATIO:.1f}\times$ (ViT-B/16, $K=5$)"
     if shutil.which("pdflatex") is not None else
-    "Factor 1 \u2014 Danger Ratio 1.89\u00d7  (ViT-B/16, K=5)"
+    f"Factor 1 \u2014 Danger Ratio {DANGER_RATIO:.1f}\u00d7  (ViT-B/16, K=5)"
 )
 ax_title.text(
     0.5, 0.5, title_str,

@@ -1,4 +1,4 @@
-\begin{thebibliography}{52}
+\begin{thebibliography}{53}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -66,7 +66,6 @@ D.~A. Clifton, S.~Hugueny, and L.~Tarassenko.
 \newblock Novelty detection with multivariate extreme value statistics.
 \newblock \emph{Journal of Signal Processing Systems}, 65:\penalty0 371--389,
   2011.
-\newblock Frequently cited under the 2014 Extending-GPD paper, PMC3963457.
 
 \bibitem[Coles(2001)]{coles2001extremes}
 S.~Coles.
@@ -225,7 +224,7 @@ S.~A. Padoan and S.~Rizzelli.
 S.~A. Padoan and S.~Rizzelli.
 \newblock Bayesian prediction of peaks over a threshold.
 \newblock \emph{Bayesian Analysis}, 2025.
-\newblock To appear (TBA).
+\newblock To appear.
 
 \bibitem[Pickands(1975)]{pickands1975}
 J.~I. Pickands.
@@ -285,6 +284,13 @@ Y.~Sun, Y.~Ming, X.~Zhu, and Y.~Li.
 M.~E. Tipping and C.~M. Bishop.
 \newblock Probabilistic principal component analysis.
 \newblock \emph{JRSS-B}, 61\penalty0 (3):\penalty0 611--622, 1999.
+
+\bibitem[Vehtari et~al.(2021)Vehtari, Gelman, Simpson, Carpenter, and
+  B\"urkner]{vehtari2021rhat}
+A.~Vehtari, A.~Gelman, D.~Simpson, B.~Carpenter, and P.-C. B\"urkner.
+\newblock Rank-normalization, folding, and localization: An improved
+  {$\widehat{R}$} for assessing convergence of {MCMC}.
+\newblock \emph{Bayesian Analysis}, 16\penalty0 (2):\penalty0 667--718, 2021.
 
 \bibitem[Vignotto and Engelke(2020)]{vignotto2020gpd}
 E.~Vignotto and S.~Engelke.

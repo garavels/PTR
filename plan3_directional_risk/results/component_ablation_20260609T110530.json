@@ -1,0 +1,63 @@
+{
+  "experiment": "component_ablation",
+  "timestamp": "20260609T110530",
+  "config": {
+    "n_factors": 5,
+    "seeds": [
+      42
+    ],
+    "n_splits": 10,
+    "tail_q": 0.9,
+    "n_samples": 300,
+    "n_burnin": 200,
+    "estimator": "mean test-portion AUROC over splits, then over seeds"
+  },
+  "metrics": {
+    "summary": {
+      "logit_raw768": {
+        "auroc_mean": 0.811289652666009,
+        "auroc_std": 0.0,
+        "per_seed": [
+          0.811289652666009
+        ]
+      },
+      "logit_pca5": {
+        "auroc_mean": 0.7925768247869904,
+        "auroc_std": 0.0,
+        "per_seed": [
+          0.7925768247869904
+        ]
+      },
+      "logit_fa5": {
+        "auroc_mean": 0.7929734235559478,
+        "auroc_std": 0.0,
+        "per_seed": [
+          0.7929734235559478
+        ]
+      },
+      "logit_fa1_top": {
+        "auroc_mean": 0.7352375842952658,
+        "auroc_std": 0.0,
+        "per_seed": [
+          0.7352375842952658
+        ]
+      },
+      "evt_polarity_mle": {
+        "auroc_mean": 0.7592296465511772,
+        "auroc_std": 0.0,
+        "per_seed": [
+          0.7592296465511772
+        ]
+      },
+      "evt_polarity_bayes": {
+        "auroc_mean": 0.763674725553652,
+        "auroc_std": 0.0,
+        "per_seed": [
+          0.763674725553652
+        ]
+      }
+    },
+    "fa5_minus_raw768": -0.018316229110061255,
+    "evt_bayes_minus_fa5": -0.029298698002295787
+  }
+}

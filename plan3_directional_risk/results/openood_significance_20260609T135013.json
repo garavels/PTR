@@ -1,0 +1,77 @@
+{
+  "experiment": "openood_significance",
+  "timestamp": "20260609T135013",
+  "config": {
+    "source": "phase0_openood_multiseed_20260513T201306",
+    "splits": [
+      "ssb_hard",
+      "ninco",
+      "inaturalist",
+      "textures",
+      "openimage_o"
+    ],
+    "test": "paired over 5 OOD splits; Bayes averaged over 3 FA seeds"
+  },
+  "metrics": {
+    "vit": {
+      "backbone": "ViT-B/16",
+      "energy_mean": 0.843850841018148,
+      "bayes_mean": 0.8047997070499244,
+      "delta": -0.039051133968223614,
+      "per_split_delta": {
+        "ssb_hard": -0.09849925616024191,
+        "ninco": -0.07192940850358776,
+        "inaturalist": 0.04951741962962952,
+        "textures": -0.08753307493540052,
+        "openimage_o": 0.013188650128482582
+      },
+      "ci95": [
+        -0.12127081648718442,
+        0.04316854855073719
+      ],
+      "paired_t_p": 0.2577011927098257,
+      "wilcoxon_p": 0.3125,
+      "significant_at_0.05": false
+    },
+    "r50": {
+      "backbone": "ResNet-50",
+      "energy_mean": 0.8323049601040028,
+      "bayes_mean": 0.845625065787576,
+      "delta": 0.01332010568357318,
+      "per_split_delta": {
+        "ssb_hard": -0.022815104988662127,
+        "ninco": -0.04394945600473754,
+        "inaturalist": 0.08188502111111118,
+        "textures": -0.011860896497272733,
+        "openimage_o": 0.06334096479742712
+      },
+      "ci95": [
+        -0.05587655169944959,
+        0.08251676306659596
+      ],
+      "paired_t_p": 0.6213505008273471,
+      "wilcoxon_p": 0.8125,
+      "significant_at_0.05": false
+    },
+    "convnext": {
+      "backbone": "ConvNeXt-B",
+      "energy_mean": 0.85161175358358,
+      "bayes_mean": 0.8716575899400653,
+      "delta": 0.02004583635648538,
+      "per_split_delta": {
+        "ssb_hard": -0.018403631519274377,
+        "ninco": -0.032323983670692336,
+        "inaturalist": 0.059900947037036856,
+        "textures": 0.03189946023542922,
+        "openimage_o": 0.059156389699927536
+      },
+      "ci95": [
+        -0.03364638131749539,
+        0.07373805403046615
+      ],
+      "paired_t_p": 0.35848292590233644,
+      "wilcoxon_p": 0.4375,
+      "significant_at_0.05": false
+    }
+  }
+}

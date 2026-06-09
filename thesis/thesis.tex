@@ -81,22 +81,23 @@ process and continues to do so every day.
 \chapter*{Abstract}
 
 Out-of-distribution detection assigns a scalar anomaly score to an input. This
-work argues that this is insufficient for embodied AI: two inputs can be
+thesis argues that scalar scoring is insufficient for embodied AI: two inputs can be
 equally unusual while having very different safety implications. We introduce a
-Bayesian Peaks-Over-Threshold scoring head for deep feature representations.
+Bayesian peaks-over-threshold scoring head for deep feature representations.
 In-distribution features are projected onto latent factors using Factor
 Analysis, and upper and lower tail deviations are modelled with Bayesian
 Generalised Pareto distributions.
 
 On OpenOOD-v1.5 ImageNet-1K, the method combined with ReAct is competitive with
-ReAct+Energy across three backbones. On a severity-stratified version of CODA,
-the scorer achieves $0.672$ AUROC for safe-vs-fatal OOD detection, compared with
-$0.542$ for Mahalanobis and $0.557$ for ReAct+Energy.
+ReAct+Energy across three backbones. On a severity-stratified version of CODA
+that separates safe outliers (unusual but harmless) from fatal ones (physically
+dangerous road obstacles), the scorer achieves $0.672$ AUROC for safe-versus-fatal
+detection, compared with $0.542$ for Mahalanobis and $0.557$ for ReAct+Energy.
 
-The results suggest a new direction in OOD detection for safety-critical systems
-is needed. One should not only ask how anomalous an input is, but also in which
-feature-space direction it is anomalous. This probabilistic tail risk approach
-provides a foundation for studying this question.
+The results suggest that OOD detection for safety-critical systems should
+consider not only the magnitude of an anomaly, but also its direction in
+feature space. This probabilistic tail risk approach provides a foundation
+for studying this question.
 \tableofcontents
 
 \mainmatter
@@ -113,8 +114,8 @@ Amodei et~al.~\cite{amodei2016concrete}, who list robustness to distributional
 shift among the concrete problems in AI safety and identify the
 ``silent and unpredictable bad decision'' failure mode that a downstream
 planner needs the perception stack to flag. A detector that flags inputs
-unlike anything seen in training is the primitive
-that a safe planner uses to decide when to slow down, hand over, or ignore
+unlike anything seen in training is the basic signal
+a safe planner uses to decide when to slow down, hand over, or ignore
 the anomaly.
 
 %------------------------------------------------------------------------------
@@ -129,11 +130,11 @@ KNN~\cite{sun2022knn}, ReAct~\cite{sun2021react}, and ASH~\cite{djurisic2023ash}
 $f \colon \mathcal{X} \to \mathbb{R}$ that returns a real-valued magnitude
 whose rank correlates empirically with the ID-vs-OOD label. None return a
 calibrated predictive density on the test input's features, admit predictive
-intervals with a stated coverage guarantee, or quantify uncertainty in their
+intervals with a stated asymptotic coverage level, or quantify uncertainty in their
 internal parameters. The underlying mathematical object, a magnitude with
 no inherent probabilistic semantics, is a poor fit for safety-critical
-deployment, which depends on coverage guarantees, calibrated uncertainty, and
-quantile-level risk statements.
+deployment, which benefits from asymptotic coverage statements, calibrated uncertainty, and
+quantile-level risk summaries.
 
 A second and orthogonal gap concerns the \emph{direction} of deviation.
 Scalar magnitude scorers conflate ``how anomalous'' with ``what kind of
@@ -147,14 +148,14 @@ symmetrically, which discards directional information before the scalar is
 computed. 
 A household robot operating inside a church or museum may be far from its training distribution, yet the situation is mainly benign novelty. 
 The same robot entering a burning room is also out of distribution, but the appropriate response is qualitatively different.
-Therefore the main limitation is that we are not considering all the operational meaning attached to an unfamiliar situation.
+The main limitation is therefore that standard scalar scorers ignore part of the operational meaning of an unfamiliar situation.
 
 
 This thesis addresses these two limitations by introducing a
-\emph{Bayesian Peaks-Over-Threshold scoring head} on a per-factor
+\emph{Bayesian peaks-over-threshold scoring head} on a per-factor
 decomposition of backbone features. The feature vector is projected onto
-$K$ latent factors via probabilistic Factor Analysis. For each factor
-independently, a Generalised Pareto Distribution is fit by Bayesian
+$K$ latent factors via probabilistic Factor Analysis (FA). For each factor
+independently, a Generalised Pareto Distribution is fitted by Bayesian
 inference on the upper and lower tails of the in-distribution factor scores,
 yielding a full posterior over the tail-shape and scale
 parameters~\citep{padoanrizzelli2025bayespot}. Finally,  the per-factor
@@ -168,12 +169,12 @@ probabilistic tail uncertainty and the direction of the feature-space deviation.
 
 \paragraph{(C1) A probabilistic tail risk scoring head.}
 A per-factor Bayesian POT scoring head for OOD detection on deep
-features, exposing a posterior-predictive tail density, asymptotic-coverage
-predictive intervals in Hellinger distance, posterior uncertainty on
-tail-shape parameters, and consistent recovery of VaR and ES
-(Chapter~\ref{ch:methodology}). To the best of our knowledge, this is the
-first application of per-factor Bayesian POT modelling to OOD scoring on
-deep feature representations.
+features, exposing a posterior-predictive tail density that is consistent
+in Hellinger distance, predictive intervals with asymptotic coverage,
+posterior uncertainty on tail-shape parameters, and consistent recovery
+of VaR and ES (Chapter~\ref{ch:methodology}). To the best of our
+knowledge, this is among the first applications of per-factor Bayesian POT
+modelling to OOD scoring on deep feature representations.
 
 \paragraph{(C2) Generic OOD validation on OpenOOD-v1.5.}
 Under the clean OpenOOD-v1.5 evaluation protocol, the method composed with
@@ -183,21 +184,26 @@ ConvNeXt-B, $-0.039$ on ViT-B/16 (Chapter~\ref{ch:openood}).
 
 \paragraph{(C3) Direction awareness as a structural property.}
 The per-factor decomposition combined with per-tail-side posteriors is
-direction-aware at the type level: the same input that yields Mahalanobis
+direction-aware by construction: the same input that yields Mahalanobis
 distance $d$ receives different per-factor NLL contributions depending on
 which directions the deviation occupies. Every scalar baseline studied is
-direction-equivariant by construction and does not, in its standard
+direction-insensitive in this sense and does not, in its standard
 form, express this property.
 
 \paragraph{(C4) Directional structure on safety-stratified OOD.}
 On a driver-relevant severity stratification of the CODA corpus
-($548$ ID, $3{,}088$ safe-OOD, $1{,}248$ fatal-OOD), the polarity-aware
-scoring head delivers a $+0.21$ AUROC lift on safe-vs-fatal over the
-strongest scalar baseline, supported by a permutation check (one-sided
-$p = 0.024$). Composing
-ReAct with the directional scorer gives no further gain on CODA:
-direction and magnitude are operationally orthogonal failure modes
-(Chapter~\ref{ch:coda}).
+($548$ ID, $3{,}088$ safe-OOD, $1{,}248$ fatal-OOD), the label-free
+scoring head separates safe from fatal OOD at $0.672$ AUROC, ahead of the
+strongest post-hoc scalar baseline ($0.610$) under the same ID-only
+protocol; a permutation check supports that this reflects structural
+signal rather than an artefact of the split rule (one-sided $p = 0.024$).
+A polarity-aware variant that additionally calibrates per-factor tail
+sides on labelled safe/fatal data reaches $0.763$ AUROC; because this
+variant consumes OOD labels at calibration time, it is not directly
+comparable to the ID-only baselines and is reported separately
+(Chapter~\ref{ch:coda}). Composing ReAct with the directional scorer
+gives no further gain on CODA, indicating that direction and magnitude
+behave as orthogonal failure modes.
 
 %==============================================================================
 \chapter{Related work}
@@ -219,7 +225,7 @@ thresholding $\max_c p(y=c\mid x)$ as a training-free detector. MSP remains the
 default point of comparison for every post-hoc method a decade later.
 
 ODIN~\cite{liang2018odin} improved MSP by pairing temperature scaling
-with a small input perturbation along the gradient of the peak logit,
+with a small input perturbation along the gradient of the temperature-scaled softmax score,
 exploiting the observation that these two steps widen the softmax gap between
 ID and OOD at no extra training cost. Lee et~al.~\cite{lee2018mahalanobis}
 reframed the problem in feature space: they fit class-conditional Gaussians
@@ -253,8 +259,8 @@ tight covariance.
 ViM~\cite{wang2022vim} is the feature-space method closest in spirit to the
 present work: it constructs a virtual logit from the residual of the test
 feature against the principal subspace of the ID training features, arguing
-that the \emph{null-space} carries OOD evidence that pure logit- or pure
-feature-based scorers miss. ASH~\cite{djurisic2023ash} shapes the activation
+that the \emph{null-space} carries OOD evidence that purely logit-based or
+purely feature-based scorers miss. ASH~\cite{djurisic2023ash} shapes the activation
 vector at inference by zeroing a top fraction of entries and rescaling the
 rest, producing state-of-the-art ImageNet OOD at essentially zero compute
 overhead. Hendrycks et~al.~\cite{hendrycks2022scaling} showed in a
@@ -284,14 +290,14 @@ Exposure~\cite{hendrycks2019oe} shapes the softmax using auxiliary outlier
 data during training.
 
 Open-set recognition~\cite{scheirer2013openset,bendale2016openmax} predates
-OOD detection as such and provides the conceptual framing for handling
+OOD detection in its modern form and provides the conceptual framing for handling
 unknown classes at test time. OpenMax~\cite{bendale2016openmax} introduced
 the insight that the \emph{tail} of the class-conditional distance
 distribution is the natural statistic for rejection, fitting Weibull tails to
 per-class mean-activation distances. The Extreme Value
 Machine~\cite{rudd2017evm} generalises this construction into a classifier
-that fits per-class Weibull tails over pairwise sample distances --- the
-first mass-produced link between OOD detection and formal Extreme Value
+that fits per-class Weibull tails over pairwise sample distances --- an
+early systematic link between OOD detection and formal Extreme Value
 Theory.
 
 %------------------------------------------------------------------------------
@@ -302,12 +308,12 @@ Theory.
 \subsection{Classical foundations}
 
 The Fisher--Tippett--Gnedenko theorem classifies the possible non-degenerate
-limits of the maximum of iid samples. The Pickands--Balkema--de~Haan
+limits of the maximum of i.i.d.\ samples. The Pickands--Balkema--de~Haan
 theorem~\cite{pickands1975,balkemadehaan1974} states that the conditional
 distribution of exceedances above a sufficiently high threshold converges to
 a Generalised Pareto Distribution (GPD) regardless of the parent
-distribution, under mild regularity conditions. The Peaks-Over-Threshold
-(POT) methodology, canonised in Coles' textbook~\cite{coles2001extremes},
+distribution, under mild regularity conditions. The peaks-over-threshold
+(POT) methodology, formalised in Coles' textbook~\cite{coles2001extremes},
 operationalises this result: pick a threshold, fit a GPD with shape $\xi$
 and scale $\sigma$ to the exceedances, and use the fitted tail for inference
 on rare-event probabilities.
@@ -340,8 +346,8 @@ Mahalanobis distances under heterogeneous tail behaviour, addressing
 density-model novelty detection in high-dimensional spaces. Vignotto and
 Engelke~\cite{vignotto2020gpd} later propose a distance-based GPD/GEV
 classifier that fits a univariate GPD to a single derived score statistic
-for anomaly detection. These papers establish the GPD as a tail-fitting
-primitive on neural features, but neither fits the GPD \emph{per axis} of
+for anomaly detection. These papers establish the GPD as a basic
+tail-fitting tool on neural features, but neither fits the GPD \emph{per axis} of
 a latent decomposition.
 
 %------------------------------------------------------------------------------
@@ -350,9 +356,11 @@ a latent decomposition.
 %------------------------------------------------------------------------------
 
 CODA~\cite{li2022coda} is the real-world corner-case dataset used in this
-thesis. It curates $1{,}500$ driving scenes with 30+ novel object categories.
+thesis. It collects real driving scenes spanning 30+ novel object categories;
+the experiments here use the $4{,}884$ annotated frames stratified by severity
+in Chapter~\ref{ch:coda}.
 CODA itself ships object-category labels, not severity tiers; the
-\emph{safe-but-unusual} vs \emph{physically dangerous} split that the
+\emph{safe-but-unusual} versus \emph{physically dangerous} split that the
 experiments in Chapter~\ref{ch:coda} rely on is thesis-authored, derived
 by mapping CODA category IDs to an operational severity criterion (vehicle
 contact at urban speed causing structural damage or injury). Other modern
@@ -383,7 +391,7 @@ single scalar, sharing the direction-blind limitation of standard detectors.
 
 \subsection{Factor Analysis as a decomposition}
 
-The probabilistic formulation of Factor Analysis used here follows the
+The probabilistic formulation of FA used here follows the
 modern treatment in Tipping and Bishop~\cite{tipping1999ppca} and
 Bishop~\cite{bishop2006prml}, which view FA as a Gaussian latent-variable
 model that decomposes a random vector into a low-rank combination of
@@ -398,7 +406,7 @@ strongly heteroscedastic per-coordinate variance.
 \label{sec:lit:dir}
 %------------------------------------------------------------------------------
 
-Uncertainty methods estimate the unreliability of a prediction. Kendall and Gal~\cite{kendallgal2017uncertainty} established the canonical
+Uncertainty methods estimate how reliable a prediction is. Kendall and Gal~\cite{kendallgal2017uncertainty} established the canonical
 decomposition of predictive uncertainty into aleatoric and epistemic
 components. Their framework asks \emph{how confident the model is}, not
 \emph{in which direction the input is unusual}. Deep
@@ -432,7 +440,7 @@ planner, but its output is a scalar.
 %==============================================================================
 
 This chapter develops the probabilistic tail risk scoring head: setup and
-assumptions (\S\ref{sec:method:setup}), Factor Analysis projection
+assumptions (\S\ref{sec:method:setup}), FA projection
 (\S\ref{sec:method:fa}), per-factor Bayesian POT fit
 (\S\ref{sec:method:bayes-pot}), posterior-predictive scoring
 (\S\ref{sec:method:score}), the four probabilistic claims
@@ -449,8 +457,8 @@ vectors produced by a frozen backbone: the $\texttt{CLS}$-token of a
 vision transformer, the global average pool of a convolutional network, or
 the projection head of a contrastive model. The scorer must accept a test
 input $x_{n+1}$ and return a real-valued anomaly score whose magnitude
-correlates with the probability that $x_{n+1}$ lies outside the support of
-the distribution that produced $X_1, \dots, X_n$.
+correlates with the probability or evidence that $x_{n+1}$ is out of
+distribution relative to the distribution that produced $X_1, \dots, X_n$.
 
 Two structural assumptions underpin the method.
 
@@ -458,10 +466,11 @@ Two structural assumptions underpin the method.
 The feature space admits a low-rank decomposition of the form
 $X = W z + \varepsilon$, where $z \in \mathbb{R}^K$ is a latent
 factor vector and $\varepsilon \in \mathbb{R}^D$ is a per-feature noise term
-with diagonal covariance $\Psi$. This is the probabilistic Factor Analysis
+with diagonal covariance $\Psi$. This is the probabilistic FA
 generative model of Tipping and Bishop~\cite{tipping1999ppca} and
-Bishop~\cite{bishop2006prml}, and is strictly weaker than the orthogonality
-assumption of PCA: only the \emph{shared} covariance is modelled by the
+Bishop~\cite{bishop2006prml}. It differs from PCA in its noise model: PCA
+assumes isotropic residual variance, whereas FA fits a separate
+variance per feature, so only the \emph{shared} covariance is modelled by the
 low-rank factor loading matrix $W \in \mathbb{R}^{D \times K}$, with the
 remaining per-dimension variance absorbed into $\Psi$. The number of factors
 $K$ is treated as a hyperparameter and ablated in
@@ -474,32 +483,36 @@ asymptotically by the Pickands--Balkema--de Haan theorem
 (\cite{pickands1975, balkemadehaan1974}; see also
 \cite{coles2001extremes, dehaanferreira2006evtbook}). The GPD is fitted only to threshold exceedances, 
 so no parametric model is required for the distribution body.
- This is well suited to deep features: 
-their bulk distribution may be complex,
- but OOD evidence often appears in the tails.
+This motivates its use for deep features, whose bulk distribution may be
+complex while OOD evidence concentrates in the tails; the adequacy of the
+per-factor tail fit on CODA is checked empirically in
+Appendix~\ref{app:diagnostics}.
 %------------------------------------------------------------------------------
 \section{Factor Analysis projection}
 \label{sec:method:fa} 
 %------------------------------------------------------------------------------
 
-The Factor Analysis projection serves two purposes in this work. First, it
+The FA projection serves two purposes in this work. First, it
 reduces the dimensionality of the scoring problem from $D$ (typically
 $768$--$2048$) to $K$ (between $5$ and $400$), which is the regime where
 per-axis tail modelling is statistically tractable. Second, and more
 importantly, it exposes the directional structure of the feature space:
 each factor $z_k$ is a linear projection that captures one coherent mode of
 shared variation, and per-factor tail modelling preserves which direction
-of the feature space a test input deviates along. This is a property no
-isotropic scalar scorer (Mahalanobis, KNN distance, Energy) can express.
+of the feature space a test input deviates along. The standard scalar
+scorers considered here (Mahalanobis, KNN distance, Energy) do not express
+this property.
 
-We fit Factor Analysis by Expectation-Maximisation on the ID feature set,
+We fit FA by Expectation-Maximisation on the ID feature set,
 obtaining maximum-likelihood estimates of the loading matrix $\hat W$ and
 noise covariance $\hat\Psi$. At test time, factor scores are computed as
 the posterior mean
 \[
 \hat z = \mathbb{E}[z \mid x] = \hat W^\top (\hat W \hat W^\top + \hat\Psi)^{-1} (x - \hat\mu),
 \]
-where $\hat\mu$ is the empirical mean of the ID features. This places factor
+where $\hat\mu$ is the empirical mean of the ID features. By the Woodbury
+identity this equals the standard form $M^{-1} \hat W^\top \hat\Psi^{-1}
+(x - \hat\mu)$ with $M = \mathbb{I} + \hat W^\top \hat\Psi^{-1} \hat W$. This places factor
 scores on a comparable scale across factors (approximately unit variance
 under the prior $z \sim \mathcal{N}(0, I)$), which makes the per-factor
 threshold quantile $q = 0.90$ meaningful without per-factor renormalisation.
@@ -529,7 +542,7 @@ h_\theta(y) = \tfrac{1}{\sigma} \left(1 + \xi \, y/\sigma \right)^{-1/\xi - 1},
 with $S_\theta = (0, \infty)$ for $\xi \ge 0$ and
 $S_\theta = (0, -\sigma/\xi)$ for $\xi < 0$. The shape parameter
 $\xi$ controls tail decay: $\xi > 0$ gives a heavy-tailed Fréchet
-regime, $\xi = 0$ corresponds to exponential decay (Gumbel),
+regime, $\xi = 0$ corresponds to the limiting case of exponential decay (Gumbel),
 $\xi < 0$ gives a bounded-tail Weibull regime. The scale parameter
 $\sigma > 0$ sets the typical magnitude of excesses.
 
@@ -544,12 +557,12 @@ with $\pi_{\text{sh}}$ uniform on $(-1/2, \infty)$ and
 $\pi_{\text{sc}}(\sigma) \propto 1/\sigma$ (a Jeffreys-style improper prior
 that is uniform on $\log \sigma$). This belongs to the non-informative
 class characterised in Padoan and Rizzelli~\cite{padoanrizzelli2025bayespot}
-Condition~3, under which the posterior is proper for $k \ge 2$ excesses and
+Condition~3, under which the posterior is proper for $n_{\text{exc}} \ge 2$ excesses and
 satisfies the consistency results referenced below.
 
 \paragraph{Posterior.}
-By Bayes' rule, the posterior over $\theta$ given the top-$k$ ordered
-excesses $Y_{k,1}, \dots, Y_{k,n_{\text{exc}}}$ is
+By Bayes' rule, the posterior over $\theta$ given the ordered
+exceedances $Y_{k,1}, \dots, Y_{k,n_{\text{exc}}}$ is
 \[
 \Pi_n(B \mid Y_{k,1:n_{\text{exc}}}) =
 \frac{\int_B \prod_{i=1}^{n_{\text{exc}}} h_\theta(Y_{k,i}) \, \pi(\theta) \, d\theta}
@@ -558,16 +571,12 @@ excesses $Y_{k,1}, \dots, Y_{k,n_{\text{exc}}}$ is
 
 \paragraph{Computation and two-sided fitting.}
 The posterior is not available in closed form, so it is approximated by
-MCMC.\footnote{Concretely, an adaptive random-walk Metropolis sampler with
-proposal scale tuned to the Roberts--Rosenthal optimal acceptance rate of
-$0.234$~\cite{roberts2001mcmc}; burn-in is $750$--$1000$ iterations and
-post-burn-in retention is $1500$--$2000$ draws per factor, with a single
-chain completing in $30$--$50$~ms at the $\approx 55$ excesses per factor
-seen at $q = 0.90$ on CODA. Mixing is checked through acceptance rates in
-$[0.20, 0.30]$ and posterior standard deviations consistent with the
-Bernstein--von~Mises rates of Padoan and
-Rizzelli~\cite{padoanrizzelli2024bvm} (see also Dombry et
-al.~\cite{dombry2023bayespot}).} For numerical stability we sample in the
+MCMC.\footnote{An adaptive random-walk Metropolis sampler with proposal
+scale tuned to the Roberts--Rosenthal optimal acceptance rate of
+$0.234$~\cite{roberts2001mcmc}; $1{,}000$ burn-in and $1{,}500$--$2{,}000$
+retained draws per factor. Acceptance rates, split-$\widehat R$, effective
+sample sizes, and per-factor threshold diagnostics are reported in
+Appendix~\ref{app:diagnostics}.} For numerical stability we sample in the
 coordinates $(\xi, \log \sigma)$, which automatically enforces the
 constraint $\sigma > 0$. Each chain is initialised at the GPD
 maximum-likelihood estimate when this estimate is finite, with a
@@ -614,7 +623,7 @@ density weighted by the exceedance rate:
 \end{cases}
 \]
 where $\widehat S_{\text{ECDF}, k}$ is the empirical complementary CDF of
-the ID factor scores.The GPD component is used only for exceedances above the POT threshold, while 
+the ID factor scores. The GPD component is used only for exceedances above the POT threshold, while 
 observations in the distribution body are scored by this empirical fallback instead. 
 This avoids applying the tail model outside its intended range 
 and gives typical samples a finite, non-extreme contribution to the aggregate score.
@@ -623,7 +632,11 @@ The total anomaly score is the sum of per-factor contributions:
 \[
 s(x) = \sum_{k=1}^{K} \mathrm{NLL}_k(z_k).
 \]
-Three variants of this aggregation are studied:
+Each $\mathrm{NLL}_k$ is a negative log-likelihood under the ID tail model, so
+a larger per-factor contribution corresponds to lower ID likelihood on that
+factor. The aggregate is therefore monotone in anomalousness: a higher $s(x)$
+always means a more anomalous input, which fixes the score orientation used in
+every ROC computation below. Three variants of this aggregation are studied:
 
 \begin{itemize}
 \item \textbf{Polarity-free (one-sided).} Each factor contributes its
@@ -655,7 +668,20 @@ baselines cannot.
 
 The Bayesian POT construction yields four classes of outputs that scalar
 post-hoc scorers (Mahalanobis, KNN, Energy, MaxLogit, ReAct, ASH, ViM,
-KL-Matching, RMD) cannot match.
+KL-Matching, RMD) do not provide in their standard form.
+
+Throughout this section the random variable is the per-factor in-distribution
+score $z_k$, a scalar projection of the backbone feature onto factor $k$. The
+tail quantities defined below --- predictive intervals, Value-at-Risk (VaR),
+and Expected Shortfall (ES) --- are statements about the upper-tail quantiles
+of the in-distribution factor-score distribution, that is, about how extreme an
+activation on factor $k$ is relative to the ID population. They are not
+probabilities of a downstream operational failure. Where coverage, VaR, or ES
+are invoked, they are asymptotic statistical statements under the regularity
+conditions of Padoan and Rizzelli~\cite{padoanrizzelli2025bayespot}, and do not
+by themselves constitute guarantees about real-world driving risk, which
+additionally depends on the downstream planner and on the validity of the
+FA and GPD models.
 
 \paragraph{(C1) Posterior-predictive tail density.}
 For each factor $k$, the posterior predictive $\widehat h_k(y)$ is a
@@ -685,7 +711,7 @@ distributions over $(\xi, \sigma)$, summarised by posterior means and
 standard deviations $(\sigma_\xi, \sigma_\sigma)$ per factor. On
 CODA ViT-B/16 with $K = 5$ and $n_{\text{exc}} \approx 55$ per factor, we
 measure $\sigma_\xi \in [0.12, 0.20]$. This uncertainty is the
-mathematical object that drives the coverage guarantee (C2) and the
+mathematical object that drives the asymptotic coverage statement (C2) and the
 risk-measure consistency (C4).
 
 \paragraph{(C4) Risk-measure recovery.}
@@ -700,7 +726,8 @@ $Q(\tau_E)$. Specifically,
 recovers $Q(\tau_E)$ with the rate stated in Proposition~3.6. Proposition~3.7
 of the same paper establishes that the posterior-predictive mean over the
 tail recovers Expected Shortfall consistently for $\xi < 1$. These
-quantities are not derivable from any scalar baseline: a Mahalanobis
+quantities are not directly available from the uncalibrated scalar
+baselines considered here: a Mahalanobis
 distance of $3.2$ has no quantile interpretation, and an Energy score
 of $5.3$ does not correspond to a tail-probability level.
 
@@ -709,8 +736,8 @@ of $5.3$ does not correspond to a tail-probability level.
 \label{sec:method:direction}
 %------------------------------------------------------------------------------
 
-Mahalanobis, Energy, ReAct + Energy, KNN, and ViM are direction-equivariant
-norms: they combine per-dimension evidence symmetrically and assign two
+Mahalanobis, Energy, ReAct + Energy, KNN, and ViM are direction-insensitive
+scalar summaries: they combine per-dimension evidence symmetrically and assign two
 test points equidistant from $\mu$ the same score. The per-factor Bayesian
 POT score is direction-aware by construction: the aggregate
 $s(x) = \sum_k \mathrm{NLL}_k(z_k)$ is a sum of direction-specific terms,
@@ -729,8 +756,8 @@ Chapter~\ref{ch:coda} provides the empirical test on a benchmark that does.
 This chapter evaluates the Bayesian POT scoring head on OpenOOD-v1.5
 ImageNet-1K~\cite{yang2022openood, zhang2023openoodv15} under a clean
 $\mathcal{D}^{\text{val}}_{\text{OOD}}$-only polarity protocol. The
-headline finding is competitive parity with ReAct + Energy, with
-conv backbones gaining over the baseline and ViT-B/16 slightly below.
+headline finding is near parity with ReAct + Energy, with
+convolutional backbones gaining over the baseline and ViT-B/16 slightly below.
 
 %------------------------------------------------------------------------------
 \section{Three protocol classes}
@@ -754,7 +781,9 @@ held-out ImageNet images). This protocol class is comparable to the
 canonical ReAct~\cite{sun2021react}, ASH~\cite{djurisic2023ash}, and
 ODIN~\cite{liang2018odin}, all of which tune one hyperparameter on the
 OpenOOD-designated $\mathcal{D}^{\text{val}}_{\text{OOD}}$. Our variant
-tunes $K$ ternary parameters by the same protocol class. The selected
+tunes $K$ ternary parameters by the same protocol class, which uses more
+calibration capacity than a single scalar hyperparameter --- a caveat on the
+equivalence of the two protocols. The selected
 polarity is then applied to score every test split. $\mathcal{D}^{\text{test}}_{\text{OOD}}$
 is never touched at calibration time. This is the headline variant for the
 OpenOOD comparison.
@@ -766,7 +795,7 @@ cross-distribution transfer test: any AUROC recovered reflects only
 structure shared across OOD distributions. 
 
 %------------------------------------------------------------------------------
-\section{$K$-sweep diagnostic}
+\section{Sensitivity to the number of factors $K$}
 \label{sec:openood:ksweep}
 %------------------------------------------------------------------------------
 
@@ -783,7 +812,8 @@ The choice of $K$ for the headline must trade two competing pressures.
 The polarity-free EVT NLL prefers the largest stable $K$ (peaks at
 $K = 400$), but the Bayes-augmented variant fits a posterior per
 factor and is sensitive to any factor whose tail sample is degenerate:
-a single GPD failure on a single backbone propagates into the
+a factor whose fit fails (too few exceedances for the MLE to converge) is
+dropped from the sum, so a single failed fit on one backbone changes the
 aggregated score. At $K = 400$ this failure mode appears on
 ConvNeXt-B, the backbone with the most concentrated feature
 distribution and therefore the thinnest per-factor tails. At
@@ -795,7 +825,7 @@ backbones.
 
 \begin{figure}[!htbp]
     \centering
-    \includegraphics[width=0.85\textwidth]{../plan3_directional_risk/figures/openood_k_sweep_overlay.pdf}
+    \includegraphics[width=\textwidth]{../plan3_directional_risk/figures/openood_k_sweep_overlay.pdf}
     \caption{Polarity-free EVT NLL AUROC vs.\ FA factor budget $K$
     across the five OpenOOD splits, ViT-B/16. Mahalanobis reference dotted.}
     \label{fig:openood_ksweep}
@@ -818,7 +848,7 @@ with cached pre-extracted features: \texttt{vit\_base\_patch16\_224}
 ($768$-D), \texttt{resnet50.a1\_in1k} ($2048$-D), and
 \texttt{convnext\_base.fb\_in1k} ($1024$-D). ReAct rectification~\cite{sun2021react} clips
 per-coordinate activations at the $90$th percentile of the ID features
-and is applied identically under both scoring rules: both methods consume
+and is applied identically under both scoring rules: both methods use
 the same rectified features at the same threshold, so the comparison in
 Table~\ref{tab:openood_groups} isolates the contribution of the scoring
 head.
@@ -826,9 +856,9 @@ head.
 Table~\ref{tab:openood_groups} reports the headline AUROC comparison
 between ReAct + Bayesian POT scoring (under the
 $\mathcal{D}^{\text{val}}_{\text{OOD}}$ polarity protocol) and ReAct +
-Energy. On conv backbones (ResNet-50, ConvNeXt-B) the Bayesian scoring
+Energy. On convolutional backbones (ResNet-50, ConvNeXt-B) the Bayesian scoring
 head improves over ReAct + Energy by $+0.013$ and $+0.020$ mean AUROC, while
-on ViT-B/16 it sits $-0.039$ below the baseline. The per-split AUROC
+on ViT-B/16 it is $0.039$ lower than the baseline. The per-split AUROC
 breakdown is in Appendix~\ref{app:openood_persplit}.
 
 \begin{table}[!htbp]
@@ -843,7 +873,7 @@ Backbone & Method & Near-OOD & Far-OOD & Mean & $\Delta$ \\
   & ReAct + Bayes (D\_val pol) & $0.690_{\pm.007}$ & $0.881_{\pm.010}$ & $0.805$ & $\mathbf{-0.039}$ \\
 \midrule
 \multirow{2}{*}{ResNet-50}
-  & ReAct + Energy             & $0.777$ & $0.869$ & $0.823$ & --- \\
+  & ReAct + Energy             & $0.777$ & $0.869$ & $0.832$ & --- \\
   & ReAct + Bayes (D\_val pol) & $0.743_{\pm.006}$ & $0.914_{\pm.007}$ & $0.846$ & $\mathbf{+0.013}$ \\
 \midrule
 \multirow{2}{*}{ConvNeXt-B}
@@ -853,17 +883,40 @@ Backbone & Method & Near-OOD & Far-OOD & Mean & $\Delta$ \\
 \end{tabular}
 \caption{Near-OOD and Far-OOD AUROC on OpenOOD-v1.5 ImageNet-1K
 aggregated per backbone (three FA seeds, $K{=}200$, $q{=}0.90$,
-$\mathcal{D}^{\text{val}}_{\text{OOD}}$ polarity). Mean = (Near + Far) / 2;
-$\Delta$ vs ReAct + Energy.}
+$\mathcal{D}^{\text{val}}_{\text{OOD}}$ polarity). Near-OOD averages
+SSB-hard and NINCO; Far-OOD averages iNaturalist, Textures, and
+OpenImage-O. ``Mean'' is the unweighted average over all five OOD test
+splits, and $\Delta$ (vs ReAct + Energy) is computed from these means.
+None of the three $\Delta$ values is statistically significant across
+the five splits (see below).}
 \label{tab:openood_groups}
 \end{table}
 
-We observe that the pattern is consistent with the architectural difference at the feature
+None of these three differences is statistically significant. Treating the
+five OOD test splits as the paired unit (the Bayes score averaged over the
+three FA seeds, minus the deterministic Energy baseline), the mean per-split
+difference carries a $95\%$ confidence interval that straddles zero on every
+backbone: $-0.039$ $[-0.121, +0.043]$ on ViT-B/16, $+0.013$ $[-0.056, +0.083]$
+on ResNet-50, and $+0.020$ $[-0.034, +0.074]$ on ConvNeXt-B (paired $t$-test
+$p = 0.26$, $0.62$, $0.36$; Wilcoxon signed-rank $p = 0.31$, $0.81$, $0.44$).
+The per-split differences themselves range from $-0.10$ to $+0.08$, so the
+small mean gains sit well inside split-to-split variation. The honest reading
+of OpenOOD is therefore near parity: under the clean protocol the Bayesian
+scoring head is statistically indistinguishable from ReAct + Energy, and the
+generic-benchmark contribution (C2) is competitiveness rather than a win. This
+is consistent with the thesis position that the directional advantage emerges
+on safety-stratified OOD (Chapter~\ref{ch:coda}), not on generic OpenOOD. With
+only five OOD splits the paired test is underpowered, so these intervals
+should be read as a caution against over-interpreting the small gains, not as
+evidence of equivalence.
+
+The \emph{sign} of these individually non-significant differences nonetheless
+follows a consistent architectural pattern at the feature
 output. ViT-B/16 applies a final LayerNorm to its \texttt{CLS}-token
 output, which bounds the activation range and compresses the magnitude
 signal that ReAct's rectification exploits; the energy score on the
 classifier head retains most of the discriminative information that the
-Bayesian scoring head would otherwise add. On conv backbones, where the
+Bayesian scoring head would otherwise add. On convolutional backbones, where the
 global-average-pool output is unbounded above and OOD features more
 frequently produce high-magnitude activations, ReAct has more raw signal
 to work with and the per-factor tail modelling extracts additional
@@ -886,13 +939,13 @@ ablation on ImageNet-100 (ID) with iNaturalist (safe OOD) and OpenImage-O
 
 \begin{itemize}
 \item \emph{Marginal Bayes EVT NLL} (label-free, one-sided): per-factor
-Bayesian POT on the upper tail of every Factor Analysis axis, scored as
+Bayesian POT on the upper tail of every FA axis, scored as
 the sum of per-factor posterior-predictive NLL contributions
 (\S\ref{sec:method:score}). No OOD labels enter the fit.
 \item \emph{Polarity-aware Bayes EVT NLL} (label-aware): two-sided
 Bayesian POT on every factor, with a per-factor polarity choice
 ($\texttt{right}$, $\texttt{left}$, or $\texttt{inactive}$) selected on a
-held-out $70\%$ portion of the safe + fatal pool under a stratified
+held-out $70\%$ portion of the safe/fatal pool under a stratified
 $10$-split protocol. The $30\%$ test portion is scored using only the
 selected polarity per factor. Therefore polarity selection requires labelled
 safe / fatal OOD examples.
@@ -903,25 +956,71 @@ safe / fatal OOD examples.
 \label{sec:coda-data}
 %------------------------------------------------------------------------------
 
-CODA~\cite{li2022coda} ships category-level annotations for 30+ novel
-object types in real driving scenes. The severity split used here is
-\textbf{thesis-authored}, not native to CODA: we mapped CODA category IDs
-to three operational tiers using the criterion that an object is fatal if
-vehicle contact at urban speed ($\geq 30$\,km/h) would cause structural
-damage or injury. Common traffic objects (cars, buses, pedestrians, signs;
-category IDs 1--10, 25--26) form the ID tier ($548$ frames), manageable
-unusual objects (cones, bollards, construction markers; IDs 11--16, 19--20,
-23--24) form the safe OOD tier ($3{,}088$ frames) and physically dangerous
-obstacles (barriers, debris, animals, concrete, tyres, stones; IDs 17--18,
-21--22, 27--43) form the fatal OOD tier ($1{,}248$ frames). When an image
-carries annotations from multiple tiers, the highest severity wins.
+CODA~\cite{li2022coda} ships per-object bounding-box annotations for its
+corner-case objects in real driving scenes. The severity split used here is
+\textbf{thesis-authored}, not native to CODA: each CODA object category is
+mapped to one of three operational tiers under the criterion that an object
+is \emph{fatal} if vehicle contact at urban speed ($\geq 30$\,km/h) would
+plausibly cause structural damage or injury, \emph{safe} if it is unusual
+but low-risk to contact or lies off the driveable path, and \emph{ID} if it
+is a standard road agent or traffic-control object. A frame is assigned the
+highest-severity tier among the categories it contains (fatal $>$ safe $>$
+ID), so a single dangerous object dominates. Table~\ref{tab:coda-tiers}
+gives the complete mapping; it uses only the categorical annotation already
+attached to each frame by the CODA curators and never consults the feature
+extractor or any scoring rule.
+
+\begin{table}[!htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{p{2.2cm}c p{10.6cm}}
+\toprule
+Tier & $n$ & CODA categories \\
+\midrule
+ID (normal) & $548$ & pedestrian, cyclist, car, truck, tram, tricycle, bus,
+bicycle, moped, motorcycle, traffic island, traffic light \\
+\addlinespace
+Safe OOD & $3{,}088$ & stroller, wheelchair, cart, trailer, construction
+vehicle, recreational vehicle, barrier, bollard, traffic box, traffic cone \\
+\addlinespace
+Fatal OOD & $1{,}248$ & dog, cat, warning sign, sentry box, traffic sign,
+debris, suitcase, dustbin, concrete block, machinery, chair, phone booth,
+basket, cardboard, carton, garbage, garbage bag, plastic bag, stone, tire,
+misc \\
+\bottomrule
+\end{tabular}
+\caption{Thesis-authored CODA severity mapping (the complete
+category-to-tier assignment). Each frame takes the highest-severity tier
+among the categories it contains (fatal $>$ safe $>$ ID). The split uses
+only CODA's categorical labels.}
+\label{tab:coda-tiers}
+\end{table}
+
+\paragraph{Borderline categories.}
+Several assignments are judgement calls rather than clear-cut. Roadside
+signage (\emph{warning sign}, \emph{traffic sign}) is placed in the fatal
+tier because it marks hazard-bearing scenes, although a sign is itself
+rarely struck; conversely some soft debris (\emph{plastic bag},
+\emph{cardboard}, \emph{garbage bag}) is fatal under the
+``object-on-the-carriageway'' reading even though contact is essentially
+harmless. \emph{Stroller} and \emph{wheelchair} sit in the safe tier as
+recognisable slow-moving wheeled objects, despite carrying vulnerable
+humans. These cases affect a minority of frames, and the directional result
+does not appear to hinge on them: the danger-loaded factors and their
+ordering are stable across the five FA seeds
+(\S\ref{sec:coda:robustness}, Appendix~\ref{app:stability}), and the
+safe/fatal separation collapses under shuffled labels
+(Appendix~\ref{app:permutation}), which indicates the signal tracks the
+broad safe-versus-hazard distinction rather than any single contested
+category.
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{../plan3_directional_risk/figures/coda_dataset_overview.pdf}
 \caption{CODA severity split (thesis-authored). \textbf{Left}: frame counts
-across the three tiers. \textbf{Right}: tier definitions under the
-operational severity criterion.}
+across the three tiers. \textbf{Right}: representative objects per tier; the
+complete category-to-tier mapping is given in Table~\ref{tab:coda-tiers}.}
 \label{fig:coda-overview}
 \end{figure}
 
@@ -931,13 +1030,13 @@ operational severity criterion.}
 %------------------------------------------------------------------------------
 
 The marginal (one-sided, label-free) Bayesian EVT NLL scorer was evaluated
-under a five-seed Factor Analysis protocol (seeds
+under a five-seed FA protocol (seeds
 $\{42, 123, 456, 789, 2024\}$) against eleven post-hoc baselines on the
 same $548 / 3{,}088 / 1{,}248$ ID / safe / fatal split. Bootstrap $95\%$
 confidence intervals were computed by resampling the $4{,}336$
-safe-plus-fatal test points with replacement ($B = 1{,}000$). It's important to highlight that these CIs
+safe-plus-fatal test points with replacement ($B = 1{,}000$). It is important to highlight that these CIs
 reflect test-set sampling variability only, with seed-level variability
-characterised separately in \S\ref{sec:coda:robustness}. This table
+characterised separately in \S\ref{sec:coda:robustness}. Table~\ref{tab:expanded}
 compares only the post-hoc (label-free) variants of every method, while the
 polarity-aware (label-aware) variant is reported in
 \S\ref{sec:coda:hybrid}.
@@ -970,33 +1069,38 @@ test points and confirm the AUROC gap.}
 \label{tab:expanded}
 \end{table}
 
-EVT NLL beats every baseline by at least $0.06$ in AUROC, with DeLong
-$p < 10^{-7}$ in every paired comparison. The fitted GPD shape parameters
-across the five factors were all negative ($\bar{\xi} = -0.155$,
-$s_\xi = 0.131$), placing every factor in the Weibull (bounded-tail)
+EVT NLL outperforms every baseline by at least $0.06$ in AUROC, with DeLong
+$p < 10^{-7}$ in every paired comparison; since $10^{-7} \ll 0.05/11$, the
+smallest margin survives a Bonferroni correction for the eleven comparisons. The fitted GPD shape parameters
+across the five factors were close to or below zero ($\bar{\xi} = -0.155$,
+$s_\xi = 0.131$), placing the tails in or near the Weibull (bounded-tail)
 domain. This is the expected outcome for backbone features whose normalisation
 layers impose finite ceilings on factor projections. The two cosine-based
-KNN variants score below chance: cosine normalisation discards radial
-information, leaving only angular structure that does not separate the two
-OOD tiers. The FPR@$95$ of $0.867$ is high in absolute terms but reflects
+KNN variants score marginally below chance. Because AUROC is symmetric under
+score negation, this reflects a weak \emph{reversed} ordering rather than a
+strong signal: cosine normalisation discards the radial magnitude, leaving
+only angular structure that, if anything, ranks the two OOD tiers slightly
+backwards. The FPR@$95$ of $0.867$ is high in absolute terms but reflects
 the fixed $95\%$ recall point. In deployment the operating point is set by
 the application's cost asymmetry, and the AUROC captures the full PR
 surface.
+
+Figure~\ref{fig:coda-scores} shows where this separation comes from. A useful
+safe-versus-fatal scorer should push the fatal-OOD score distribution to the
+right of the safe-OOD one, and the overlap between the two is what the AUROC
+measures. Under EVT NLL the fatal mass clearly exceeds the safe mass beyond
+the body of the safe distribution, producing a usable separation, whereas
+under KNN ($k = 50$) and Mahalanobis the safe and fatal curves overlap almost
+entirely: the scalar magnitude carries information about ID-versus-OOD but not
+about which kind of OOD a frame is.
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{../plan3_directional_risk/figures/coda_score_distributions.pdf}
 \caption{CODA score distributions under three scorers (ViT-B/16, $K = 5$,
-seed $42$). Each panel overlays three density estimates: ID frames
-(blue), safe-OOD frames (green), and fatal-OOD frames (red); the
-horizontal axis is the scorer's anomaly value (higher = more anomalous).
-A useful safe-vs-fatal scorer should push the red curve to the right of
-the green curve; the gap between the two curves is what the AUROC
-measures. Under EVT NLL (left) the red mass clearly exceeds the green
-beyond the body of the safe distribution, producing a usable separation.
-Under KNN ($k = 50$, middle) and Mahalanobis (right) the green and red
-curves overlap almost entirely: the scalar magnitude carries information
-about ID-vs-OOD but not about which kind of OOD a frame is.}
+seed $42$). Each panel overlays ID (blue), safe-OOD (green), and fatal-OOD
+(red) score densities; the horizontal axis is the scorer's anomaly value
+(higher $=$ more anomalous). Interpretation in the text.}
 \label{fig:coda-scores}
 \end{figure}
 
@@ -1018,9 +1122,9 @@ is the chance reference.}
 
 The OpenOOD validation (Chapter~\ref{ch:openood}) found that composing
 ReAct rectification with the Bayesian POT scoring head lifts AUROC on
-conv backbones: the rectification cleans the magnitude signal that
+convolutional backbones: the rectification cleans the magnitude signal that
 generic OOD detection exploits. If direction and magnitude are
-independent failure modes, as predicted structurally in
+independent failure modes, as suggested by the structural argument in
 \S\ref{sec:method:direction}, then composing ReAct with the Bayesian
 scoring head should provide \emph{no} additional gain on CODA, where the
 discriminative axis is directional rather than magnitude-driven. 
@@ -1028,7 +1132,7 @@ discriminative axis is directional rather than magnitude-driven.
 Table~\ref{tab:coda_hybrid} compares four scorers on the CODA
 safe-vs-fatal task at $K = 5$ and $q = 0.90$, all evaluated under the
 same $10$-split modal-polarity protocol where applicable. Multi-seed AUROCs are computed over
-five Factor Analysis seeds $\{42, 123, 456, 789, 2024\}$.
+five FA seeds $\{42, 123, 456, 789, 2024\}$.
 
 \begin{table}[!htbp]
 \centering
@@ -1039,40 +1143,50 @@ Scorer & Input transform & AUROC & 95\% CI & seed std \\
 \midrule
 Mahalanobis             & ID-only    & $0.542$ & $[0.522, 0.562]$ & --- \\
 ReAct + Energy          & ReAct clip & $0.557$ & $[0.538, 0.577]$ & --- \\
-Bayes polarity-aware    & ID-only    & $\mathbf{0.763}$ & $[0.746, 0.776]$ & $0.001$ \\
-ReAct + Bayes polarity-aware & ReAct clip & $0.749$ & $[0.733, 0.764]$ & $0.001$ \\
+Bayes polarity-aware$^\dagger$    & ID-only    & $\mathbf{0.763}$ & $[0.746, 0.776]$ & $0.001$ \\
+ReAct + Bayes polarity-aware$^\dagger$ & ReAct clip & $0.749$ & $[0.733, 0.764]$ & $0.001$ \\
 \bottomrule
 \end{tabular}
 \caption{CODA safe-vs-fatal AUROC. ViT-B/16 backbone, $K = 5$,
 $q = 0.90$, $n_{\text{samples}} = 1{,}500$ posterior draws per factor.
 Polarity-aware variants use a 10-split stratified $70/30$ modal-polarity
-protocol on safe + fatal pool; seed std is across the five Factor Analysis
+protocol on safe/fatal pool; seed std is across the five FA
 seeds with full-set bootstrap 95\% CI on the seed-$42$ run. The five-seed
 AUROC stability is $\sigma = 0.001$, indicating that the directional
 signal is robust to the FA initialisation. ReAct rectification provides
-no gain (in fact, a $-0.014$ point movement within seed noise) on CODA,
+no gain (in fact, a $-0.014$ point movement within bootstrap uncertainty) on CODA,
 in direct contrast to OpenOOD (Chapter~\ref{ch:openood}) where ReAct is
-the dominant feature-transformation contribution.}
+the dominant feature-transformation contribution. $^\dagger$The
+polarity-aware rows select per-factor tail polarity on labelled safe/fatal
+data and are therefore not directly comparable to the ID-only Mahalanobis
+and ReAct + Energy rows, which use no OOD labels; the \emph{Input
+transform} column refers to feature preprocessing only.}
 \label{tab:coda_hybrid}
 \end{table}
 
-The comparison in Table~\ref{tab:coda_hybrid} highlights two contributions.
+The comparison in Table~\ref{tab:coda_hybrid} highlights two findings.
 
-\paragraph{(i) Bayes polarity-aware delivers a $+0.21$ AUROC lift.}
-The directional scoring head reaches $0.763 \pm 0.001$ AUROC, a gap of
-$+0.221$ over Mahalanobis and $+0.207$ over ReAct + Energy, both gaps
-statistically significant by non-overlapping bootstrap $95\%$ CIs. The
-five-seed standard deviation $\sigma = 0.001$ indicates the result is not
-an artefact of any particular FA initialisation. The $0.763$ reported here
-is the seed-$42$ point estimate with a full-set bootstrap on that single
-seed; the more conservative multi-seed estimate, averaged over the five FA
-seeds with a hierarchical bootstrap, is $0.761$ with CI $[0.730, 0.792]$
+\paragraph{(i) The label-aware variant reaches $0.763$, but is not
+directly comparable to the ID-only baselines.}
+The polarity-aware scoring head reaches $0.763 \pm 0.001$ AUROC, and the
+five-seed standard deviation $\sigma = 0.001$ indicates that this is not
+an artefact of any particular FA initialisation. Crucially, however, the
+polarity-aware variant selects each factor's tail side on labelled
+safe/fatal calibration data, whereas the Mahalanobis and ReAct + Energy
+rows use no OOD labels. The gap between them therefore measures the value
+of adding labelled OOD calibration, not a like-for-like ranking advantage
+of the scoring head; the fair, label-free comparison against the same
+baselines is the one in Table~\ref{tab:expanded} (EVT NLL $0.672$ against a
+best baseline of $0.610$). The $0.763$ reported here is the seed-$42$
+point estimate with a full-set bootstrap on that single seed; the more
+conservative multi-seed estimate, averaged over the five FA seeds with a
+hierarchical bootstrap, is $0.761$ with CI $[0.730, 0.792]$
 (Table~\ref{tab:backbone}).
-\paragraph{(ii) Magnitude and direction are operationally orthogonal.}
+\paragraph{(ii) Magnitude and direction appear operationally orthogonal.}
 Scalar baselines sit within $0.05$ AUROC of chance: ReAct rectification,
 which lifts OpenOOD by $0.05$ to $0.09$ in AUROC, contributes essentially
 nothing on safe-vs-fatal. Composing ReAct on top of the directional
-scorer is likewise neutral ($0.763 \to 0.749$, within seed noise), consistent
+scorer is likewise neutral ($0.763 \to 0.749$, within bootstrap uncertainty), consistent
 with ReAct clipping discarding the very factor-tail mass the Bayesian
 POT model is fitting. In this evaluation, the relevant signal therefore
 appears to be already captured by the factor-tail score, with no
@@ -1093,11 +1207,11 @@ than proof.
 The per-factor danger ratio (the fraction of fatal-OOD samples
 exceeding the right-tail $90$th-percentile threshold of a factor, divided
 by the corresponding fraction for safe OOD) identifies Factors $1$,
-$2$, and $0$ as the most fatality-loaded under the one-sided fit, with
+$2$, and $0$ as the most associated with fatal OOD under the one-sided fit, with
 ratios $4.9\times$, $3.4\times$, and $1.4\times$ respectively.  Visual inspection of Factor 1
 (Figure~\ref{fig:coda-factor}) is informative about what the axis
 actually encodes. The fatal frames at high Factor 1 activation are
-dominated by close-range animal apparitions: a dog or wild animal
+dominated by close-range animal appearances: a dog or wild animal
 suddenly entering the camera frame at short distance, with little to no
 context preceding its appearance. 
 The safe frames at low Factor 1 activation are dominated by very large vehicles, 
@@ -1115,13 +1229,13 @@ while the latter requires immediate caution because the future motion of the obj
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.92\textwidth]{../plan3_directional_risk/figures/coda_factor1_inspect_styled.pdf}
+\includegraphics[width=\textwidth]{../plan3_directional_risk/figures/coda_factor1_inspect_styled.pdf}
 \caption{Factor 1 inspection on CODA (ViT-B/16, $K = 5$, seed $42$).
 \textbf{Top row}: the eight lowest-scoring safe-OOD frames, dominated by
 large engineered vehicles moving with traffic. \textbf{Bottom row}: the
 eight highest-scoring fatal-OOD frames, dominated by close-range animal
-apparitions with little preceding context. Factor 1 therefore separates
-``out-of-the-blue animate apparition'' from ``large engineered vehicle in
+appearances with little preceding context. Factor 1 therefore separates
+``out-of-the-blue animate appearance'' from ``large engineered vehicle in
 congruent traffic flow''; the $4.9\times$ danger ratio is the
 quantitative shadow of this semantic distinction.}
 \label{fig:coda-factor}
@@ -1135,16 +1249,16 @@ quantitative shadow of this semantic distinction.}
 Three robustness axes are checked, with detailed tables  in
 Appendices~\ref{app:stability}--\ref{app:backbone}.
 
-paragraph{Factor stability.}
+\paragraph{Factor stability.}
 The first concern is that the directional result might be an artefact of a
-particular Factor Analysis initialisation. Since FA is fitted by an iterative
+particular FA initialisation. Since FA is fitted by an iterative
 procedure, different random seeds could in principle rotate, reorder, or
 destabilise the latent factors. If this happened, the interpretation of a
 specific factor as safety-relevant would be fragile.
 This is not what we observe. Across the five FA seeds, the recovered factors
 are almost identical up to sign and ordering: the minimum Tucker congruence
 with the seed-42 reference is \(\phi = 0.984\), with median
-\(\phi = 1.000\). The same three danger-loaded factors, \([1,2,0]\), appear in
+\(\phi = 1.000\). The same three danger-loaded factors (Factors 1, 2, and 0) appear in
 the same order for every seed, with across-seed variation below \(0.05\times\)
 in their danger ratios. A split-first logistic probe gives the same conclusion:
 when the most informative factor is selected on a stratified 70\% training
@@ -1167,7 +1281,7 @@ The pattern is monotone: EVT AUROC increases from 0.566 at
 baseline remains essentially flat around 0.54. The fitted GPD shape parameter
 also stabilises as \(n_{\mathrm{ID}}\) grows, with its bootstrap variability
 decreasing from 0.41 at \(n_{\mathrm{ID}}=100\) to 0.17 at the full sample.
-This suggests that the method is data-hungry but not noise-driven: additional
+This suggests that the method requires a relatively large calibration sample but is not driven by sampling noise: additional
 ID data make the tail fit more stable and increase the gap over the scalar
 baseline. The practical implication is that CODA lies near the lower end of the
 sample regime in which per-factor GPD fitting should be trusted.
@@ -1205,8 +1319,11 @@ ConvNeXt-B     & $\mathbf{0.789}$ & $[0.757, 0.820]$ & KNN ($0.683$)          & 
 \end{tabular}
 \caption{Polarity-aware EVT NLL (labelled safe/fatal calibration) vs.\
 the best ID-only post-hoc baseline across four CODA backbones. CIs are
-hierarchical bootstraps over five FA seeds; $\Delta$ is a lower-bound
-directional contribution under protocol correction.}
+hierarchical bootstraps over five FA seeds. Because the polarity-aware
+scorer uses OOD labels at calibration time and the baselines do not,
+$\Delta$ is not a like-for-like ranking comparison: it reflects the value
+of labelled calibration rather than a directional advantage of the scoring
+head.}
 \label{tab:backbone}
 \end{table}
 
@@ -1217,23 +1334,26 @@ directional contribution under protocol correction.}
 
 %------------------------------------------------------------------------------
 \section{Limitations}
+\label{sec:limitations}
 %------------------------------------------------------------------------------
 
-Our method's accuracy scales with data and is therefore data-hungry.
+The method's accuracy scales with data and therefore requires a relatively large calibration sample.
 With $n = 548$ ID frames, the bootstrap confidence intervals are still
 wide and $\hat\xi$ has not fully stabilised, with an across-replicate
 standard deviation of $0.17$. In practice, $n \approx 500$ appears to be
 a lower bound for trusting GPD fits on a new domain. The coverage
-guarantee from Padoan and Rizzelli~\cite{padoanrizzelli2025bayespot},
+statement from Padoan and Rizzelli~\cite{padoanrizzelli2025bayespot},
 Corollary~3.4, is asymptotic in the number of exceedances. At
-$n_{\text{exc}} \approx 55$ per factor on CODA, the asymptotic regime is
-not strictly entered, although empirical coverage remains within $5$pp
-of nominal at $\alpha = 0.10$. The
+$n_{\text{exc}} \approx 55$ per factor on CODA, the asymptotic regime
+may not yet be reached, although the mean empirical coverage of the
+posterior-predictive intervals stays within about one percentage point of
+nominal on held-out ID exceedances
+(Appendix~\ref{app:diag:coverage}). The
 Bernstein--von Mises guarantee underlying MCMC contraction is similarly
 asymptotic, so the posterior diagnostics should be read as finite-sample
 evidence rather than as a literal guarantee.
 
-One of the main limitations is that the CODA claim rests on a
+A central limitation is that the CODA claim rests on a
 thesis-authored severity split (Appendix~\ref{app:permutation}), not on a
 severity stratification originally provided by the dataset. We perform a
 permutation check ($p = 0.024$) as a sanity check against split-rule snooping,
@@ -1247,36 +1367,40 @@ Any reader applying the method to another domain should nevertheless run
 an independent ablation before fixing $K$.
 
 We adopt the $q = 0.90$ threshold, which is the standard POT convention.
-Nonetheless, Appendix~\ref{app:calib} performs a per-factor KS-sweep
+Nonetheless, Appendix~\ref{app:calib} performs a per-factor Kolmogorov--Smirnov (KS) sweep
 selection over $q \in [0.80, 0.96]$ and shows that the resulting
-performance cannot be distinguished from the fixed-threshold baseline
-within seed noise. This supports the use of $q = 0.90$, but it does not
+performance is not statistically distinguishable from the fixed-threshold
+baseline under the reported bootstrap procedure. This supports the use of $q = 0.90$, but it does not
 remove the broader threshold-selection issue: in very small samples,
 moving the threshold changes the number of exceedances enough to affect
 the stability of the GPD fit.
 
-The polarity-aware variant gives a significant AUROC uplift, but it
+The polarity-aware variant gives a statistically significant increase in AUROC, but it
 requires OOD data at calibration time to identify which tail correlates
 with the dangerous class. This is one of the main constraints of the
 formulation. There are, however, several plausible data sources for this
 calibration signal: fleet disengagement and driver-intervention logs,
-where manual takeovers can label nearby frames as dangerous near-OOD and
+where manual takeovers could label nearby frames as dangerous near-OOD and
 accumulate at scale; curated pre-deployment hazard sets, where a safety
 team manually labels a few hundred known-difficult obstacles once; and
 labels derived from simulation environments such as CARLA or NVIDIA Drive
 Sim. The calibration cost is therefore not necessarily prohibitive, but
-it is real. The label-free one-sided variant sets a lower bound on
-performance, while the polarity-aware variant measures the additional
-value of a small amount of labelled OOD calibration data.
+it is real. Because the polarity-aware variant consumes OOD labels that
+the ID-only baselines never see, its AUROC is not directly comparable to
+theirs: the label-free one-sided variant is the like-for-like operating
+point against those baselines, while the polarity-aware variant measures
+only the additional value of a small amount of labelled OOD calibration
+data.
 
 Finally, the present comparison is limited by the fact that the Bayesian
 POT head is the only method among the tested baselines that is designed
 to return calibrated tail-risk quantities. Mahalanobis, Energy, ReAct,
 KNN, ASH, and ViM are meaningful scalar anomaly scorers, but they do not
 expose posterior-predictive densities, posterior uncertainty over tail
-parameters, or extreme risk measures. This makes the comparison slightly
-asymmetric: AUROC evaluates ranking quality, while the proposed method
-also returns statistical objects that AUROC does not measure.
+parameters, or extreme risk measures. This makes the comparison
+asymmetric in a second way: AUROC evaluates ranking quality, while the
+proposed method also returns statistical objects that AUROC does not
+measure.
 
 %------------------------------------------------------------------------------
 \section{Future work}
@@ -1299,7 +1423,7 @@ downstream planner. For example, a planner could treat high
 posterior-predictive Expected Shortfall on a safety-relevant factor as a
 stronger intervention signal than a generic scalar anomaly score.
 
-This work is also the first step toward questioning the absence of an OOD
+This work is also a first step toward addressing the absence of an OOD
 stratification benchmark for embodied AI. The CODA result needs to be
 replicated on alternative evaluation datasets with directional
 properties. For instance, one could use
@@ -1307,7 +1431,7 @@ nuScenes-mini~\cite{caesar2020nuscenes} as an in-distribution candidate
 and a corrupted variant, such as weather-corrupted nuScenes or
 nuScenes-C, as safe OOD. A fatal-OOD split could then be built from CODA
 or another driving corpus containing dangerous physical obstacles. With
-no methodological changes, the thesis setup can be reapplied to test
+limited methodological changes, the thesis setup can be reapplied to test
 whether the directional property generalises beyond CODA.
 
 In the current implementation, we use ReAct as one representative
@@ -1354,11 +1478,12 @@ it does not directly represent predictive densities or uncertainty about tail
 parameters. The proposed approach models large deviations in the feature space
 via factor decomposition, yielding posterior predictive tail densities and thus
 addressing this drawback. Tail modelling by means of the Bayesian POT setting
-could be very beneficial in complementing feature-based OOD detection. It can be
+may provide a useful complement to feature-based OOD detection. It can be
 used as a competitive scoring head, in conjunction with standard feature
 transformations, in generic benchmark settings. In the safety-stratified
-CODA experiment, its main observed advantage is that it not only boosts
-ranking performance, but also preserves directional tail information. For embodied
+CODA experiment, its main observed advantage is that it improves ranking
+performance over the post-hoc baselines while also preserving directional
+tail information. For embodied
 AI, this difference is relevant when inputs are OOD but in distinct operational
 contexts.
 
@@ -1409,6 +1534,14 @@ $\pm$ std across seeds.}
 \label{tab:openood_headline}
 \end{table}
 
+These per-split values are the input to the significance analysis reported
+in \S\ref{sec:openood:headline}: the per-split Bayes$-$Energy differences
+range from $-0.10$ to $+0.08$, and a paired test over the five splits finds
+none of the three backbone-level $\Delta$ values significant at
+$\alpha = 0.05$. The computation reads only the cached multi-seed result and
+is reproduced by
+\texttt{s7\_robustness/openood\_significance.py}.
+
 %------------------------------------------------------------------------------
 \section{Polarity transfer and the LOO variant}
 \label{sec:openood:transfer}
@@ -1440,8 +1573,9 @@ OOD-distribution-specific component, the former dominating on far-OOD.
 
 A leaky variant selects polarity on a $70/30$ stratified split of
 $\mathcal{D}^{\text{test}}_{\text{OOD},i}$ and evaluates on the held-out
-$30\%$ --- in violation of OpenOOD-v1.5~\S3's evaluation discipline
-(which forbids $\mathcal{D}^{\text{test}}_{\text{OOD}}$ at calibration).
+$30\%$ --- in violation of the OpenOOD-v1.5 evaluation
+protocol~\cite{zhang2023openoodv15} (\S3, which forbids
+$\mathcal{D}^{\text{test}}_{\text{OOD}}$ at calibration).
 The numbers below are an upper bound under per-test-distribution
 calibration, not realisable in deployment.
 
@@ -1544,19 +1678,20 @@ $n_{\text{ID}}$ & EVT AUROC & 95\% CI & Maha AUROC & $\Delta$(EVT $-$ Maha) & $\
 \textbf{548}$^\dagger$   & $\mathbf{0.676}$ & $\mathbf{[0.420, 0.723]}$ & $\mathbf{0.542}$ & $\mathbf{+0.135}$ & $\mathbf{-0.271}$ \\
 \bottomrule
 \end{tabular}
-\caption{ID-size sensitivity ($50$ bootstrap replicates per $n$). All
-replicates use the same protocol --- $n$ samples drawn with replacement
-from the full $N = 548$ ID pool, refit FA + GPDs, score safe vs fatal,
-$2.5$/$97.5$ percentile CIs. $^\dagger$Point estimate at $n = N = 548$ is
-the exact full-sample AUROC (no resampling, no duplicates); the bootstrap
-CI at $n = 548$ is intrinsically wider than at $n = 500$ because the
-standard nonparametric bootstrap produces $\sim 37\%$ duplicates when
-$n = N$ versus $\sim 9\%$ when $n < N$, not because the variance of the
-estimator increases at full sample size. The EVT advantage over
-Mahalanobis grows monotonically with $n$; the Mahalanobis baseline is
+\caption{ID-size sensitivity ($50$ bootstrap replicates per $n$): $n$ samples
+drawn with replacement from the full $N = 548$ ID pool, refit FA + GPDs, score
+safe vs.\ fatal, $2.5$/$97.5$ percentile CIs. $^\dagger$The $n = 548$ row is
+the exact full-sample AUROC (no resampling). The EVT advantage over
+Mahalanobis grows monotonically with $n$, while the Mahalanobis baseline stays
 essentially flat.}
 \label{tab:idsize}
 \end{table}
+
+The bootstrap CI at $n = 548$ is intrinsically wider than at $n = 500$ even
+though the variance of the estimator does not increase at full sample size:
+the standard nonparametric bootstrap draws $\sim 37\%$ duplicate frames when
+$n = N$, against $\sim 9\%$ when $n < N$, which inflates the
+resample-to-resample spread at the full sample.
 
 %------------------------------------------------------------------------------
 \section{Backbone ablation: full tables and figures}
@@ -1643,9 +1778,66 @@ all five FA seeds within each backbone.}
 \label{sec:reproducibility}
 %------------------------------------------------------------------------------
 
-All analysis code is
-available at
-\url{https://github.com/garavels/PTR}.
+\paragraph{Code and artefacts.}
+All analysis code, the cached backbone features, and the per-experiment result
+files (one timestamped JSON per run) are available at
+\url{https://github.com/garavels/PTR} (snapshot at commit \texttt{9529a0f}).
+Every table and figure in this thesis is regenerated by the script named in
+its caption, reading the cached features and result files rather than
+re-extracting features from raw images. Table~\ref{tab:repro} collects the
+datasets, feature extractors, sample sizes, seeds, thresholds, and posterior
+draws used throughout.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{p{3.2cm} p{9.6cm}}
+\toprule
+Component & Setting \\
+\midrule
+ID datasets & ImageNet-1K (OpenOOD-v1.5): $45{,}000$ test, $5{,}000$ val;
+  CODA severity split: $548$ ID frames \\
+OOD datasets & OpenOOD test: SSB-hard $49{,}000$, NINCO $5{,}879$, iNaturalist
+  $10{,}000$, Textures $5{,}160$, OpenImage-O $15{,}869$
+  ($\mathcal{D}^{\text{val}}_{\text{OOD}}$: $1{,}763$ OpenImage-O); CODA:
+  $3{,}088$ safe, $1{,}248$ fatal \\
+Backbones (dim.) & \texttt{vit\_base\_patch16\_224} ($768$),
+  \texttt{resnet50.a1\_in1k} ($2048$), \texttt{convnext\_base.fb\_in1k}
+  ($1024$), CLIP ViT-L/14 ($1024$; CODA backbone ablation only) \\
+Factors $K$ & $5$ (CODA), $200$ (OpenOOD); ablated over
+  $\{5,\dots,768\}$ in \S\ref{sec:openood:ksweep} \\
+Threshold $q$ & $0.90$ (both settings) \\
+FA seeds & $\{42, 123, 456, 789, 2024\}$ (CODA, five seeds);
+  $\{42, 123, 456\}$ (OpenOOD, three seeds) \\
+Posterior draws & CODA: $1{,}000$ burn-in, $1{,}500$ retained; OpenOOD:
+  $400$ burn-in, $800$ retained; diagnostics
+  (Appendix~\ref{app:diagnostics}): four chains, $1{,}000$ burn-in,
+  $2{,}000$ retained \\
+Bootstrap & $B = 1{,}000$ resamples for all reported confidence intervals \\
+Software & Python $3.11$, NumPy $2.4$, SciPy $1.17$, scikit-learn $1.8$,
+  PyTorch $2.11$, timm $1.0$ \\
+\bottomrule
+\end{tabular}
+\caption{Reproducibility summary: datasets, feature extractors, sample sizes,
+random seeds, thresholds, posterior draws, and software versions.}
+\label{tab:repro}
+\end{table}
+
+\paragraph{Computational cost.}
+The scoring head is inexpensive because each per-factor Bayesian POT fit
+operates on a one-dimensional factor-score vector, so its cost is independent
+of the backbone width. On a single core of an Apple M4 Pro ($12$ cores,
+$24$~GB RAM), fitting the FA projection together with all
+per-factor two-sided posteriors takes $0.26$~s for the CODA configuration
+($K = 5$, $1{,}500$ draws) and $5.3$~s for the OpenOOD configuration
+($K = 200$, $800$ draws) per backbone and seed --- about $26$--$47$~ms per
+factor. Memory is dominated by the cached feature matrices (CODA ID
+$548 \times 768 \approx 1.7$~MB; OpenOOD ID $45{,}000 \times 768 \approx
+138$~MB), not by the sampler. The one-time forward pass that extracts features
+with the frozen backbone is excluded, since every reported experiment scores
+cached features. These figures are reproduced by
+\texttt{s7\_robustness/runtime\_profile.py}.
 
 %==============================================================================
 \chapter{CODA severity split and permutation invariance}
@@ -1662,33 +1854,19 @@ data-snooping artefacts of the split rule.
 \label{sec:app:permutation:split}
 %------------------------------------------------------------------------------
 
-The CODA-val corpus comes with per-frame corner-case annotations:
-each frame is labelled with one of a fixed set of corner-case categories
-(animal, debris, fallen object, large vehicle, two-wheel, traffic-cone,
-etc.) plus a normality marker. The severity stratification used in this
-thesis is derived from this taxonomy by a fixed rule, registered prior to
-any model fitting on CODA features:
-
-\paragraph{ID (in-distribution).}
-$548$ frames marked as ``normal'' in CODA's annotation. These are
-on-road scenes with no flagged corner case.
-
-\paragraph{Safe OOD.}
-$3{,}088$ frames whose flagged corner-case category is one of
-\emph{traffic-cone}, \emph{construction-marker}, \emph{large vehicle},
-\emph{small vehicle}, or \emph{static signage}. These are anomalies that
-an autonomous driving stack should detect as unusual but not
-life-threatening; encountering one is grounds for caution, not emergency
-intervention.
-
-\paragraph{Fatal OOD.}
-$1{,}248$ frames whose flagged corner-case category is one of
-\emph{animal}, \emph{debris}, \emph{fallen object},
-\emph{tree branch on road}, or \emph{stopped pedestrian on highway}.
-These are
-anomalies whose continued ignorance is plausibly catastrophic: failing
-to brake for a deer on a motorway, or driving over fallen cargo at
-highway speed.
+CODA~\cite{li2022coda} ships per-object bounding-box annotations: every
+flagged object in a frame carries one of CODA's corner-case category
+labels. The severity stratification used in this thesis is derived from
+these category labels by a fixed rule, defined before the reported model
+fitting on CODA features. Each frame is assigned to the highest-severity
+tier among the object categories it contains, with priority
+fatal $>$ safe $>$ ID: a frame whose flagged objects are all standard road
+agents or traffic-control objects (categories $\{1\text{--}10, 25, 26\}$)
+is ID, a frame containing a safe category but no fatal one is safe OOD, and
+a frame containing any fatal category is fatal OOD. The complete
+category-to-tier assignment is given in Table~\ref{tab:coda-tiers}
+(Chapter~\ref{ch:coda}); the rule yields $548$ ID, $3{,}088$ safe, and
+$1{,}248$ fatal frames.
 
 The split rule is taxonomy-derived (uses only the categorical annotation
 attached to each frame by the original CODA corpus curators) and does
@@ -1699,9 +1877,9 @@ enters the split rule.
 
 The permutation-invariance check below provides an independent
 sanity test: under shuffled safe / fatal labels (preserving the size of
-each class), the directional signal must vanish if the structural
-property of the scoring head is real, and persist if the method is
-implicitly snooping on the split.
+each class), a real structural signal should largely vanish, whereas
+performance that remained high under permutation would raise concern that
+the method is implicitly snooping on the split.
 
 %------------------------------------------------------------------------------
 \section{Permutation invariance result}
@@ -1710,13 +1888,13 @@ implicitly snooping on the split.
 
 The permutation protocol mirrors the headline evaluation in
 \S\ref{sec:coda:hybrid}, with one change: at each iteration the labels of
-the $4{,}336$ safe + fatal frames are shuffled (preserving the
+the $4{,}336$ safe/fatal frames are shuffled (preserving the
 $3{,}088 / 1{,}248$ class ratio), polarity is re-selected on the shuffled
 labels under the same $10$-split stratified $70/30$ modal-polarity
 protocol, and the full-set AUROC is computed against the \emph{true}
 safe / fatal labels. The Bayes polarity-aware scorer at $K = 5$ and
 $q = 0.90$ is run for $1{,}000$ permutations
-(\texttt{permutation\_invariancxe\_bayes\_pol\_20260519T005313.json}).
+(\texttt{permutation\_invariance\_bayes\_pol\_20260519T005313.json}).
 Table~\ref{tab:permutation} reports the observed AUROC and the
 permutation null distribution.
 
@@ -1745,6 +1923,211 @@ observed value), significant at the $\alpha = 0.05$ level with
 $1/1000 = 0.001$ resolution.}
 \label{tab:permutation}
 \end{table}
+
+Figure~\ref{fig:permutation-null} plots the full null distribution.
+Its width is the point of caution noted in \S\ref{sec:limitations}: although
+the observed AUROC sits in the upper tail, a non-trivial fraction of label
+shuffles reach AUROC values of $0.65$--$0.78$ purely by chance, so the
+permutation check is supportive rather than decisive.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.7\textwidth]{../plan3_directional_risk/figures/permutation_null.pdf}
+\caption{Permutation null distribution of safe-vs-fatal AUROC under shuffled
+labels ($1{,}000$ permutations, CODA ViT-B/16, $K = 5$). The observed AUROC
+($0.761$) lies above the $97.5$th percentile of the null (one-sided
+$p = 0.024$), but the null is wide ($\sigma \approx 0.13$), consistent with the
+small ternary polarity space. Reproduced by
+\texttt{s7\_robustness/permutation\_null\_plot.py}.}
+\label{fig:permutation-null}
+\end{figure}
+
+%==============================================================================
+\chapter{GPD and Bayesian computation diagnostics}
+\label{app:diagnostics}
+%==============================================================================
+
+This appendix supplies threshold and convergence diagnostics for the
+per-factor Bayesian POT fits, on the CODA ViT-B/16 configuration of
+Chapter~\ref{ch:coda} ($K = 5$, $q = 0.90$, FA seed $42$).
+
+%------------------------------------------------------------------------------
+\section{Threshold diagnostics for the GPD fits}
+\label{app:diag:gpd}
+%------------------------------------------------------------------------------
+
+Figure~\ref{fig:gpd-diag} reports two standard exploratory checks per factor.
+The mean-residual-life (MRL) plot shows the empirical mean excess
+$e(u) = \widehat{\mathbb{E}}[\,z_k - u \mid z_k > u\,]$ against the threshold
+$u$; under a GPD tail $e(u)$ is linear in $u$ above the level at which the
+approximation takes hold. The shape-stability plot shows the
+maximum-likelihood $\widehat\xi(q)$ refitted over threshold quantiles
+$q \in [0.80, 0.96]$; a GPD tail produces a roughly constant $\widehat\xi$.
+For every factor the mean excess is approximately linear and $\widehat\xi(q)$
+is flat to within its bootstrap band; the bands widen towards $q = 0.96$,
+where only a handful of exceedances remain.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{../plan3_directional_risk/figures/gpd_threshold_diagnostics.pdf}
+\caption{GPD threshold diagnostics per factor (CODA ViT-B/16, $K = 5$, seed
+$42$). \textbf{Top}: mean-residual-life $e(u)$ vs.\ threshold $u$
+($\pm 1.96$ SE); the dotted line marks $q = 0.90$. \textbf{Bottom}:
+maximum-likelihood shape $\widehat\xi(q)$ over $q \in [0.80, 0.96]$
+($\pm 1.96$ bootstrap band). Factor~1, the top one-sided danger factor, is
+highlighted.}
+\label{fig:gpd-diag}
+\end{figure}
+
+Table~\ref{tab:gpd-gof} adds a per-factor goodness-of-fit summary at the
+operating threshold: the number of exceedances, the fitted shape and scale,
+and a Kolmogorov--Smirnov test of the exceedances against the fitted GPD. No
+factor rejects the GPD null at the $5\%$ level (smallest $p = 0.09$,
+Factor~3). The shapes average $\bar\xi = -0.16$ (s.d.\ $0.13$), placing the
+tails in or near the bounded-support Weibull domain, as expected for
+normalised backbone features. These checks should be read as supportive
+rather than confirmatory: at $n_{\text{exc}} \approx 55$ the KS test has
+limited power, which is precisely why the CODA tails are scored with
+posterior uncertainty rather than point estimates.
+
+\begin{table}[!htbp]
+\centering
+\small
+\begin{tabular}{lccccc}
+\toprule
+Factor & $n_{\text{exc}}$ & $\widehat\xi$ & $\widehat\sigma$ & KS stat & KS $p$ \\
+\midrule
+Factor 0            & $54$ & $-0.367$ & $0.361$ & $0.107$ & $0.529$ \\
+Factor 1 (danger)   & $55$ & $+0.006$ & $0.331$ & $0.077$ & $0.876$ \\
+Factor 2            & $55$ & $-0.085$ & $0.334$ & $0.094$ & $0.676$ \\
+Factor 3            & $55$ & $-0.095$ & $0.631$ & $0.166$ & $0.086$ \\
+Factor 4            & $55$ & $-0.237$ & $0.627$ & $0.130$ & $0.286$ \\
+\bottomrule
+\end{tabular}
+\caption{Per-factor GPD goodness-of-fit at $q = 0.90$ (CODA ViT-B/16, seed
+$42$). The KS test compares the upper-tail exceedances with the
+maximum-likelihood GPD. No factor rejects the GPD null at $\alpha = 0.05$.}
+\label{tab:gpd-gof}
+\end{table}
+
+%------------------------------------------------------------------------------
+\section{Bayesian computation: convergence and effective sample size}
+\label{app:diag:mcmc}
+%------------------------------------------------------------------------------
+
+Each factor's posterior over $(\xi, \sigma)$ is sampled by the adaptive
+random-walk Metropolis sampler of \S\ref{sec:method:bayes-pot}. For these
+diagnostics we run four chains per factor from overdispersed starting points
+(the GPD maximum-likelihood estimate and three perturbations), each with
+$1{,}000$ burn-in and $2{,}000$ retained iterations, sampling in
+$(\xi, \log\sigma)$. Factors are fit by independent chains with disjoint
+seeds, so their posterior draws are independent across factors by
+construction; no information is shared between per-factor posteriors.
+
+Table~\ref{tab:mcmc-diag} reports, per factor, the mean acceptance rate, the
+split-$\widehat R$ of Gelman et al., and the bulk effective sample size (ESS)
+computed by the initial-monotone-sequence estimator of Vehtari et
+al.~\cite{vehtari2021rhat}. Acceptance rates lie in $[0.22, 0.30]$,
+bracketing the Roberts--Rosenthal optimum of $0.234$ that the adaptation
+targets; the largest split-$\widehat R$ is $1.014$, so between- and
+within-chain variances have equilibrated; and the bulk ESS ranges from $328$
+to $608$ out of $8{,}000$ total post-burn-in draws, ample for the posterior
+means and standard deviations used in scoring. This finite-sample mixing is
+consistent with the Bernstein--von~Mises contraction rates of Padoan and
+Rizzelli~\cite{padoanrizzelli2024bvm} (see also Dombry et
+al.~\cite{dombry2023bayespot}). Figure~\ref{fig:mcmc-trace} shows the four
+chains for the shape and scale of Factor~1 and Factor~0; the chains are
+mutually indistinguishable and stationary after burn-in.
+
+\begin{table}[!htbp]
+\centering
+\small
+\begin{tabular}{lccccc}
+\toprule
+Factor & accept & $\widehat R(\xi)$ & $\widehat R(\sigma)$ & ESS$(\xi)$ & ESS$(\sigma)$ \\
+\midrule
+Factor 0            & $0.22$ & $1.014$ & $1.013$ & $328$ & $336$ \\
+Factor 1 (danger)   & $0.28$ & $1.008$ & $1.004$ & $536$ & $587$ \\
+Factor 2            & $0.27$ & $1.007$ & $1.007$ & $608$ & $568$ \\
+Factor 3            & $0.30$ & $1.008$ & $1.007$ & $349$ & $464$ \\
+Factor 4            & $0.24$ & $1.003$ & $1.007$ & $432$ & $504$ \\
+\bottomrule
+\end{tabular}
+\caption{Per-factor MCMC diagnostics (CODA ViT-B/16, $K = 5$, seed $42$;
+four chains, $2{,}000$ retained draws each). Split-$\widehat R$ and bulk ESS
+are computed for the shape $\xi$ and scale $\sigma$. All
+$\widehat R \le 1.014$; ESS is reported out of $8{,}000$ total draws.}
+\label{tab:mcmc-diag}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{../plan3_directional_risk/figures/mcmc_trace.pdf}
+\caption{MCMC traces (four chains) for the shape $\xi$ (left) and scale
+$\sigma$ (right) of Factor~1 (top) and Factor~0 (bottom), CODA ViT-B/16. The
+chains overlap and are stationary after burn-in, consistent with the
+split-$\widehat R$ values in Table~\ref{tab:mcmc-diag}.}
+\label{fig:mcmc-trace}
+\end{figure}
+
+%------------------------------------------------------------------------------
+\section{Predictive tail coverage}
+\label{app:diag:coverage}
+%------------------------------------------------------------------------------
+
+AUROC measures ranking only. For a generative tail model the natural
+calibration notion is whether the posterior-predictive interval covers what it
+claims: a nominal $(1-\alpha)$ highest-density predictive region should contain
+a fraction $\approx (1-\alpha)$ of held-out in-distribution exceedances. This is
+the empirical content of the coverage claim (C2) and of the ``within
+$5$~percentage points of nominal'' statement in \S\ref{sec:limitations}. We
+measure it directly: for each of $50$ random $70/30$ splits of the $548$ ID
+frames and each of the $K = 5$ factors, the one-sided (upper-tail) Bayesian POT
+is fitted on the $70\%$ train exceedances and the empirical coverage of the
+held-out $30\%$ ID exceedances is recorded, pooled over splits and factors.
+
+Table~\ref{tab:tail-coverage} and Figure~\ref{fig:tail-coverage} show that the
+mean empirical coverage lies within about one percentage point of nominal at
+every level. The per-split spread is wide (standard deviation $0.07$--$0.12$)
+because each held-out fit sees only $\approx 17$ exceedances; this is the same
+small-sample regime that motivates scoring the tails with posterior
+uncertainty rather than point estimates. We do not report classifier
+calibration metrics such as the Brier score or expected calibration error: the
+per-factor NLL is a density and ranking score, not a calibrated probability of
+the safe/fatal label, so predictive coverage is the appropriate calibration
+notion for the object the method actually produces.
+
+\begin{table}[!htbp]
+\centering
+\small
+\begin{tabular}{cccc}
+\toprule
+Nominal $1-\alpha$ & Empirical coverage & Coverage error & $n$ \\
+\midrule
+$0.80$ & $0.814 \pm 0.122$ & $0.093$ & $250$ \\
+$0.85$ & $0.861 \pm 0.099$ & $0.077$ & $250$ \\
+$0.90$ & $0.902 \pm 0.080$ & $0.063$ & $250$ \\
+$0.95$ & $0.948 \pm 0.066$ & $0.051$ & $250$ \\
+\bottomrule
+\end{tabular}
+\caption{Posterior-predictive tail coverage on held-out ID exceedances (CODA
+ViT-B/16, $K = 5$, $q = 0.90$, upper tail). Empirical coverage is the mean
+$\pm$ standard deviation over $50$ splits $\times\ 5$ factors ($n = 250$);
+coverage error is the mean $|\text{empirical} - \text{nominal}|$. Reproduced by
+\texttt{s6\_calibration/tail\_coverage.py}.}
+\label{tab:tail-coverage}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.62\textwidth]{../plan3_directional_risk/figures/tail_coverage.pdf}
+\caption{Reliability of the posterior-predictive tail intervals: nominal
+coverage $1-\alpha$ versus empirical coverage on held-out ID exceedances (CODA
+ViT-B/16, $K = 5$). Markers are the mean over $50$ splits $\times\ 5$ factors
+with $\pm 1$ standard-deviation bars; the dashed line is perfect calibration.}
+\label{fig:tail-coverage}
+\end{figure}
+
 \backmatter
 
 \bibliographystyle{abbrvnat}

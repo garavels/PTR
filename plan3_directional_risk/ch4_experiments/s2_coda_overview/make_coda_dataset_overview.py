@@ -62,9 +62,9 @@ ax_text.text(
 )
 
 bullet_data = [
-    (C_ID,    "Normal (ID):", "Common traffic objects\n(cars, buses, pedestrians, signs)"),
-    (C_SAFE,  "Safe OOD:",    "Manageable unusual objects\n(cones, bollards, construction markers)"),
-    (C_FATAL, "Fatal OOD:",   "Dangerous obstacles\n(barriers, debris, animals, concrete blocks)"),
+    (C_ID,    "Normal (ID):", "Standard road agents\n(cars, buses, pedestrians, cyclists)"),
+    (C_SAFE,  "Safe OOD:",    "Unusual but low-risk objects\n(cones, bollards, strollers, barriers)"),
+    (C_FATAL, "Fatal OOD:",   "Hazardous / obstructing objects\n(animals, debris, concrete blocks, tyres)"),
 ]
 
 row_y = [0.70, 0.44, 0.18]

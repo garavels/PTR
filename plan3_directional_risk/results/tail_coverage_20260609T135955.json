@@ -1,0 +1,51 @@
+{
+  "experiment": "tail_coverage",
+  "timestamp": "20260609T135955",
+  "config": {
+    "K": 5,
+    "q": 0.9,
+    "n_splits": 50,
+    "test_frac": 0.3,
+    "n_samples": 1500,
+    "n_burnin": 1000,
+    "alphas": [
+      0.2,
+      0.15,
+      0.1,
+      0.05
+    ],
+    "tail": "upper",
+    "seed": 42
+  },
+  "metrics": {
+    "0.80": {
+      "nominal": 0.8,
+      "empirical_mean": 0.8142322731821462,
+      "empirical_std": 0.12182893870244413,
+      "coverage_error": 0.09340445850827418,
+      "n": 250
+    },
+    "0.85": {
+      "nominal": 0.85,
+      "empirical_mean": 0.8609605488019391,
+      "empirical_std": 0.0992231488145608,
+      "coverage_error": 0.07725099839611727,
+      "n": 250
+    },
+    "0.90": {
+      "nominal": 0.9,
+      "empirical_mean": 0.9020665124830932,
+      "empirical_std": 0.08036152471917524,
+      "coverage_error": 0.06288049350732862,
+      "n": 250
+    },
+    "0.95": {
+      "nominal": 0.95,
+      "empirical_mean": 0.9479148712633043,
+      "empirical_std": 0.06625118603248242,
+      "coverage_error": 0.051380859415034945,
+      "n": 250
+    },
+    "_mean_test_exceedances": 16.74
+  }
+}
