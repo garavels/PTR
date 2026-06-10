@@ -311,6 +311,12 @@ INPUT ../plan3_directional_risk/figures/coda_factor1_inspect_styled.pdf
 INPUT /usr/local/texlive/2024/texmf-dist/fonts/tfm/public/lm/rm-lmbx10.tfm
 INPUT /usr/local/texlive/2024/texmf-dist/fonts/tfm/public/lm/rm-lmbx7.tfm
 INPUT /usr/local/texlive/2024/texmf-dist/fonts/tfm/public/lm/rm-lmbx5.tfm
+INPUT /usr/local/texlive/2024/texmf-dist/fonts/tfm/public/lm/rm-lmbx12.tfm
+INPUT ../plan3_directional_risk/figures/openood_k_sweep_delta.pdf
+INPUT ../plan3_directional_risk/figures/openood_k_sweep_delta.pdf
+INPUT ../plan3_directional_risk/figures/openood_k_sweep_delta.pdf
+INPUT ../plan3_directional_risk/figures/openood_k_sweep_delta.pdf
+INPUT ../plan3_directional_risk/figures/openood_k_sweep_delta.pdf
 INPUT ../plan3_directional_risk/figures/openood_polarity_transfer_K400.pdf
 INPUT ../plan3_directional_risk/figures/openood_polarity_transfer_K400.pdf
 INPUT ../plan3_directional_risk/figures/openood_polarity_transfer_K400.pdf

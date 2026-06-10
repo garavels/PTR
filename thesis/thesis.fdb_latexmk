@@ -1,21 +1,22 @@
 # Fdb version 4
-["bibtex thesis"] 1781016974.93644 "thesis.aux" "thesis.bbl" "thesis" 1781016976.07765 0
-  "./refs.bib" 1781009329.08649 17261 bad33f812b62985814f9daa513259bc6 ""
+["bibtex thesis"] 1781019504.98798 "thesis.aux" "thesis.bbl" "thesis" 1781019506.1161 0
+  "./refs.bib" 1781018823.49282 17263 00abf8c860e69ae15092e475a067afd2 ""
   "/usr/local/texlive/2024/texmf-dist/bibtex/bst/natbib/abbrvnat.bst" 1233624470 26532 66bed5cc59495faaa3f9ae9af9fa5e42 ""
-  "thesis.aux" 1781016975.81704 45196 6f2a9d3049e7e7bafcf781b49b0c37eb "pdflatex"
+  "thesis.aux" 1781019505.85332 46417 a56b83e75cf6d4a12db5875c625d7557 "pdflatex"
   (generated)
   "thesis.bbl"
   "thesis.blg"
   (rewritten before read)
-["pdflatex"] 1781016975.03317 "thesis.tex" "thesis.pdf" "thesis" 1781016976.07781 0
+["pdflatex"] 1781019505.06481 "thesis.tex" "thesis.pdf" "thesis" 1781019506.11625 0
   "../plan3_directional_risk/figures/backbone_danger_comparison.png" 1776640599.12842 70178 33960c85ba93906f4d6578420e46ccd4 ""
   "../plan3_directional_risk/figures/coda_dataset_overview.pdf" 1781004497.81984 100779 8796f3a0a59ef0ac4497bfe5d49fd866 ""
-  "../plan3_directional_risk/figures/coda_factor1_inspect_styled.pdf" 1781008555.10336 1365473 c3a0bf188e20332f0eeb9e5f34fe1945 ""
+  "../plan3_directional_risk/figures/coda_factor1_inspect_styled.pdf" 1781018959.58331 1699142 b05bb276f9610df8ffed7aeffc3ff2e8 ""
   "../plan3_directional_risk/figures/coda_roc.pdf" 1779877979.49253 263785 1e08bf384a354daa4799c46f2485b23c ""
   "../plan3_directional_risk/figures/coda_score_distributions.pdf" 1779877980.03864 221505 7dfdb9cac00845d4f38da56cab54dad5 ""
   "../plan3_directional_risk/figures/gpd_threshold_diagnostics.pdf" 1781004889.30624 246024 8655c414264e47dcd47196ac01f3df1c ""
   "../plan3_directional_risk/figures/mcmc_trace.pdf" 1781004894.18956 305749 ef72f9b41c37f4e86d455c0127eb742a ""
-  "../plan3_directional_risk/figures/openood_k_sweep_overlay.pdf" 1777429421.92721 37620 d9063d9204aa0231826d085813f53986 ""
+  "../plan3_directional_risk/figures/openood_k_sweep_delta.pdf" 1781019098.6747 29371 036fdaa4bd9b42acd50ea7013034bafb ""
+  "../plan3_directional_risk/figures/openood_k_sweep_overlay.pdf" 1781019098.55468 33778 d4c209640930a9382e1dc9c05b37d486 ""
   "../plan3_directional_risk/figures/openood_polarity_transfer_K400.pdf" 1777437790.24022 33095 3df51816cd996ff85f53e7d0cdcb283d ""
   "../plan3_directional_risk/figures/permutation_null.pdf" 1781016913.84295 169029 62d0c8ee3a447d5e7c1f016105604b71 ""
   "../plan3_directional_risk/figures/tail_coverage.pdf" 1781013594.34094 265953 c93bee161184145cd5ebb5fe83f04b5b ""
@@ -199,11 +200,11 @@
   "/usr/local/texlive/2024/texmf-var/fonts/map/pdftex/updmap/pdftex.map" 1735409156.8561 5467645 128b85b7cde5f5edc5cb7f1dd7ff8736 ""
   "/usr/local/texlive/2024/texmf-var/web2c/pdftex/pdflatex.fmt" 1735409138 8221434 a6d7070ccb558e6873a3ed5fd3838b1b ""
   "/usr/local/texlive/2024/texmf.cnf" 1710266656 577 e590dabc9e28c5b61546e15f63eebcdf ""
-  "thesis.aux" 1781016975.81704 45196 6f2a9d3049e7e7bafcf781b49b0c37eb "pdflatex"
-  "thesis.bbl" 1781016975.03089 13960 7c2dddecace9f53dc0f7344106f578b1 "bibtex thesis"
-  "thesis.out" 1781016975.81964 12218 375377e20a2dcc5f6bdea1e78d9952ed "pdflatex"
-  "thesis.tex" 1781016955.33894 111592 b393245bafe39f537c0fe43b2ae22ded ""
-  "thesis.toc" 1781016975.81983 7643 b8a3708a22a1d972703eccb71acb45f4 "pdflatex"
+  "thesis.aux" 1781019505.85332 46417 a56b83e75cf6d4a12db5875c625d7557 "pdflatex"
+  "thesis.bbl" 1781019505.06239 13962 aa4e2804539c9f15520818972f96711d "bibtex thesis"
+  "thesis.out" 1781019505.85591 12517 244029f0786d0ec2f8215c66bf3c060d "pdflatex"
+  "thesis.tex" 1781019485.36121 113347 1daec928d6f44f81a394a6434e62789e ""
+  "thesis.toc" 1781019505.85608 7751 bb7884bd6ece42193a27d191ac213455 "pdflatex"
   (generated)
   "thesis.aux"
   "thesis.log"

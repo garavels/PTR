@@ -529,9 +529,10 @@ the empirical $q$-quantile of the ID factor scores:
 \[
 u_k = \widehat Q_{\text{ID}, k}(q), \qquad q = 0.90,
 \]
-and the excesses are $Y_{k,i} = (z_{k,i} - u_k)$ for the
-$\hat\zeta_k = \mathbb{P}(z_k > u_k)$ fraction of ID samples that exceed
-$u_k$.
+The exceedances are indexed by $I_k = \{\, i : z_{k,i} > u_k \,\}$, the
+$\hat\zeta_k = \mathbb{P}(z_k > u_k)$ fraction of ID samples above $u_k$. For
+$j = 1, \dots, n_{\text{exc},k}$ with $n_{\text{exc},k} = |I_k|$, the excesses
+are $Y_{k,j} = z_{k,i_j} - u_k$, where $i_j \in I_k$.
 
 \paragraph{Likelihood.}
 The GPD density on the excesses takes the form
@@ -827,7 +828,10 @@ backbones.
     \centering
     \includegraphics[width=\textwidth]{../plan3_directional_risk/figures/openood_k_sweep_overlay.pdf}
     \caption{Polarity-free EVT NLL AUROC vs.\ FA factor budget $K$
-    across the five OpenOOD splits, ViT-B/16. Mahalanobis reference dotted.}
+    across the five OpenOOD splits, ViT-B/16. Mahalanobis reference dotted.
+    The companion panel (improvement over Mahalanobis) is in
+    Appendix~\ref{app:openood_ksweep_delta},
+    Figure~\ref{fig:openood_ksweep_delta}.}
     \label{fig:openood_ksweep}
 \end{figure}
 
@@ -1154,7 +1158,7 @@ protocol on safe/fatal pool; seed std is across the five FA
 seeds with full-set bootstrap 95\% CI on the seed-$42$ run. The five-seed
 AUROC stability is $\sigma = 0.001$, indicating that the directional
 signal is robust to the FA initialisation. ReAct rectification provides
-no gain (in fact, a $-0.014$ point movement within bootstrap uncertainty) on CODA,
+no gain (in fact, a $-0.014$ point movement; the reported bootstrap intervals overlap) on CODA,
 in direct contrast to OpenOOD (Chapter~\ref{ch:openood}) where ReAct is
 the dominant feature-transformation contribution. $^\dagger$The
 polarity-aware rows select per-factor tail polarity on labelled safe/fatal
@@ -1186,7 +1190,7 @@ hierarchical bootstrap, is $0.761$ with CI $[0.730, 0.792]$
 Scalar baselines sit within $0.05$ AUROC of chance: ReAct rectification,
 which lifts OpenOOD by $0.05$ to $0.09$ in AUROC, contributes essentially
 nothing on safe-vs-fatal. Composing ReAct on top of the directional
-scorer is likewise neutral ($0.763 \to 0.749$, within bootstrap uncertainty), consistent
+scorer is likewise neutral ($0.763 \to 0.749$; the reported bootstrap intervals overlap), consistent
 with ReAct clipping discarding the very factor-tail mass the Bayesian
 POT model is fitting. In this evaluation, the relevant signal therefore
 appears to be already captured by the factor-tail score, with no
@@ -1231,9 +1235,9 @@ while the latter requires immediate caution because the future motion of the obj
 \centering
 \includegraphics[width=\textwidth]{../plan3_directional_risk/figures/coda_factor1_inspect_styled.pdf}
 \caption{Factor 1 inspection on CODA (ViT-B/16, $K = 5$, seed $42$).
-\textbf{Top row}: the eight lowest-scoring safe-OOD frames, dominated by
+\textbf{Top row}: the five lowest-scoring safe-OOD frames, dominated by
 large engineered vehicles moving with traffic. \textbf{Bottom row}: the
-eight highest-scoring fatal-OOD frames, dominated by close-range animal
+five highest-scoring fatal-OOD frames, dominated by close-range animal
 appearances with little preceding context. Factor 1 therefore separates
 ``out-of-the-blue animate appearance'' from ``large engineered vehicle in
 congruent traffic flow''; the $4.9\times$ danger ratio is the
@@ -1357,7 +1361,11 @@ A central limitation is that the CODA claim rests on a
 thesis-authored severity split (Appendix~\ref{app:permutation}), not on a
 severity stratification originally provided by the dataset. We perform a
 permutation check ($p = 0.024$) as a sanity check against split-rule snooping,
-but additional external validation would further strengthen the claim.
+but the severity mapping itself remains externally unvalidated: no second
+annotator, alternative dataset, or independent operational definition has yet
+confirmed it. This is a present limitation of the evidence, not merely a
+direction for future work, and the safe/fatal boundary should be treated as
+thesis-specific until corroborated externally.
 The choice $K = 5$ was selected before any CODA evaluation, using an
 independent surrogate task: ImageNet-100 as ID, iNaturalist as safe OOD,
 and OpenImage-O as fatal OOD. This surrogate shares no images, label
@@ -1543,6 +1551,29 @@ is reproduced by
 \texttt{s7\_robustness/openood\_significance.py}.
 
 %------------------------------------------------------------------------------
+\section{EVT NLL improvement over Mahalanobis across $K$}
+\label{app:openood_ksweep_delta}
+%------------------------------------------------------------------------------
+
+Figure~\ref{fig:openood_ksweep_delta} is the companion to the AUROC sweep of
+Figure~\ref{fig:openood_ksweep} (\S\ref{sec:openood:ksweep}): it plots, per
+OpenOOD split, the gap between the polarity-free EVT NLL and the full-768D
+Mahalanobis baseline as a function of $K$. The two panels were previously
+combined; they are separated here so each is legible. The improvement is
+negative at the CODA-optimal $K = 5$ and turns positive only once $K$ is large
+enough to expose per-factor tail structure.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.72\textwidth]{../plan3_directional_risk/figures/openood_k_sweep_delta.pdf}
+\caption{Per-split $\Delta$ AUROC of polarity-free EVT NLL over the full-768D
+Mahalanobis baseline vs.\ factor budget $K$ (ViT-B/16). Companion to
+Figure~\ref{fig:openood_ksweep}. Reproduced by
+\texttt{appA\_openood/openood\_k\_sweep\_overlay.py}.}
+\label{fig:openood_ksweep_delta}
+\end{figure}
+
+%------------------------------------------------------------------------------
 \section{Polarity transfer and the LOO variant}
 \label{sec:openood:transfer}
 %------------------------------------------------------------------------------
@@ -1646,11 +1677,11 @@ statistically indistinguishable from baseline; C is significantly worse
 \toprule
 Seed & $\varphi_0$ & $\varphi_1$ & $\varphi_2$ & $\varphi_3$ & $\varphi_4$ & Top danger factors \\
 \midrule
-42   & ref     & ref     & ref     & ref     & ref     & $[1, 2, 0]$ ($4.9\times, 3.4\times, 1.4\times$) \\
-123  & $1.000$ & $1.000$ & $1.000$ & $0.993$ & $0.984$ & $[1, 2, 0]$ ($4.9\times, 3.5\times, 1.4\times$) \\
-456  & $1.000$ & $1.000$ & $1.000$ & $0.999$ & $0.990$ & $[1, 2, 0]$ ($5.0\times, 3.3\times, 1.4\times$) \\
-789  & $1.000$ & $1.000$ & $1.000$ & $0.997$ & $0.996$ & $[1, 2, 0]$ ($4.9\times, 3.3\times, 1.4\times$) \\
-2024 & $1.000$ & $1.000$ & $1.000$ & $0.996$ & $0.993$ & $[1, 2, 0]$ ($4.9\times, 3.3\times, 1.4\times$) \\
+42   & ref     & ref     & ref     & ref     & ref     & 1, 2, 0 ($4.9\times, 3.4\times, 1.4\times$) \\
+123  & $1.000$ & $1.000$ & $1.000$ & $0.993$ & $0.984$ & 1, 2, 0 ($4.9\times, 3.5\times, 1.4\times$) \\
+456  & $1.000$ & $1.000$ & $1.000$ & $0.999$ & $0.990$ & 1, 2, 0 ($5.0\times, 3.3\times, 1.4\times$) \\
+789  & $1.000$ & $1.000$ & $1.000$ & $0.997$ & $0.996$ & 1, 2, 0 ($4.9\times, 3.3\times, 1.4\times$) \\
+2024 & $1.000$ & $1.000$ & $1.000$ & $0.996$ & $0.993$ & 1, 2, 0 ($4.9\times, 3.3\times, 1.4\times$) \\
 \bottomrule
 \end{tabular}
 \caption{Tucker congruence against the seed-$42$ reference and top-three

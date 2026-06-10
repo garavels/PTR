@@ -26,7 +26,7 @@ apply()
 
 CODA_DIR = REPO_ROOT / "data" / "coda"
 FACTOR_IDX = 1       # Factor 1 is the top danger axis for ViT-B/16
-N_IMAGES   = 8       # images per row
+N_IMAGES   = 5       # images per row (fewer, larger thumbnails for readability)
 DANGER_RATIO = 4.92  # one-sided Factor-1 danger ratio (ViT-B/16, K=5, seed 42)
 
 # ── load features + image paths ───────────────────────────────────────────────
