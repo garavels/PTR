@@ -126,7 +126,7 @@ ENTRY_POINT_MODULES = [
     "future_work.generate_corrupted_nuscenes",
 ]
 
-# Figures explicitly cited via \includegraphics in thesis.tex / presentation.tex
+# Figures explicitly cited via \includegraphics in work.tex / presentation.tex
 CITED_FIGURES = [
     "coda_dataset_overview.pdf",
     "coda_score_distributions.pdf",
@@ -138,7 +138,7 @@ CITED_FIGURES = [
     "openood_polarity_transfer_K400.pdf",
 ]
 
-# Optional figures the thesis wraps in \IfFileExists
+# Optional figures the work wraps in \IfFileExists
 OPTIONAL_FIGURES = [
     "factor3_inspect.pdf",
 ]

@@ -1,11 +1,11 @@
-# Thesis edit changelog
+# Work edit changelog
 
 Edits target the 30-page-excluding-bibliography brief. Compile is clean
 (no unresolved references; all citations resolve under `abbrvnat`).
 
 ## Page-count outcome (after content cuts, no typography hacks)
 
-PDF total: **44 pages**. Layout breakdown (from `thesis.log`):
+PDF total: **44 pages**. Layout breakdown (from `work.log`):
 
 | Block                                  | Pages       | Span |
 |----------------------------------------|-------------|------|
@@ -30,13 +30,13 @@ the stricter reading is wanted, see "Suggested next cuts" at the end.
 
 ## Removed sections
 
-- §2.1.4 "Gap addressed by the thesis" — deleted entire subsection
-- §2.2.3 "Gap addressed by the thesis" — deleted entire subsection
+- §2.1.4 "Gap addressed by the work" — deleted entire subsection
+- §2.2.3 "Gap addressed by the work" — deleted entire subsection
 - §2.3 "Safety and OOD for Autonomous Driving" — collapsed from 4 subsections
   (canonical datasets, anomaly/corner-case datasets, taxonomies, distribution
   shift in driving agents) to a single CODA-focused paragraph titled
   "Safety datasets and CODA"
-- §2.5 trailing "Gap addressed by the thesis" paragraph — deleted
+- §2.5 trailing "Gap addressed by the work" paragraph — deleted
 - §2.6 "Embodied-AI Safety" — best motivation sentences pulled into the
   Introduction; section trimmed to a compact passage on Filos et al.\ and
   safe-RL
@@ -46,7 +46,7 @@ the stricter reading is wanted, see "Suggested next cuts" at the end.
   to a single ~10-line paragraph; renumbered as the chapter's closing §2.7
 - Front-matter "Data and Code Availability" chapter — deleted entire chapter
 - Introduction roadmap paragraph — deleted; the chapter now opens with
-  motivation and ends with the thesis statement plus method scope, no
+  motivation and ends with the work statement plus method scope, no
   structural roadmap
 
 ## Merged / restructured
@@ -54,7 +54,7 @@ the stricter reading is wanted, see "Suggested next cuts" at the end.
 - **Ch 4 (Tests) and Ch 5 (Results) merged into a single Chapter 4
   "Experiments and Results"** with sections:
   - §4.1 Proxy real-data scale test (single tight subsection, ~30 lines)
-  - §4.2 CODA: dataset and severity split (with the explicit "thesis-authored
+  - §4.2 CODA: dataset and severity split (with the explicit "work-authored
     split" note added)
   - §4.3 CODA: main comparison (headline 12-method table, score-distribution
     figure, paragraph on $K$-ablation)
@@ -204,12 +204,12 @@ These are flagged but not silently "fixed":
    (verify path; regenerate with `--polarity=one_sided` or equivalent).
 
 2. **Polarity-aware two-sided EVT NLL backbone numbers** (Table
-   `tab:backbone`, lines 758–767 of `thesis.tex`) come from the
+   `tab:backbone`, lines 758–767 of `work.tex`) come from the
    2026-04-19 corrected run per CLAUDE.md. The current text is consistent
    with that run; if the values have moved since, regenerate.
 
 3. **Calibration variant numbers** (§4.6) carried over from the original
-   thesis text; if the run script has been edited since, re-evaluate.
+   work text; if the run script has been edited since, re-evaluate.
 
 ## Suggested next cuts (only if 30-page-total interpretation applies)
 

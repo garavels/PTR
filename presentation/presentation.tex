@@ -47,7 +47,7 @@ decomposition of backbone features and aggregates per-factor tail negative
 log-likelihoods into a direction-sensitive score. Two variants are studied:
 a label-free one-sided marginal scorer, and a polarity-aware two-sided
 extension whose per-factor tail-direction selection requires labelled
-safe / fatal OOD calibration data. On a thesis-authored severity split of
+safe / fatal OOD calibration data. On a work-authored severity split of
 the CODA driving corpus ($548$ ID, $3{,}088$ safe, $1{,}248$ fatal), the
 label-free marginal variant beats eleven post-hoc baselines on ViT-B/16
 (AUROC $0.6733$ vs.\ ASH $0.6101$, DeLong $p < 10^{-7}$). The
@@ -338,7 +338,7 @@ safety-critical setting.
 
 The marginal (one-sided, label-free) EVT NLL scorer was evaluated under a
 five-seed Factor Analysis protocol (seeds $\{42, 123, 456, 789, 2024\}$)
-against eleven post-hoc baselines on the thesis-authored
+against eleven post-hoc baselines on the work-authored
 $548 / 3{,}088 / 1{,}248$ ID / safe / fatal split of CODA. Bootstrap $95\%$
 confidence intervals were computed by resampling the $4{,}336$
 safe-plus-fatal test points with replacement ($B = 1{,}000$); these CIs

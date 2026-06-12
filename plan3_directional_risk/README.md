@@ -1,7 +1,7 @@
 # Plan 3 — Directional Tail-Risk OOD Detection
 
-Code and outputs backing the Plan 3 thesis chapter. The directory layout
-mirrors the thesis: every section that has a figure or table has a
+Code and outputs backing the Plan 3 work chapter. The directory layout
+mirrors the work: every section that has a figure or table has a
 matching folder, and the script inside it produces those results.
 
 ## Directory layout at a glance
@@ -18,7 +18,7 @@ plan3_directional_risk/
 │   ├── results_registry.py        # JSON-backed results store
 │   └── thesis_style.py            # matplotlib palette + rcParams
 │
-├── ch4_experiments/               # Chapter 4 of the thesis
+├── ch4_experiments/               # Chapter 4 of the work
 │   ├── s1_proxy_scale_test/       # §4.1 — scale_test.py, factor_inspect.py
 │   ├── s2_coda_overview/          # §4.2 — make_coda_dataset_overview.py
 │   ├── s3_coda_main_comparison/   # §4.3 — coda_full_eval.py + 2 figure makers
@@ -29,7 +29,7 @@ plan3_directional_risk/
 │
 ├── appA_openood/                  # Appendix A — OpenOOD benchmarking
 ├── appB_aux_figures/              # Appendix B — aux figures + synthetic
-├── future_work/                   # not yet a thesis result
+├── future_work/                   # not yet a work result
 │
 ├── figures/                       # all *.pdf and *.png outputs land here
 ├── results/                       # timestamped JSON results
@@ -55,7 +55,7 @@ Examples:
 Every script reads cached features from `cache/`, writes figures to
 `figures/`, and (when applicable) appends timestamped JSON to `results/`.
 
-## Quick index — thesis section → script → cited figure
+## Quick index — work section → script → cited figure
 
 | Thesis location | Script(s) | Cited figure |
 |---|---|---|
@@ -71,7 +71,7 @@ Every script reads cached features from `cache/`, writes figures to
 | App B.5 Backbone ablation | `appB_aux_figures/make_coda_danger_ratios.py` (+ `ch4_experiments/s7_robustness/backbone_ablation.py`) | `figures/backbone_danger_comparison.png` |
 
 ¹ The proxy `factor3_inspect.pdf` requires the cached features `id_5000.npy`,
-`inat_5000.npy`, `ino_5000.npy` (not committed). The thesis uses
+`inat_5000.npy`, `ino_5000.npy` (not committed). The work uses
 `\IfFileExists` to render gracefully when the figure is absent.
 
 ## Per-section detail
@@ -186,9 +186,9 @@ There is also a polarity-intuition figure script:
 
 - `make_polarity_intuition.py` → `figures/polarity_intuition.*`.
   Diagnostic illustration of one-sided vs two-sided GPD; used during
-  paper writing, not embedded in the current thesis PDF.
+  paper writing, not embedded in the current work PDF.
 
-## Future work — not yet a thesis result
+## Future work — not yet a work result
 
 - `future_work/generate_corrupted_nuscenes.py` — nuScenes-C /
   weather-corruption pipeline. Drives the next experiment described in
@@ -196,11 +196,11 @@ There is also a polarity-intuition figure script:
 
 ## Reproducibility notes
 
-- The 9 cited figures must exist in `figures/` for `thesis.tex` to
+- The 9 cited figures must exist in `figures/` for the work to
   compile cleanly; the proxy `factor3_inspect.pdf` is wrapped in
   `\IfFileExists` and is optional.
 - Results JSONs in `results/` are timestamped and append-only;
-  re-running a script does not overwrite the snapshot used by the thesis.
+  re-running a script does not overwrite the snapshot used by the work.
 - Random seeds are pinned per script via `seed_registry.SEEDS`.
 - All path constants (`CACHE_DIR`, `FIGURES_DIR`, `RESULTS_DIR`,
   `REPO_ROOT`, `PLAN3_ROOT`) are defined once in `src/_paths.py` and

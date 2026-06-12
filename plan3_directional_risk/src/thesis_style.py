@@ -1,4 +1,4 @@
-"""Shared style constants for all thesis figures."""
+"""Shared style constants for all work figures."""
 import shutil
 import matplotlib
 import matplotlib.pyplot as plt

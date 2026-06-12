@@ -81,7 +81,7 @@ process and continues to do so every day.
 \chapter*{Abstract}
 
 Out-of-distribution detection assigns a scalar anomaly score to an input. This
-thesis argues that scalar scoring is insufficient for embodied AI: two inputs can be
+work argues that scalar scoring is insufficient for embodied AI: two inputs can be
 equally unusual while having very different safety implications. We introduce a
 Bayesian peaks-over-threshold scoring head for deep feature representations.
 In-distribution features are projected onto latent factors using Factor
@@ -150,7 +150,7 @@ The same robot entering a burning room is also out of distribution, but the appr
 The main limitation is therefore that standard scalar scorers ignore part of the operational meaning of an unfamiliar situation.
 
 
-This thesis addresses these two limitations by introducing a
+This work addresses these two limitations by introducing a
 \emph{Bayesian peaks-over-threshold scoring head} on a per-factor
 decomposition of backbone features. The feature vector is projected onto
 $K$ latent factors via probabilistic Factor Analysis (FA). For each factor
@@ -231,7 +231,7 @@ reframed the problem in feature space: they fit class-conditional Gaussians
 to the penultimate activations and scored each test sample by its minimum
 Mahalanobis distance to a class centroid. This was the first post-hoc method
 to outperform MSP on near-OOD tasks and established the feature-space
-tradition that the present thesis extends.
+tradition that the present work extends.
 
 Liu et~al.~\cite{liu2020energy} pointed out that softmax confidence is
 miscalibrated under overconfidence and proposed the energy score
@@ -270,7 +270,7 @@ softmax classifier and layers cleanly with feature-based methods. The
 field's modern post-hoc detectors are consolidated by the OpenOOD benchmark
 suite~\cite{yang2022openood,zhang2023openoodv15} and surveyed in
 Yang et~al.~\cite{yang2024survey}, which provides the canonical taxonomy
-used in this thesis; Chapter~\ref{ch:openood} reports the present method
+used in this work; Chapter~\ref{ch:openood} reports the present method
 against the OpenOOD-v1.5 leaderboard on the ImageNet-1K splits under a
 clean evaluation protocol that uses only
 $\mathcal{D}^{\text{val}}_{\text{OOD}}$ for polarity selection.
@@ -355,12 +355,12 @@ a latent decomposition.
 %------------------------------------------------------------------------------
 
 CODA~\cite{li2022coda} is the real-world corner-case dataset used in this
-thesis. It collects real driving scenes spanning 30+ novel object categories;
+work. It collects real driving scenes spanning 30+ novel object categories;
 the experiments here use the $4{,}884$ annotated frames stratified by severity
 in Chapter~\ref{ch:coda}.
 CODA itself ships object-category labels, not severity tiers; the
 \emph{safe-but-unusual} versus \emph{physically dangerous} split that the
-experiments in Chapter~\ref{ch:coda} rely on is thesis-authored, derived
+experiments in Chapter~\ref{ch:coda} rely on is work-authored, derived
 by mapping CODA category IDs to an operational severity criterion (vehicle
 contact at urban speed causing structural damage or injury). Other modern
 driving benchmarks --- Lost-and-Found, Fishyscapes, RoadAnomaly, and
@@ -629,7 +629,7 @@ This avoids applying the tail model outside its intended range
 and gives typical samples a finite, non-extreme contribution to the aggregate score.
 Because the tail branch is a negative log density and the body branch is a
 negative log empirical survival probability, the per-factor score can be
-discontinuous at $u_k$; throughout this thesis it is used only as a ranking
+discontinuous at $u_k$; throughout this work it is used only as a ranking
 score, so the ROC/AUROC comparisons are unaffected by the mixed units.
 \paragraph{Aggregate score and polarity.}
 The total anomaly score is the sum of per-factor contributions:
@@ -911,7 +911,7 @@ small mean gains sit well inside split-to-split variation. The honest reading
 of OpenOOD is therefore near parity: under the clean protocol the Bayesian
 scoring head is statistically indistinguishable from ReAct + Energy, and the
 generic-benchmark contribution (C2) is competitiveness rather than a win. This
-is consistent with the thesis position that the directional advantage emerges
+is consistent with the work position that the directional advantage emerges
 on safety-stratified OOD (Chapter~\ref{ch:coda}), not on generic OpenOOD. With
 only five OOD splits the paired test is underpowered, so these intervals
 should be read as a caution against over-interpreting the small gains, not as
@@ -935,7 +935,7 @@ structure that the scalar energy score cannot.
 %==============================================================================
 
 This chapter is the empirical case study for the directional property of
-\S\ref{sec:method:direction}, on a thesis-authored severity stratification
+\S\ref{sec:method:direction}, on a work-authored severity stratification
 of the CODA driving corpus that separates safe-unusual frames from
 fatal-OOD obstacles. Unless stated otherwise, the chapter uses $K = 5$
 factors, threshold $q = 0.90$, the ViT-B/16 backbone, and five Factor
@@ -965,7 +965,7 @@ safe / fatal OOD examples.
 
 CODA~\cite{li2022coda} ships per-object bounding-box annotations for its
 corner-case objects in real driving scenes. The severity split used here is
-\textbf{thesis-authored}, not native to CODA. Rather than grading objects by
+\textbf{work-authored}, not native to CODA. Rather than grading objects by
 intrinsic lethality, the three tiers are defined by the \emph{response the
 appropriate driving policy demands}, which is the operationally meaningful
 distinction for an embodied agent. An \emph{ID} object is a standard road
@@ -1008,7 +1008,7 @@ basket, cardboard, carton, garbage, garbage bag, plastic bag, stone, tire,
 misc \\
 \bottomrule
 \end{tabular}
-\caption{Thesis-authored CODA severity mapping (the complete
+\caption{Work-authored CODA severity mapping (the complete
 category-to-tier assignment). Each frame takes the highest-severity tier
 among the categories it contains (fatal $>$ safe $>$ ID). The split uses
 only CODA's categorical labels.}
@@ -1044,7 +1044,7 @@ information, or counterfactual relabelling of the borderline categories.
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{../plan3_directional_risk/figures/coda_dataset_overview.pdf}
-\caption{CODA severity split (thesis-authored). \textbf{Left}: frame counts
+\caption{CODA severity split (work-authored). \textbf{Left}: frame counts
 across the three tiers. \textbf{Right}: representative objects per tier; the
 complete category-to-tier mapping is given in Table~\ref{tab:coda-tiers}.}
 \label{fig:coda-overview}
@@ -1402,14 +1402,14 @@ diagnostics should be read as finite-sample evidence rather than as a
 literal guarantee.
 
 A central limitation is that the CODA claim rests on a
-thesis-authored severity split (Appendix~\ref{app:permutation}), not on a
+work-authored severity split (Appendix~\ref{app:permutation}), not on a
 severity stratification originally provided by the dataset. We perform a
 permutation check ($p = 0.024$) as a sanity check against split-rule snooping,
 but the severity mapping itself remains externally unvalidated: no second
 annotator, alternative dataset, or independent operational definition has yet
 confirmed it. This is a present limitation of the evidence, not merely a
 direction for future work, and the safe/fatal boundary should be treated as
-thesis-specific until corroborated externally.
+work-specific until corroborated externally.
 The choice $K = 5$ was selected before any CODA evaluation, using an
 independent surrogate task: ImageNet-100 as ID, iNaturalist as safe OOD,
 and OpenImage-O as fatal OOD. This surrogate shares no images, label
@@ -1484,7 +1484,7 @@ nuScenes-mini~\cite{caesar2020nuscenes} as an in-distribution candidate
 and a corrupted variant, such as weather-corrupted nuScenes or
 nuScenes-C, as safe OOD. A fatal-OOD split could then be built from CODA
 or another driving corpus containing dangerous physical obstacles. With
-limited methodological changes, the thesis setup can be reapplied to test
+limited methodological changes, the work setup can be reapplied to test
 whether the directional property generalises beyond CODA.
 
 In the current implementation, we use ReAct as one representative
@@ -1545,7 +1545,7 @@ contexts.
 %==============================================================================
 
 % Chapter "Generic OOD Benchmarking on OpenOOD" promoted to Chapter~\ref{ch:openood}
-% in the main body during the thesis restructure. The leaky in-domain numbers
+% in the main body during the work restructure. The leaky in-domain numbers
 % that used to live here are relocated to App~\ref{app:aux} as an oracle ceiling
 % with explicit protocol-violation caveat.
 
@@ -1853,7 +1853,7 @@ all five FA seeds within each backbone.}
 All analysis code, the cached backbone features, and the per-experiment result
 files (one timestamped JSON per run) are available at
 \url{https://github.com/garavels/PTR}.
-Every table and figure in this thesis is regenerated by the script named in
+Every table and figure in this work is regenerated by the script named in
 its caption, reading the cached features and result files rather than
 re-extracting features from raw images. Table~\ref{tab:repro} collects the
 datasets, feature extractors, sample sizes, seeds, thresholds, and posterior
@@ -1915,7 +1915,7 @@ cached features. These figures are reproduced by
 \label{app:permutation}
 %==============================================================================
 
-This appendix documents the thesis-authored severity stratification of the
+This appendix documents the work-authored severity stratification of the
 CODA corpus used throughout Chapter~\ref{ch:coda}, and reports a
 permutation-invariance check that distinguishes structural signal from
 data-snooping artefacts of the split rule.
@@ -1927,7 +1927,7 @@ data-snooping artefacts of the split rule.
 
 CODA~\cite{li2022coda} ships per-object bounding-box annotations: every
 flagged object in a frame carries one of CODA's corner-case category
-labels. The severity stratification used in this thesis is derived from
+labels. The severity stratification used in this work is derived from
 these category labels by a fixed rule, defined before the reported model
 fitting on CODA features. Each frame is assigned to the highest-severity
 tier among the object categories it contains, with priority

@@ -29,6 +29,9 @@
 \citation{liang2018odin}
 \citation{lee2018mahalanobis}
 \citation{liu2020energy}
+\citation{sun2021react}
+\citation{sun2022knn}
+\citation{ren2021rmd}
 \@writefile{toc}{\contentsline {chapter}{\numberline {2}Related work}{4}{chapter.2}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
@@ -36,9 +39,7 @@
 \@writefile{toc}{\contentsline {section}{\numberline {2.1}Out-of-distribution detection}{4}{section.2.1}\protected@file@percent }
 \newlabel{sec:lit:ood}{{2.1}{4}{Out-of-distribution detection}{section.2.1}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {2.1.1}The foundational scalar-score era}{4}{subsection.2.1.1}\protected@file@percent }
-\citation{sun2021react}
-\citation{sun2022knn}
-\citation{ren2021rmd}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1.2}The post-hoc feature-space wave (2021--2023)}{4}{subsection.2.1.2}\protected@file@percent }
 \citation{wang2022vim}
 \citation{djurisic2023ash}
 \citation{hendrycks2022scaling}
@@ -52,7 +53,6 @@
 \citation{scheirer2013openset,bendale2016openmax}
 \citation{bendale2016openmax}
 \citation{rudd2017evm}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.1.2}The post-hoc feature-space wave (2021--2023)}{5}{subsection.2.1.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {2.1.3}Training-time OOD and open-set recognition}{5}{subsection.2.1.3}\protected@file@percent }
 \citation{pickands1975,balkemadehaan1974}
 \citation{coles2001extremes}
@@ -67,6 +67,7 @@
 \@writefile{toc}{\contentsline {subsection}{\numberline {2.2.2}EVT in anomaly and OOD detection}{6}{subsection.2.2.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Streaming univariate anomaly detection.}{6}{section*.7}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Per-class tail modelling for open-set classification.}{6}{section*.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Multivariate and distance-based GPD detectors.}{6}{section*.9}\protected@file@percent }
 \citation{li2022coda}
 \citation{pinggera2016lostandfound,blum2021fishyscapes,lis2019roadanomaly,chan2021smiyc}
 \citation{bogdoll2022anomalysurvey}
@@ -74,19 +75,18 @@
 \citation{cook2020nusa}
 \citation{ndiour2020subspace}
 \citation{bishop2006prml}
-\@writefile{toc}{\contentsline {paragraph}{Multivariate and distance-based GPD detectors.}{7}{section*.9}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {2.3}Safety datasets and CODA}{7}{section.2.3}\protected@file@percent }
 \newlabel{sec:lit:av}{{2.3}{7}{Safety datasets and CODA}{section.2.3}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {2.4}Factor Analysis and subspace structure for OOD}{7}{section.2.4}\protected@file@percent }
 \newlabel{sec:lit:factor}{{2.4}{7}{Factor Analysis and subspace structure for OOD}{section.2.4}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {2.4.1}Principal-subspace methods}{7}{subsection.2.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.4.2}Factor Analysis as a decomposition}{7}{subsection.2.4.2}\protected@file@percent }
 \citation{kendallgal2017uncertainty}
 \citation{lakshminarayanan2017ensembles}
 \citation{gal2016dropout}
 \citation{doula2024arcp,lindemann2023conformal}
 \citation{filos2020adarip}
 \citation{garciafernandez2015safeRL}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.4.2}Factor Analysis as a decomposition}{8}{subsection.2.4.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {2.5}Direction-aware and asymmetric uncertainty}{8}{section.2.5}\protected@file@percent }
 \newlabel{sec:lit:dir}{{2.5}{8}{Direction-aware and asymmetric uncertainty}{section.2.5}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {2.6}Embodied-AI safety under distribution shift}{8}{section.2.6}\protected@file@percent }
@@ -156,11 +156,11 @@
 \newlabel{ch:coda}{{5}{20}{CODA: directional tail risk on safety-stratified OOD}{chapter.5}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {5.1}CODA: dataset and severity split}{20}{section.5.1}\protected@file@percent }
 \newlabel{sec:coda-data}{{5.1}{20}{CODA: dataset and severity split}{section.5.1}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {5.1}{\ignorespaces Thesis-authored CODA severity mapping (the complete category-to-tier assignment). Each frame takes the highest-severity tier among the categories it contains (fatal $>$ safe $>$ ID). The split uses only CODA's categorical labels.}}{21}{table.5.1}\protected@file@percent }
-\newlabel{tab:coda-tiers}{{5.1}{21}{Thesis-authored CODA severity mapping (the complete category-to-tier assignment). Each frame takes the highest-severity tier among the categories it contains (fatal $>$ safe $>$ ID). The split uses only CODA's categorical labels}{table.5.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {5.1}{\ignorespaces Work-authored CODA severity mapping (the complete category-to-tier assignment). Each frame takes the highest-severity tier among the categories it contains (fatal $>$ safe $>$ ID). The split uses only CODA's categorical labels.}}{21}{table.5.1}\protected@file@percent }
+\newlabel{tab:coda-tiers}{{5.1}{21}{Work-authored CODA severity mapping (the complete category-to-tier assignment). Each frame takes the highest-severity tier among the categories it contains (fatal $>$ safe $>$ ID). The split uses only CODA's categorical labels}{table.5.1}{}}
 \@writefile{toc}{\contentsline {paragraph}{Borderline categories.}{21}{section*.26}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {5.1}{\ignorespaces CODA severity split (thesis-authored). \textbf  {Left}: frame counts across the three tiers. \textbf  {Right}: representative objects per tier; the complete category-to-tier mapping is given in Table~\ref {tab:coda-tiers}.}}{22}{figure.5.1}\protected@file@percent }
-\newlabel{fig:coda-overview}{{5.1}{22}{CODA severity split (thesis-authored). \textbf {Left}: frame counts across the three tiers. \textbf {Right}: representative objects per tier; the complete category-to-tier mapping is given in Table~\ref {tab:coda-tiers}}{figure.5.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.1}{\ignorespaces CODA severity split (work-authored). \textbf  {Left}: frame counts across the three tiers. \textbf  {Right}: representative objects per tier; the complete category-to-tier mapping is given in Table~\ref {tab:coda-tiers}.}}{22}{figure.5.1}\protected@file@percent }
+\newlabel{fig:coda-overview}{{5.1}{22}{CODA severity split (work-authored). \textbf {Left}: frame counts across the three tiers. \textbf {Right}: representative objects per tier; the complete category-to-tier mapping is given in Table~\ref {tab:coda-tiers}}{figure.5.1}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {5.2}CODA: main comparison}{22}{section.5.2}\protected@file@percent }
 \newlabel{sec:coda-main}{{5.2}{22}{CODA: main comparison}{section.5.2}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {5.2}{\ignorespaces Marginal EVT NLL (label-free, one-sided) vs.\ 11 post-hoc OOD baselines on CODA (ViT-B/16, five-seed FA, bootstrap $B = 1{,}000$). The DeLong paired tests are computed on the $4{,}336$ safe-plus-fatal test points and confirm the AUROC gap.}}{23}{table.5.2}\protected@file@percent }

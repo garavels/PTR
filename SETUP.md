@@ -129,7 +129,7 @@ tesi/
 │   ├── figures/               — final figures cited by thesis.tex
 │   ├── results/               — JSON result records per experiment
 │   └── cache/                 — cached ViT features (gitignored, .npy)
-├── thesis/                    — LaTeX thesis (thesis.tex, refs.bib, ...)
+├── thesis/                    — LaTeX work (thesis.tex, refs.bib, ...)
 ├── presentation/              — LaTeX defense slides
 ├── tests/                     — pytest suite (figures, imports, structure)
 └── data/                      — gitignored

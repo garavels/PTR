@@ -1,12 +1,12 @@
 # Literature Review
 
-**Thesis:** Directional Tail Risk for Safe Out-of-Distribution Detection in
+**Work:** Directional Tail Risk for Safe Out-of-Distribution Detection in
 Embodied AI.
 
-**Scope.** This review organises the prior work that the thesis stands on and
+**Scope.** This review organises the prior work that the work stands on and
 against. It is deliberately narrative rather than exhaustive: each subsection
 picks the load-bearing citations for a theme and ends by making explicit the
-gap that the thesis fills. Six themes are covered in order: (1) out-of-
+gap that the work fills. Six themes are covered in order: (1) out-of-
 distribution detection, (2) Extreme Value Theory in machine learning, (3)
 safety and OOD for autonomous driving, (4) factor- and subspace-based OOD,
 (5) direction-aware and asymmetric uncertainty, (6) embodied-AI safety under
@@ -40,7 +40,7 @@ in feature space: they fit class-conditional Gaussians to the penultimate
 activations and scored each test sample by its minimum Mahalanobis distance
 to a class centroid. This was the first post-hoc method to outperform MSP on
 near-OOD tasks and established the feature-space tradition that the present
-thesis extends.
+work extends.
 
 Liu et al. [liu2020energy] pointed out that softmax confidence is miscalibrated
 under overconfidence and proposed the energy score
@@ -109,7 +109,7 @@ into a classifier that fits per-class Weibull tails to pairwise distances,
 providing the first mass-produced link between OOD detection and formal
 Extreme Value Theory.
 
-### 1.5 Gap addressed by the thesis
+### 1.5 Gap addressed by the work
 
 Every detector cited above reduces the position of the test sample in feature
 space to a *single scalar* (softmax, energy, max-logit, Mahalanobis, KNN,
@@ -118,7 +118,7 @@ samples that are equidistant from the ID mean are assigned identical anomaly
 scores regardless of the *direction* in which they deviate, so the detector
 cannot distinguish a semantically benign shift (brighter sky, unfamiliar
 vegetation) from a semantically dangerous one (concrete barrier, fallen
-pole). This thesis keeps the post-hoc setting, but replaces the scalar
+pole). This work keeps the post-hoc setting, but replaces the scalar
 summary with a vector of per-factor tail probabilities, and shows
 empirically that this vector carries the direction information that every
 prior post-hoc scorer discards.
@@ -140,7 +140,7 @@ conditions. The Peaks-Over-Threshold (POT) methodology, canonised in Coles'
 textbook [coles2001extremes], operationalises this result: pick a threshold,
 fit a GPD with shape $\xi$ and scale $\sigma$ to the exceedances, and use the
 fitted tail for inference on rare-event probabilities. The multivariate
-extension used in the thesis is the conditional-extremes approach of
+extension used in the work is the conditional-extremes approach of
 Heffernan and Tawn [heffernan2004conditional], which models the joint tail
 by conditioning on one component being large and fitting a semi-parametric
 regression to the others; this is what the synthetic two-dimensional
@@ -174,16 +174,16 @@ model. These papers establish GPD as a credible tail-fitting primitive for
 neural-feature detectors but do not fit the GPD *per axis* of a latent
 decomposition.
 
-### 2.3 Gap addressed by the thesis
+### 2.3 Gap addressed by the work
 
 No prior OOD detector fits a GPD **per latent factor** of a feature-analysis
 decomposition. The Extreme Value Machine fits tails per class, not per
 direction; SPOT fits one tail to one univariate stream; Vignotto--Engelke and
-Clifton et al. fit one tail to one derived score. The thesis's construction
+Clifton et al. fit one tail to one derived score. The work's construction
 --- factor analysis of penultimate features, followed by polarity-aware
 two-sided GPD fits on each factor independently, followed by a
 negative-log-likelihood aggregation --- is, to the best of our search, novel.
-This is the most discriminating technical point of the thesis.
+This is the most discriminating technical point of the work.
 
 ---
 
@@ -219,7 +219,7 @@ SegmentMeIfYouCan (SMIYC) [chan2021smiyc] is the definitive modern
 benchmark, providing both anomalous-object and road-obstacle tracks with
 standardised evaluation.
 
-CODA [li2022coda] is the real-world corner-case dataset used in the thesis.
+CODA [li2022coda] is the real-world corner-case dataset used in the work.
 It curates 1,500 driving scenes with 30+ novel object categories and provides
 the critical annotation-tiered split --- common, safe-but-unusual, physically
 dangerous --- that makes the safe-vs-fatal evaluation in Chapter~5 possible.
@@ -246,7 +246,7 @@ robust planner. Their CARNOVEL benchmark is one of the few in the
 autonomous-driving literature to explicitly bundle distribution shifts of
 different *severity* into a single evaluation suite.
 
-### 3.5 Gap addressed by the thesis
+### 3.5 Gap addressed by the work
 
 The driving OOD literature is dominated by two paradigms: (i) anomaly
 *segmentation* on Cityscapes-like road scenes (Fishyscapes, SMIYC, RoadAnomaly,
@@ -256,7 +256,7 @@ and followers). Both paradigms treat every anomaly as equally worth flagging
 *safe* anomalies (weather, lighting, unusual but non-threatening objects)
 from *fatal* anomalies (physical obstacles in the trajectory) at the method
 level. CODA [li2022coda] provides the three-tier labels that make this
-evaluation possible; this thesis is the first to use them to drive a
+evaluation possible; this work is the first to use them to drive a
 *direction-aware* OOD detector rather than merely to report scalar AUROC on
 a single OOD pool.
 
@@ -287,14 +287,14 @@ Unlike PCA, FA separates signal covariance from a per-feature noise
 component, which is relevant when the penultimate layer of a vision backbone
 produces features with strongly heteroscedastic per-coordinate variance.
 
-### 4.3 Gap addressed by the thesis
+### 4.3 Gap addressed by the work
 
 Principal-subspace methods (ViM, NuSA, Ndiour) reduce the subspace evidence
 to a *single* scalar (residual norm, null-space magnitude, log-likelihood
 under a single density). They therefore share the direction-blind limitation
 of scalar detectors: a large residual in a semantically benign direction is
 treated identically to a large residual in a safety-relevant direction.
-This thesis retains the subspace-decomposition motif from ViM and NuSA but
+This work retains the subspace-decomposition motif from ViM and NuSA but
 fits a full *tail model per factor* rather than collapsing the factor scores
 into a single norm. The Factor-3 analysis in Chapter~5 --- which interprets
 the top-danger factor as an organic-vs-engineered axis --- demonstrates
@@ -336,7 +336,7 @@ application-driven conceptualisation of corner cases [heidecker2021corner]
 likewise argues that corner cases should be classified by consequence, but
 stops short of proposing a consequence-aware detector.
 
-### 5.4 Gap addressed by the thesis
+### 5.4 Gap addressed by the work
 
 The uncertainty and conformal literatures answer *how uncertain is the
 model?* but not *which axis of the feature space is the input unusual in?*.
@@ -363,7 +363,7 @@ decision" failure mode that directional detectors are designed to prevent.
 
 Filos et al. [filos2020adarip] train imitative planners that fall back to a
 robust controller when OOD is detected; their CARNOVEL benchmark remains the
-closest analogue to the safe-vs-fatal evaluation in the present thesis. More
+closest analogue to the safe-vs-fatal evaluation in the present work. More
 recent work layers vision-language models [HERMES; LLM-driving] on top of
 this pattern, using language as a richer OOD signal, but still treats all
 OOD as a single category.
@@ -374,18 +374,18 @@ The broader safe-RL literature --- ActSafe [as2024actsafe], HASARD
 [tomilin2024hasard], and the safe-exploration formulations surveyed by
 [garciafernandez2015safeRL] --- addresses *how to act* under uncertainty
 about constraint satisfaction. This is orthogonal but complementary to the
-present thesis: a direction-aware detector is the upstream perception-side
+present work: a direction-aware detector is the upstream perception-side
 input that a safe planner would use to decide *when* to slow down,
 *when* to hand over, or *when* to ignore the anomaly.
 
-### 6.4 Gap addressed by the thesis
+### 6.4 Gap addressed by the work
 
 Embodied-AI safety literature frames the problem (distributional shift,
 silent failures, safe fallback) but leaves the perception-side detector as a
 black-box scalar. By providing a perception-side detector whose output
 variable is semantically interpretable --- a vector of per-factor tail
 exceedance probabilities, with identifiable per-factor meaning --- this
-thesis provides the primitive that a downstream safe planner needs in order
+work provides the primitive that a downstream safe planner needs in order
 to make *differentiated* safety decisions.
 
 ---
@@ -393,7 +393,7 @@ to make *differentiated* safety decisions.
 ## 7. Priority Search
 
 Targeted searches were run on the specific combinations most likely to
-*pre-empt* the thesis's contribution. The queries and their outcomes:
+*pre-empt* the work's contribution. The queries and their outcomes:
 
 1. **"per-factor GPD OOD detection neural network"** --- no prior match.
    The only hit combining "GPD" and "OOD" is Vignotto--Engelke's univariate
@@ -412,15 +412,15 @@ Targeted searches were run on the specific combinations most likely to
 The priority search is therefore clean: no prior work fits per-factor
 Generalised Pareto tails to a factor-analysis decomposition of deep features,
 and no prior work uses the resulting direction-aware vector to separate safe
-from fatal OOD on driving data. This matches the thesis's headline claim.
+from fatal OOD on driving data. This matches the work's headline claim.
 
 ---
 
 ## 8. Positioning Paragraph
 
-*Suggested paste into the thesis introduction:*
+*Suggested paste into the work introduction:*
 
-> This thesis sits at the confluence of three mature literatures and one
+> This work sits at the confluence of three mature literatures and one
 > under-studied question. Post-hoc OOD detection has matured from scalar
 > softmax confidence [hendrycks2017baseline] through feature-space distances
 > [lee2018mahalanobis; sun2022knn] to subspace-residual scores [wang2022vim;
@@ -436,7 +436,7 @@ from fatal OOD on driving data. This matches the thesis's headline claim.
 > first real-data corpus that separates *safe-but-unusual* from *physically
 > dangerous* anomalies. The under-studied question is whether a detector
 > that is *direction-aware* in feature space can separate these two
-> anomaly tiers where scalar detectors cannot. This thesis answers yes: by
+> anomaly tiers where scalar detectors cannot. This work answers yes: by
 > fitting a Generalised Pareto tail to each axis of a Factor-Analysis
 > decomposition of the penultimate features, by aggregating the per-factor
 > tail evidence with a polarity-aware two-sided EVT negative log-likelihood,

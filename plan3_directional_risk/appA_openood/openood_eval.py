@@ -268,7 +268,7 @@ def print_split_table(split: str, agg: dict, n_seeds: int):
 def write_tex_table(per_split_agg: dict[str, dict], out_path: Path) -> None:
     """Emit a LaTeX fragment with one block per OOD split.
 
-    The thesis appendix consumes this via \\input{openood_results}.
+    The work appendix consumes this via \\input{openood_results}.
     """
     out_path.parent.mkdir(parents=True, exist_ok=True)
     methods_order = [
@@ -360,7 +360,7 @@ def main():
     parser.add_argument("--device",      type=str,   default="cpu")
     parser.add_argument("--skip-logit",  action="store_true")
     parser.add_argument("--write-tex",   action="store_true",
-                        help="Also emit thesis/openood_results.tex for \\input{}.")
+                        help="Also emit work/openood_results.tex for \\input{}.")
     parser.add_argument("--splits", nargs="+", default=OOD_SPLITS,
                         help=f"OOD splits to evaluate (default: all of {OOD_SPLITS}).")
     args = parser.parse_args()

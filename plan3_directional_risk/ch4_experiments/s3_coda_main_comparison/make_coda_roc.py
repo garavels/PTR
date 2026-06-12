@@ -2,7 +2,7 @@
 Generate publication-quality ROC overlay: EVT NLL, KNN, Mahalanobis on the
 CODA safe-vs-fatal task (ViT-B/16, K=5, seed 42).
 
-This produces the figure referenced from Chapter 4 of the thesis as
+This produces the figure referenced from Chapter 4 of the work as
 fig:coda-roc.
 """
 

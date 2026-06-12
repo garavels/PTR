@@ -1,7 +1,7 @@
 """
 coda_labelfree_bayes_hybrid.py — Apples-to-apples label-free Bayesian EVT on CODA.
 
-The "direction vs magnitude" table (thesis tab:coda_hybrid) compares the
+The "direction vs magnitude" table (work tab:coda_hybrid) compares the
 *polarity-aware* (label-aware) Bayesian EVT head against label-free scalar
 baselines (Mahalanobis, ReAct+Energy). That comparison is not apples-to-apples:
 the Bayesian rows consume OOD labels to pick each factor's tail side, the scalar

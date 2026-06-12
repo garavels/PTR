@@ -8,7 +8,7 @@ with the user after the K-sweep and polarity-transfer diagnostics:
         Mahalanobis, KNN, ViM, RMD, KNN+, Cosine KNN  (feature-based)
         Energy, MaxLogit, KL-Matching                 (logit-based, OpenOOD-tier-2 baselines)
         ReAct, ASH                                    (logit + feature, validation-tuned)
-        EVT NLL (polarity-free, two-sided)            (this thesis, post-hoc)
+        EVT NLL (polarity-free, two-sided)            (this work, post-hoc)
 
     Label-aware in-domain (split-first 70/30, average over n=10 splits):
         EVT NLL (polarity-aware, in-domain)

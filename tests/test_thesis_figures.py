@@ -1,11 +1,11 @@
-"""Tests that the figures the thesis cites actually exist on disk.
+"""Tests that the figures the work cites actually exist on disk.
 
 The reorg moved figures from ``plan3_directional_risk/<name>`` to
 ``plan3_directional_risk/figures/<name>`` and updated 13 includegraphics
-paths in thesis.tex / presentation.tex. These tests assert:
+paths in work.tex / presentation.tex. These tests assert:
 
 1. Every cited figure file exists in ``plan3_directional_risk/figures/``.
-2. Every includegraphics in thesis.tex / presentation.tex points at a
+2. Every includegraphics in work.tex / presentation.tex points at a
    file that exists on disk.
 3. No includegraphics still uses the legacy
    ``../plan3_directional_risk/<name>`` path (without ``figures/``).
@@ -27,7 +27,7 @@ INCLUDEGRAPHICS = re.compile(
 
 @pytest.mark.parametrize("name", CITED_FIGURES)
 def test_cited_figure_exists(figures_dir: Path, name: str) -> None:
-    """Each figure cited via \\includegraphics in the thesis is on disk."""
+    """Each figure cited via \\includegraphics in the work is on disk."""
     path = figures_dir / name
     assert path.is_file(), f"missing cited figure: {path}"
     assert path.stat().st_size > 0, f"cited figure is empty: {path}"

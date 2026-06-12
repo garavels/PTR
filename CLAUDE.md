@@ -196,7 +196,7 @@ breaking it into smaller focused files. Keep the project navigable.
 ## 8. Project State
 
 ### What This Project Is
-PhD/thesis research on **Extreme Value Theory (EVT) for safe Out-of-Distribution
+PhD/work research on **Extreme Value Theory (EVT) for safe Out-of-Distribution
 detection in embodied AI**. The active line of work lives entirely in
 `plan3_directional_risk/`; two earlier explorations were removed from the repo
 (see *Earlier explorations* below).
@@ -219,7 +219,7 @@ detection in embodied AI**. The active line of work lives entirely in
 
 ### Plan 3 — `plan3_directional_risk/` ← ACTIVE
 **Directional tail-risk: distinguishing fatal anomalies from safe outliers.**
-Thesis: scalar OOD metrics (Mahalanobis, KNN) are blind to the *direction* of
+The work: scalar OOD metrics (Mahalanobis, KNN) are blind to the *direction* of
 deviation. A per-factor EVT model (GPD per latent factor) is direction-aware
 and correctly separates safe OOD from fatal OOD.
 

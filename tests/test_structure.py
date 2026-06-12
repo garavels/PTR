@@ -60,7 +60,7 @@ def test_entry_point_modules_present(plan3_root: Path) -> None:
 
 
 def test_readme_exists(plan3_root: Path) -> None:
-    """The thesis-section index README is present."""
+    """The work-section index README is present."""
     readme = plan3_root / "README.md"
     assert readme.is_file()
     text = readme.read_text(encoding="utf-8")
