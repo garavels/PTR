@@ -50,39 +50,39 @@
 \contentsline {paragraph}{Leave-one-out (label-aware, cross-distribution).}{17}{section*.25}%
 \contentsline {section}{\numberline {4.2}Sensitivity to the number of factors $K$}{17}{section.4.2}%
 \contentsline {section}{\numberline {4.3}Headline: ReAct + Bayes across three backbones}{17}{section.4.3}%
-\contentsline {chapter}{\numberline {5}CODA: directional tail risk on safety-stratified OOD}{21}{chapter.5}%
-\contentsline {section}{\numberline {5.1}CODA: dataset and severity split}{21}{section.5.1}%
-\contentsline {paragraph}{Borderline categories.}{22}{section*.26}%
-\contentsline {section}{\numberline {5.2}CODA: main comparison}{23}{section.5.2}%
+\contentsline {chapter}{\numberline {5}CODA: directional tail risk on safety-stratified OOD}{20}{chapter.5}%
+\contentsline {section}{\numberline {5.1}CODA: dataset and severity split}{20}{section.5.1}%
+\contentsline {paragraph}{Borderline categories.}{21}{section*.26}%
+\contentsline {section}{\numberline {5.2}CODA: main comparison}{22}{section.5.2}%
 \contentsline {section}{\numberline {5.3}Polarity-aware variant: direction vs magnitude}{25}{section.5.3}%
 \contentsline {paragraph}{(i) The label-free Bayesian head already beats the scalar baselines; labels add a further increment.}{26}{section*.27}%
-\contentsline {paragraph}{(ii) Magnitude and direction appear operationally orthogonal.}{27}{section*.28}%
-\contentsline {section}{\numberline {5.4}CODA: per-factor structure}{27}{section.5.4}%
-\contentsline {section}{\numberline {5.5}Robustness}{28}{section.5.5}%
-\contentsline {paragraph}{Factor stability.}{28}{section*.29}%
-\contentsline {paragraph}{ID-size sensitivity.}{29}{section*.30}%
-\contentsline {paragraph}{Backbone robustness.}{29}{section*.31}%
-\contentsline {chapter}{\numberline {6}Discussion and conclusion}{31}{chapter.6}%
-\contentsline {section}{\numberline {6.1}Limitations}{31}{section.6.1}%
-\contentsline {section}{\numberline {6.2}Future work}{32}{section.6.2}%
-\contentsline {section}{\numberline {6.3}Conclusion}{34}{section.6.3}%
-\contentsline {chapter}{\numberline {A}OpenOOD supplementary results}{35}{appendix.A}%
-\contentsline {section}{\numberline {A.1}Per-split AUROC under the clean protocol}{35}{section.A.1}%
-\contentsline {section}{\numberline {A.2}EVT NLL improvement over Mahalanobis across $K$}{36}{section.A.2}%
-\contentsline {section}{\numberline {A.3}Polarity transfer and the LOO variant}{36}{section.A.3}%
-\contentsline {section}{\numberline {A.4}Oracle ceiling: leaky in-domain protocol}{37}{section.A.4}%
-\contentsline {chapter}{\numberline {B}Auxiliary tables and figures}{38}{appendix.B}%
-\contentsline {section}{\numberline {B.1}Calibration-variant details}{38}{section.B.1}%
-\contentsline {section}{\numberline {B.2}Factor stability: full congruence matrix}{39}{section.B.2}%
-\contentsline {section}{\numberline {B.3}ID-size sensitivity: full table}{39}{section.B.3}%
-\contentsline {section}{\numberline {B.4}Backbone ablation: full tables and figures}{40}{section.B.4}%
-\contentsline {section}{\numberline {B.5}Data and code availability}{41}{section.B.5}%
-\contentsline {paragraph}{Code and artefacts.}{41}{section*.32}%
-\contentsline {paragraph}{Computational cost.}{42}{section*.33}%
-\contentsline {chapter}{\numberline {C}CODA severity split and permutation invariance}{43}{appendix.C}%
-\contentsline {section}{\numberline {C.1}Construction of the safe / fatal split}{43}{section.C.1}%
-\contentsline {section}{\numberline {C.2}Permutation invariance result}{44}{section.C.2}%
-\contentsline {chapter}{\numberline {D}GPD and Bayesian computation diagnostics}{46}{appendix.D}%
-\contentsline {section}{\numberline {D.1}Threshold diagnostics for the GPD fits}{46}{section.D.1}%
-\contentsline {section}{\numberline {D.2}Bayesian computation: convergence and effective sample size}{48}{section.D.2}%
-\contentsline {section}{\numberline {D.3}Predictive tail coverage}{48}{section.D.3}%
+\contentsline {paragraph}{(ii) Magnitude and direction appear operationally orthogonal.}{26}{section*.28}%
+\contentsline {section}{\numberline {5.4}CODA: per-factor structure}{26}{section.5.4}%
+\contentsline {section}{\numberline {5.5}Robustness}{27}{section.5.5}%
+\contentsline {paragraph}{Factor stability.}{27}{section*.29}%
+\contentsline {paragraph}{ID-size sensitivity.}{28}{section*.30}%
+\contentsline {paragraph}{Backbone robustness.}{28}{section*.31}%
+\contentsline {chapter}{\numberline {6}Discussion and conclusion}{30}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Limitations}{30}{section.6.1}%
+\contentsline {section}{\numberline {6.2}Future work}{31}{section.6.2}%
+\contentsline {section}{\numberline {6.3}Conclusion}{33}{section.6.3}%
+\contentsline {chapter}{\numberline {A}OpenOOD supplementary results}{34}{appendix.A}%
+\contentsline {section}{\numberline {A.1}Per-split AUROC under the clean protocol}{34}{section.A.1}%
+\contentsline {section}{\numberline {A.2}EVT NLL improvement over Mahalanobis across $K$}{35}{section.A.2}%
+\contentsline {section}{\numberline {A.3}Polarity transfer and the LOO variant}{35}{section.A.3}%
+\contentsline {section}{\numberline {A.4}Oracle ceiling: leaky in-domain protocol}{36}{section.A.4}%
+\contentsline {chapter}{\numberline {B}Auxiliary tables and figures}{37}{appendix.B}%
+\contentsline {section}{\numberline {B.1}Calibration-variant details}{37}{section.B.1}%
+\contentsline {section}{\numberline {B.2}Factor stability: full congruence matrix}{38}{section.B.2}%
+\contentsline {section}{\numberline {B.3}ID-size sensitivity: full table}{38}{section.B.3}%
+\contentsline {section}{\numberline {B.4}Backbone ablation: full tables and figures}{39}{section.B.4}%
+\contentsline {section}{\numberline {B.5}Data and code availability}{40}{section.B.5}%
+\contentsline {paragraph}{Code and artefacts.}{40}{section*.32}%
+\contentsline {paragraph}{Computational cost.}{41}{section*.33}%
+\contentsline {chapter}{\numberline {C}CODA severity split and permutation invariance}{42}{appendix.C}%
+\contentsline {section}{\numberline {C.1}Construction of the safe / fatal split}{42}{section.C.1}%
+\contentsline {section}{\numberline {C.2}Permutation invariance result}{43}{section.C.2}%
+\contentsline {chapter}{\numberline {D}GPD and Bayesian computation diagnostics}{44}{appendix.D}%
+\contentsline {section}{\numberline {D.1}Threshold diagnostics for the GPD fits}{44}{section.D.1}%
+\contentsline {section}{\numberline {D.2}Bayesian computation: convergence and effective sample size}{46}{section.D.2}%
+\contentsline {section}{\numberline {D.3}Predictive tail coverage}{46}{section.D.3}%

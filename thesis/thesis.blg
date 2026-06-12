@@ -3,44 +3,44 @@ Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
 The top-level auxiliary file: thesis.aux
 The style file: abbrvnat.bst
 Database file #1: refs.bib
-You've used 53 entries,
+You've used 51 entries,
             2773 wiz_defined-function locations,
-            832 strings with 13643 characters,
-and the built_in function-call counts, 28101 in all, are:
-= -- 2291
-> -- 2132
-< -- 22
-+ -- 713
-- -- 660
-* -- 2335
-:= -- 4343
-add.period$ -- 164
-call.type$ -- 53
-change.case$ -- 375
-chr.to.int$ -- 53
-cite$ -- 106
-duplicate$ -- 1233
-empty$ -- 2136
-format.name$ -- 740
-if$ -- 5849
+            822 strings with 13417 characters,
+and the built_in function-call counts, 27282 in all, are:
+= -- 2215
+> -- 2090
+< -- 20
++ -- 699
+- -- 648
+* -- 2275
+:= -- 4217
+add.period$ -- 158
+call.type$ -- 51
+change.case$ -- 365
+chr.to.int$ -- 51
+cite$ -- 102
+duplicate$ -- 1194
+empty$ -- 2066
+format.name$ -- 722
+if$ -- 5677
 int.to.chr$ -- 1
 int.to.str$ -- 1
-missing$ -- 56
-newline$ -- 277
-num.names$ -- 212
-pop$ -- 853
+missing$ -- 54
+newline$ -- 267
+num.names$ -- 204
+pop$ -- 835
 preamble$ -- 1
-purify$ -- 325
+purify$ -- 317
 quote$ -- 0
-skip$ -- 961
+skip$ -- 929
 stack$ -- 0
-substring$ -- 630
-swap$ -- 138
+substring$ -- 601
+swap$ -- 136
 text.length$ -- 5
 text.prefix$ -- 0
 top$ -- 0
-type$ -- 568
+type$ -- 546
 warning$ -- 0
-while$ -- 198
+while$ -- 190
 width$ -- 0
-write$ -- 670
+write$ -- 645

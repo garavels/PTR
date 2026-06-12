@@ -18,8 +18,9 @@ The Padoan-Rizzelli construction gives:
      with Hellinger-distance accuracy guarantees (their Corollary 3.4).
   2. Predictive intervals with asymptotically valid coverage at level 1-alpha.
   3. A direct bridge to risk measures: posterior-predictive (1-tau*) quantile
-     recovers extreme VaR (their Proposition 3.6); posterior-predictive
-     mean above threshold recovers Expected Shortfall (their Proposition 3.7).
+     recovers extreme VaR (their Proposition 3.6). Expected Shortfall
+     consistency additionally requires the bounded-shape prior conditions in
+     their Proposition 3.8; the default flat-gamma prior is used for ranking.
 
 Public API
 ----------
@@ -146,10 +147,10 @@ def _log_prior(
 ) -> float:
     """Log-density of the prior on (gamma, sigma), up to additive constant.
 
-    Priors satisfying Padoan-Rizzelli Condition 3:
+    Priors used by the implementation:
 
       - "jeffreys": gamma ~ Uniform(-1/2, inf), sigma ~ 1/sigma.
-        The non-informative improper option recommended by the paper.
+        The non-informative improper option used for headline ranking.
       - "uniform_gamma": gamma ~ Uniform(-1/2, 5), sigma ~ 1/sigma.
         Bounds gamma above for MCMC stability.
       - "weakly_informative": gamma ~ N(0, 0.5) truncated to (-1/2, inf),
@@ -220,7 +221,7 @@ class MCMCConfig:
     n_samples: int = 2000
     n_burnin: int = 1000
     n_adapt: int = 500
-    target_accept: float = 0.234   # optimal for d=2 (Roberts-Rosenthal)
+    target_accept: float = 0.234   # Roberts-Rosenthal high-dimensional target
     init_log_sigma_prop: float = -1.5  # initial proposal log-sd; will adapt
     seed: int = 42
 
@@ -828,8 +829,9 @@ def posterior_predictive_es(
     """Posterior-predictive estimator of Expected Shortfall E(tau_E).
 
     Computes E_hat = E[X | X > Q_hat(tau_E)] under the posterior predictive.
-    For gamma < 1 (the regime where ES is finite), this is consistent under
-    the conditions of Proposition 3.7.
+    For gamma < 1 (the regime where ES is finite), consistency requires the
+    bounded-shape prior support conditions of Proposition 3.8. The default
+    flat-gamma ranking prior does not by itself license that ES claim.
 
     Args:
         posterior_samples: shape (S, 2).

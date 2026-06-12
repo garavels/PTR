@@ -58,7 +58,10 @@ with optional threshold-stability extension to deeper quantiles.
 returns the consistent estimator of extreme Value-at-Risk from
 Padoan and Rizzelli (2025) Proposition 3.6.
 \item \texttt{posterior\_predictive\_es(posterior\_samples, threshold, rate, tau\_E)}
-returns the consistent Expected Shortfall estimator from Proposition 3.7.
+returns the posterior-predictive Expected Shortfall estimator. Consistency
+requires the bounded-shape prior support condition of Proposition 3.8; the
+default flat-\(\xi\) prior used for ranking does not by itself license the
+ES consistency claim.
 \item \texttt{predictive\_coverage(held\_out\_excesses, posterior\_samples, alpha)}
 returns the empirical coverage of the highest-density predictive region
 at confidence level $1 - \alpha$.
@@ -71,12 +74,15 @@ $\pi_{\text{sc}}(\sigma) \propto 1/\sigma$), \texttt{"uniform\_gamma"}
 (proper bounded $\xi \in (-1/2, 5)$, $1/\sigma$ scale; the code identifier
 retains the legacy \texttt{gamma} name for the shape argument), and
 \texttt{"weakly\_informative"} (Normal-truncated on $\xi$, Half-Cauchy
-on $\sigma$). All headline results use the default Jeffreys prior.
+on $\sigma$). All headline ranking results use the default Jeffreys prior;
+ES-specific claims should instead use a shape prior truncated to
+\(\xi < 1\).
 
 \paragraph{Sampler.}
 Adaptive Metropolis on the reparametrised $(\xi, \log \sigma)$
 coordinates, with diagonal proposal scale tuned during burn-in to target
-the Roberts--Rosenthal acceptance rate of $0.234$. The Jacobian of the
+the Roberts--Rosenthal high-dimensional asymptotic acceptance rate of
+$0.234$. The Jacobian of the
 $\sigma \to \log \sigma$ reparametrisation is included in the
 Metropolis-Hastings ratio. The chain is initialised at the MLE
 $(\hat\xi_{\text{MLE}}, \hat\sigma_{\text{MLE}})$ for fast warm-up,
