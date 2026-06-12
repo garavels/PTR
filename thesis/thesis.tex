@@ -78,28 +78,6 @@ process and continues to do so every day.
 
 \thispagestyle{empty}\mbox{}\clearpage
 
-\chapter*{Abstract}
-
-Out-of-distribution detection assigns a scalar anomaly score to an input. This
-work argues that scalar scoring is insufficient for embodied AI: two inputs can be
-equally unusual while having very different safety implications. We introduce a
-Bayesian peaks-over-threshold scoring head for deep feature representations.
-In-distribution features are projected onto latent factors using Factor
-Analysis, and upper and lower tail deviations are modelled with Bayesian
-Generalised Pareto distributions.
-
-On OpenOOD-v1.5 ImageNet-1K, the method combined with ReAct is competitive with
-ReAct+Energy across three backbones. On a severity-stratified version of CODA
-that separates safe outliers (unusual but harmless) from fatal ones (physically
-dangerous road obstacles), the scorer achieves $0.672$ AUROC for safe-versus-fatal
-detection, compared with $0.542$ for Mahalanobis and $0.557$ for ReAct+Energy.
-
-The results suggest that OOD detection for safety-critical systems should
-consider not only the magnitude of an anomaly, but also its direction in
-feature space. This probabilistic tail risk approach provides a foundation
-for studying this question.
-\tableofcontents
-
 \mainmatter
 
 %==============================================================================
@@ -525,10 +503,10 @@ For each factor $k = 1, \dots, K$ independently, we fit a Bayesian POT model
 to the excesses above the per-factor threshold. The threshold is chosen as
 the empirical $q$-quantile of the ID factor scores:
 \[
-u_k = \widehat Q_{\text{ID}, k}(q), \qquad q = 0.90,
-\].
+u_k = \widehat Q_{\text{ID}, k}(q), \qquad q = 0.90.
+\]
 The exceedances are indexed by $I_k = \{\, i : z_{k,i} > u_k \,\}$, the
-$\hat\zeta_k = \mathbb{P}(z_k > u_k)$ fraction of ID samples above $u_k$. For
+$\hat\zeta_k = n_{\text{exc},k}/n$ fraction of ID samples above $u_k$. For
 $j = 1, \dots, n_{\text{exc},k}$ with $n_{\text{exc},k} = |I_k|$, the excesses
 are $Y_{k,j} = z_{k,i_j} - u_k$, where $i_j \in I_k$.
 
@@ -1306,9 +1284,9 @@ This is not what we observe. Across the five FA seeds, the recovered factors
 are almost identical up to sign and ordering: the minimum Tucker congruence
 with the seed-42 reference is \(\phi = 0.984\), with median
 \(\phi = 1.000\). The same three danger-loaded factors (Factors 1, 2, and 0) appear in
-the same order for every seed; Factor~2, the most variable of the three,
-spans \(3.3\times\)--\(3.5\times\), while the other two round to the same
-reported ratios across seeds. A split-first logistic probe gives the same conclusion:
+the same order for every seed: Factor~1 spans \(4.9\times\)--\(5.0\times\),
+Factor~2 spans \(3.3\times\)--\(3.5\times\), and Factor~0 is constant at
+\(1.4\times\). A split-first logistic probe gives the same conclusion:
 when the most informative factor is selected on a stratified 70\% training
 split and evaluated on the held-out 30\%, Factor 1 is selected in 49 out of 50
 (seed, split) combinations, with mean test AUROC \(0.734 \pm 0.004\).

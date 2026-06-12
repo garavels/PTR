@@ -1,13 +1,13 @@
 # Fdb version 4
-["bibtex thesis"] 1781275633.82578 "thesis.aux" "thesis.bbl" "thesis" 1781275643.65201 0
+["bibtex thesis"] 1781278506.6322 "thesis.aux" "thesis.bbl" "thesis" 1781278508.77604 0
   "./refs.bib" 1781198726.18813 17040 f81161157a5c66e6709a8f2136e1f5b3 ""
   "/usr/local/texlive/2024/texmf-dist/bibtex/bst/natbib/abbrvnat.bst" 1233624470 26532 66bed5cc59495faaa3f9ae9af9fa5e42 ""
-  "thesis.aux" 1781275643.21446 44800 777fd8a96b3b25051f821f649ae65ff9 "pdflatex"
+  "thesis.aux" 1781278508.21038 44794 61e73a132a2bebfcb39eedaf64871f76 "pdflatex"
   (generated)
   "thesis.bbl"
   "thesis.blg"
   (rewritten before read)
-["pdflatex"] 1781275641.7721 "/Users/vittoriogaravelli/GitHub/GitHub/tesi/thesis/thesis.tex" "thesis.pdf" "thesis" 1781275643.65233 0
+["pdflatex"] 1781278506.78805 "/Users/vittoriogaravelli/GitHub/GitHub/tesi/thesis/thesis.tex" "thesis.pdf" "thesis" 1781278508.77629 0
   "../plan3_directional_risk/figures/backbone_danger_comparison.png" 1776640599.12842 70178 33960c85ba93906f4d6578420e46ccd4 ""
   "../plan3_directional_risk/figures/coda_dataset_overview.pdf" 1781004497.81984 100779 8796f3a0a59ef0ac4497bfe5d49fd866 ""
   "../plan3_directional_risk/figures/coda_factor1_inspect_styled.pdf" 1781018959.58331 1699142 b05bb276f9610df8ffed7aeffc3ff2e8 ""
@@ -17,7 +17,7 @@
   "../plan3_directional_risk/figures/mcmc_trace.pdf" 1781004894.18956 305749 ef72f9b41c37f4e86d455c0127eb742a ""
   "../plan3_directional_risk/figures/openood_k_sweep_delta.pdf" 1781019098.6747 29371 036fdaa4bd9b42acd50ea7013034bafb ""
   "../plan3_directional_risk/figures/openood_polarity_transfer_K400.pdf" 1777437790.24022 33095 3df51816cd996ff85f53e7d0cdcb283d ""
-  "/Users/vittoriogaravelli/GitHub/GitHub/tesi/thesis/thesis.tex" 1781275641.55833 115735 112221fa2907372223426a76bbcb2ced ""
+  "/Users/vittoriogaravelli/GitHub/GitHub/tesi/thesis/thesis.tex" 1781278504.39768 114527 1906a14d11df7c417a0f4e0326bc421b ""
   "/usr/local/texlive/2024/texmf-dist/fonts/enc/dvips/lm/lm-ec.enc" 1254269338 2375 baa924870cfb487815765f9094cf3728 ""
   "/usr/local/texlive/2024/texmf-dist/fonts/enc/dvips/lm/lm-mathex.enc" 1202520719 3486 c7eadf5dcc57b3b2d11736679f6636ba ""
   "/usr/local/texlive/2024/texmf-dist/fonts/enc/dvips/lm/lm-mathit.enc" 1202520719 2405 5dcf2c1b967ee25cc46c58cd52244aed ""
@@ -198,15 +198,13 @@
   "/usr/local/texlive/2024/texmf-var/fonts/map/pdftex/updmap/pdftex.map" 1735409156.8561 5467645 128b85b7cde5f5edc5cb7f1dd7ff8736 ""
   "/usr/local/texlive/2024/texmf-var/web2c/pdftex/pdflatex.fmt" 1735409138 8221434 a6d7070ccb558e6873a3ed5fd3838b1b ""
   "/usr/local/texlive/2024/texmf.cnf" 1710266656 577 e590dabc9e28c5b61546e15f63eebcdf ""
-  "thesis.aux" 1781275643.21446 44800 777fd8a96b3b25051f821f649ae65ff9 "pdflatex"
-  "thesis.bbl" 1781275633.99681 13437 5db87cfeb2b54b7d01ef40852d4dcc1e "bibtex thesis"
-  "thesis.out" 1781275643.21843 12517 244029f0786d0ec2f8215c66bf3c060d "pdflatex"
-  "thesis.tex" 1781275641.55833 115735 112221fa2907372223426a76bbcb2ced ""
-  "thesis.toc" 1781275643.21882 7750 572143c649095c7d90cf46390183d46a "pdflatex"
+  "thesis.aux" 1781278508.21038 44794 61e73a132a2bebfcb39eedaf64871f76 "pdflatex"
+  "thesis.bbl" 1781278506.78407 13437 5db87cfeb2b54b7d01ef40852d4dcc1e "bibtex thesis"
+  "thesis.out" 1781278508.21362 12517 244029f0786d0ec2f8215c66bf3c060d "pdflatex"
+  "thesis.tex" 1781278504.39768 114527 1906a14d11df7c417a0f4e0326bc421b ""
   (generated)
   "thesis.aux"
   "thesis.log"
   "thesis.out"
   "thesis.pdf"
-  "thesis.toc"
   (rewritten before read)

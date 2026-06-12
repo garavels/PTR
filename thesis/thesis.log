@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2024) (preloaded format=pdflatex 2024.12.28)  12 JUN 2026 17:01
+This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2024) (preloaded format=pdflatex 2024.12.28)  12 JUN 2026 17:35
 entering extended mode
  \write18 enabled.
  file:line:error style messages enabled.
@@ -529,27 +529,19 @@ File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
 
 {/usr/local/texlive/2024/texmf-var/fonts/map/pdftex/updmap/pdftex.map}{/usr/local/texlive/2024/texmf-dist/fonts/enc/dvips/lm/lm-ec.enc}] [4
 
-] [5
-
-
-{/usr/local/texlive/2024/texmf-dist/fonts/enc/dvips/lm/lm-rm.enc}{/usr/local/texlive/2024/texmf-dist/fonts/enc/dvips/lm/lm-mathit.enc}] (./thesis.toc [6
-
-])
-\tf@toc=\write4
-\openout4 = `thesis.toc'.
-
- [7] [8]
+]
 Chapter 1.
 [1
 
 
-{/usr/local/texlive/2024/texmf-dist/fonts/enc/dvips/lm/lm-mathsy.enc}] [2] [3]
+
+{/usr/local/texlive/2024/texmf-dist/fonts/enc/dvips/lm/lm-mathit.enc}{/usr/local/texlive/2024/texmf-dist/fonts/enc/dvips/lm/lm-rm.enc}{/usr/local/texlive/2024/texmf-dist/fonts/enc/dvips/lm/lm-mathsy.enc}] [2] [3]
 Chapter 2.
 [4
 
 {/usr/local/texlive/2024/texmf-dist/fonts/enc/dvips/lm/lm-mathex.enc}] [5] [6] [7] [8]
 Chapter 3.
-LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 454.
+LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 432.
 (/usr/local/texlive/2024/texmf-dist/tex/latex/lm/t1lmtt.fd
 File: t1lmtt.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
@@ -560,18 +552,18 @@ Package microtype Info: Loading generic protrusion settings for font family
  [9
 
 ] [10]
-Overfull \hbox (12.97305pt too wide) in paragraph at lines 563--565
+Overfull \hbox (12.97305pt too wide) in paragraph at lines 541--543
  []\T1/lmr/bx/n/12 (-20) Posterior.[] \T1/lmr/m/n/12 (-20) By Bayes' rule, the pos-te-rior over $\OML/lmm/m/it/12 ^^R$ \T1/lmr/m/n/12 (-20) given the or-dered ex-ceedances $\OML/lmm/m/it/12 Y[]; [] ; Y[]$
  []
 
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <10> on input line 578.
+(Font)              <10> on input line 556.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <7> on input line 578.
+(Font)              <7> on input line 556.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <5> on input line 578.
+(Font)              <5> on input line 556.
 [11] [12]
-LaTeX Font Info:    Trying to load font information for TS1+lmr on input line 646.
+LaTeX Font Info:    Trying to load font information for TS1+lmr on input line 624.
  (/usr/local/texlive/2024/texmf-dist/tex/latex/lm/ts1lmr.fd
 File: ts1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 ) [13{/usr/local/texlive/2024/texmf-dist/fonts/enc/dvips/lm/lm-ts1.enc}] [14] [15]
@@ -580,19 +572,19 @@ Chapter 4.
 
 ]
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <17.28> on input line 811.
+(Font)              <17.28> on input line 789.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 811.
+(hyperref)                removing `math shift' on input line 789.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 811.
+(hyperref)                removing `math shift' on input line 789.
 
 [17]
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <10.95> on input line 874.
+(Font)              <10.95> on input line 852.
  [18] [19]
 Chapter 5.
 [20
@@ -603,10 +595,10 @@ Overfull \hbox (0.98705pt too wide) has occurred while \output is active
  []
 
 [21]
-<../plan3_directional_risk/figures/coda_dataset_overview.pdf, id=613, 514.32103pt x 261.376pt>
+<../plan3_directional_risk/figures/coda_dataset_overview.pdf, id=538, 514.32103pt x 261.376pt>
 File: ../plan3_directional_risk/figures/coda_dataset_overview.pdf Graphic file (type pdf)
 <use ../plan3_directional_risk/figures/coda_dataset_overview.pdf>
-Package pdftex.def Info: ../plan3_directional_risk/figures/coda_dataset_overview.pdf  used on input line 1046.
+Package pdftex.def Info: ../plan3_directional_risk/figures/coda_dataset_overview.pdf  used on input line 1024.
 (pdftex.def)             Requested size: 455.24411pt x 231.35562pt.
 
 Overfull \hbox (0.98705pt too wide) has occurred while \output is active
@@ -614,15 +606,15 @@ Overfull \hbox (0.98705pt too wide) has occurred while \output is active
  []
 
 [22 <../plan3_directional_risk/figures/coda_dataset_overview.pdf>]
-<../plan3_directional_risk/figures/coda_score_distributions.pdf, id=641, 875.67104pt x 261.376pt>
+<../plan3_directional_risk/figures/coda_score_distributions.pdf, id=566, 875.67104pt x 261.376pt>
 File: ../plan3_directional_risk/figures/coda_score_distributions.pdf Graphic file (type pdf)
 <use ../plan3_directional_risk/figures/coda_score_distributions.pdf>
-Package pdftex.def Info: ../plan3_directional_risk/figures/coda_score_distributions.pdf  used on input line 1125.
+Package pdftex.def Info: ../plan3_directional_risk/figures/coda_score_distributions.pdf  used on input line 1103.
 (pdftex.def)             Requested size: 455.24411pt x 135.88438pt.
-<../plan3_directional_risk/figures/coda_roc.pdf, id=642, 397.485pt x 354.12299pt>
+<../plan3_directional_risk/figures/coda_roc.pdf, id=567, 397.485pt x 354.12299pt>
 File: ../plan3_directional_risk/figures/coda_roc.pdf Graphic file (type pdf)
 <use ../plan3_directional_risk/figures/coda_roc.pdf>
-Package pdftex.def Info: ../plan3_directional_risk/figures/coda_roc.pdf  used on input line 1135.
+Package pdftex.def Info: ../plan3_directional_risk/figures/coda_roc.pdf  used on input line 1113.
 (pdftex.def)             Requested size: 295.90588pt x 263.63011pt.
 
 Overfull \hbox (0.98705pt too wide) has occurred while \output is active
@@ -645,10 +637,10 @@ Overfull \hbox (0.98705pt too wide) has occurred while \output is active
  []
 
 [26]
-<../plan3_directional_risk/figures/coda_factor1_inspect_styled.pdf, id=737, 931.56032pt x 326.58372pt>
+<../plan3_directional_risk/figures/coda_factor1_inspect_styled.pdf, id=661, 931.56032pt x 326.58372pt>
 File: ../plan3_directional_risk/figures/coda_factor1_inspect_styled.pdf Graphic file (type pdf)
 <use ../plan3_directional_risk/figures/coda_factor1_inspect_styled.pdf>
-Package pdftex.def Info: ../plan3_directional_risk/figures/coda_factor1_inspect_styled.pdf  used on input line 1279.
+Package pdftex.def Info: ../plan3_directional_risk/figures/coda_factor1_inspect_styled.pdf  used on input line 1257.
 (pdftex.def)             Requested size: 455.24411pt x 159.59886pt.
 
 Overfull \hbox (0.98705pt too wide) has occurred while \output is active
@@ -673,34 +665,34 @@ Chapter 6.
 Appendix A.
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 1602.
+(hyperref)                removing `math shift' on input line 1580.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 1602.
+(hyperref)                removing `math shift' on input line 1580.
 
 [34
 
 ]
-<../plan3_directional_risk/figures/openood_k_sweep_delta.pdf, id=830, 510.83913pt x 351.85765pt>
+<../plan3_directional_risk/figures/openood_k_sweep_delta.pdf, id=756, 510.83913pt x 351.85765pt>
 File: ../plan3_directional_risk/figures/openood_k_sweep_delta.pdf Graphic file (type pdf)
 <use ../plan3_directional_risk/figures/openood_k_sweep_delta.pdf>
-Package pdftex.def Info: ../plan3_directional_risk/figures/openood_k_sweep_delta.pdf  used on input line 1614.
+Package pdftex.def Info: ../plan3_directional_risk/figures/openood_k_sweep_delta.pdf  used on input line 1592.
 (pdftex.def)             Requested size: 327.7763pt x 225.77333pt.
 
-Underfull \hbox (badness 3407) in paragraph at lines 1617--1617
+Underfull \hbox (badness 3407) in paragraph at lines 1595--1595
 []\T1/lmr/m/n/12 (+20) Figure A.1: []Per-split $\OT1/lmr/m/n/12 (+20) ^^A$ \T1/lmr/m/n/12 (+20) AU-ROC of polarity-free EVT NLL over the full-
  []
 
 
-Underfull \hbox (badness 1571) in paragraph at lines 1617--1617
+Underfull \hbox (badness 1571) in paragraph at lines 1595--1595
 \T1/lmr/m/n/12 (+20) 768D Ma-ha-lanobis base-line vs. fac-tor bud-get $\OML/lmm/m/it/12 K$ \T1/lmr/m/n/12 (+20) (ViT-B/16). Re-pro-duced by
  []
 
-<../plan3_directional_risk/figures/openood_polarity_transfer_K400.pdf, id=832, 559.75511pt x 425.5957pt>
+<../plan3_directional_risk/figures/openood_polarity_transfer_K400.pdf, id=758, 559.75511pt x 425.5957pt>
 File: ../plan3_directional_risk/figures/openood_polarity_transfer_K400.pdf Graphic file (type pdf)
 <use ../plan3_directional_risk/figures/openood_polarity_transfer_K400.pdf>
-Package pdftex.def Info: ../plan3_directional_risk/figures/openood_polarity_transfer_K400.pdf  used on input line 1637.
+Package pdftex.def Info: ../plan3_directional_risk/figures/openood_polarity_transfer_K400.pdf  used on input line 1615.
 (pdftex.def)             Requested size: 341.43307pt x 259.6pt.
 [35 <../plan3_directional_risk/figures/openood_k_sweep_delta.pdf>] [36 <../plan3_directional_risk/figures/openood_polarity_transfer_K400.pdf>]
 Appendix B.
@@ -714,13 +706,13 @@ Package microtype Info: Character `029' is missing
 (microtype)             in font `T1/lmr/m/sc/12'.
 (microtype)             Ignoring protrusion settings for this character.
  [38] [39]
-<../plan3_directional_risk/figures/backbone_danger_comparison.png, id=1040, 1293.633pt x 356.532pt>
+<../plan3_directional_risk/figures/backbone_danger_comparison.png, id=965, 1293.633pt x 356.532pt>
 File: ../plan3_directional_risk/figures/backbone_danger_comparison.png Graphic file (type png)
 <use ../plan3_directional_risk/figures/backbone_danger_comparison.png>
-Package pdftex.def Info: ../plan3_directional_risk/figures/backbone_danger_comparison.png  used on input line 1838.
+Package pdftex.def Info: ../plan3_directional_risk/figures/backbone_danger_comparison.png  used on input line 1816.
 (pdftex.def)             Requested size: 432.48051pt x 119.19006pt.
 
-Underfull \hbox (badness 10000) in paragraph at lines 1876--1879
+Underfull \hbox (badness 10000) in paragraph at lines 1854--1857
 []|\T1/lmtt/m/n/10.95 vit_base_patch16_224 \T1/lmr/m/n/10.95 (+20) ($\OT1/lmr/m/n/10.95 (+20) 768$\T1/lmr/m/n/10.95 (+20) ), \T1/lmtt/m/n/10.95 resnet50.a1_in1k
  []
 
@@ -730,18 +722,18 @@ Appendix C.
 
 ] [43]
 Appendix D.
-<../plan3_directional_risk/figures/gpd_threshold_diagnostics.pdf, id=1081, 1020.21103pt x 398.68903pt>
+<../plan3_directional_risk/figures/gpd_threshold_diagnostics.pdf, id=1006, 1020.21103pt x 398.68903pt>
 File: ../plan3_directional_risk/figures/gpd_threshold_diagnostics.pdf Graphic file (type pdf)
 <use ../plan3_directional_risk/figures/gpd_threshold_diagnostics.pdf>
-Package pdftex.def Info: ../plan3_directional_risk/figures/gpd_threshold_diagnostics.pdf  used on input line 2030.
+Package pdftex.def Info: ../plan3_directional_risk/figures/gpd_threshold_diagnostics.pdf  used on input line 2008.
 (pdftex.def)             Requested size: 455.24411pt x 177.90578pt.
 [44
 
 ] [45 <../plan3_directional_risk/figures/gpd_threshold_diagnostics.pdf>]
-<../plan3_directional_risk/figures/mcmc_trace.pdf, id=1129, 803.40103pt x 369.781pt>
+<../plan3_directional_risk/figures/mcmc_trace.pdf, id=1054, 803.40103pt x 369.781pt>
 File: ../plan3_directional_risk/figures/mcmc_trace.pdf Graphic file (type pdf)
 <use ../plan3_directional_risk/figures/mcmc_trace.pdf>
-Package pdftex.def Info: ../plan3_directional_risk/figures/mcmc_trace.pdf  used on input line 2122.
+Package pdftex.def Info: ../plan3_directional_risk/figures/mcmc_trace.pdf  used on input line 2100.
 (pdftex.def)             Requested size: 455.24411pt x 209.53603pt.
  [46] [47 <../plan3_directional_risk/figures/mcmc_trace.pdf>] [48] (./thesis.bbl [49
 
@@ -755,18 +747,18 @@ Package rerunfilecheck Info: File `thesis.out' has not changed.
 (rerunfilecheck)             Checksum: 244029F0786D0EC2F8215C66BF3C060D;12517.
  ) 
 Here is how much of TeX's memory you used:
- 15239 strings out of 474116
- 243759 string characters out of 5743681
+ 15226 strings out of 474116
+ 243620 string characters out of 5743681
  1944187 words of memory out of 5000000
- 36745 multiletter control sequences out of 15000+600000
+ 36741 multiletter control sequences out of 15000+600000
  699258 words of font info for 299 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  75i,15n,79p,1396b,681s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/local/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi9.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmbx10.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmbx12.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmbx8.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmcsc10.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmex10.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmmi10.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmmi12.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmmi6.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmmi7.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmmi8.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmr10.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmr12.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmr6.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmr7.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmr8.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmri10.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmri12.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmro12.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmsy10.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmsy7.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmsy8.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmtt10.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmtt12.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
-Output written on thesis.pdf (61 pages, 2853628 bytes).
+Output written on thesis.pdf (57 pages, 2844323 bytes).
 PDF statistics:
- 1380 PDF objects out of 1440 (max. 8388607)
- 1059 compressed objects within 11 object streams
- 230 named destinations out of 1000 (max. 500000)
+ 1303 PDF objects out of 1440 (max. 8388607)
+ 987 compressed objects within 10 object streams
+ 224 named destinations out of 1000 (max. 500000)
  80366 words of extra memory for PDF output out of 89155 (max. 10000000)
 
